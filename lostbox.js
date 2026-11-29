@@ -1374,6 +1374,7 @@
       ctx.save(); ctx.globalCompositeOperation = "saturation"; ctx.fillStyle = inRoom ? "rgba(128,128,128,.3)" : "rgba(128,128,128,.55)"; ctx.fillRect(0, -oy, vw, H + oy); ctx.restore();
       ctx.fillStyle = inRoom ? "rgba(14,8,4,.5)" : "rgba(10,16,28,.64)"; ctx.fillRect(0, -oy, vw, H + oy);
     }
+    if(window.labAtmosphere && !inRoom) window.labAtmosphere(ctx,vw,-oy,H*.72,cam,bgImg?.src||"",t);
     ctx.save(); ctx.translate(-Math.round(cam) + (shakeT > 0 ? (Math.random() - 0.5) * 12 : 0), shakeT > 0 ? (Math.random() - 0.5) * 10 : 0);
     const c0 = Math.max(0, Math.floor(cam / T) - 1), c1 = Math.min(W - 1, Math.ceil((cam + vw) / T) + 1);
     for (let y = 0; y < ROWS; y++) for (let x = c0; x <= c1; x++) drawCell(x, y, grid[y][x]);

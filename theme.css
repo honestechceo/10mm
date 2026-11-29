@@ -457,3 +457,6 @@ header small { font-size: 9px !important; color: #5f6c7a; letter-spacing: 1px; w
 #giftCal span.got b::after { content: " ✓"; color: #8fe39b; }
 #giftCal span.now { border-color: #ffce49; background: #3a2f0e; box-shadow: 0 0 10px #ffce4966; transform: scale(1.06); }
 #giftCal img { width: 20px !important; margin: 0 !important; animation: none !important; }
+/* Lost Toolbox menus scroll up and down only: no sideways drift, no pinch zoom, no rubber-banding the page */
+#ltbox .ltcard { overflow-x: hidden !important; touch-action: pan-y !important; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+#ltbox .ltcard * { touch-action: pan-y; }

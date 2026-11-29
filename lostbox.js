@@ -1690,6 +1690,8 @@
     return true;
   }
   // character pick for the Lost Toolbox: the upright 10mm (default) or the classic rolling socket
+  // iOS ignores user-scalable=no, so stop pinch-zoom gestures from shrinking and sliding the game around
+  try { for (const ev of ["gesturestart", "gesturechange"]) document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }); } catch (e) {}
   const ltChar = () => { const c = localStorage.getItem("tenmm-lt-char"); return c === "roller" ? "roller" : c === "mechanic" && hmUnlocked() ? "mechanic" : "runner"; };
   // the HONESTECH Mechanic unlocks once every main drawer has been cleared (tester mode opens him early)
   function hmUnlocked() { if (!window.LT_MECH) return false; if (tester()) return true; const s = load(); return !!s.hmUnlocked || (NLV() > 0 && [...Array(NLV()).keys()].every((i) => s.done.includes(i))); }

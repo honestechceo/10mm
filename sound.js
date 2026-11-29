@@ -77,6 +77,17 @@
     pedal: () => { tone(140, 90, 0.12, "triangle", 0.12); nz(0.08, 0.05, "lowpass", 800); },
     tick: () => nz(0.02, 0.1, "bandpass", 3800, 6),
   };
+  // Premium Lab audio: short layered steel transients and original reward cues.
+  R.coin = () => { ring(880,.18,.045); tone(1320,1760,.12,"triangle",.045,.004,.025); tone(2640,2640,.12,"sine",.018,.004,.055); };
+  R.hit = () => { nz(.065,.17,"bandpass",2900,3); ring(390,.38,.065); tone(155,48,.19,"sine",.21); };
+  R.punch = () => { nz(.07,.08,"bandpass",950,1,0,2400); tone(190,58,.16,"sine",.22,.004,.035); ring(570,.18,.035,.035); };
+  R.bosshit = () => { tone(160,42,.32,"sine",.26); nz(.12,.19,"bandpass",1700,2); ring(290,.48,.065); ring(720,.22,.025,.055); };
+  R.slam = () => { tone(120,38,.38,"sine",.29); nz(.21,.19,"lowpass",850,1,0,180); ring(250,.4,.045); };
+  R.shot = () => { nz(.055,.17,"bandpass",2600,2); tone(780,210,.095,"triangle",.07); ring(1050,.18,.035,.02); };
+  R.power = () => { tone(220,880,.22,"triangle",.065); [880,1175,1760].forEach((f,i)=>tone(f,f,.19,"sine",.035,.004,.07+i*.065)); ring(660,.28,.025,.15); };
+  R.win = () => { [523.25,783.99,659.25,1046.5].forEach((f,i)=>{tone(f,f,.21,"triangle",.06,.008,i*.1);tone(f*2,f*2,.15,"sine",.018,.005,i*.1);}); [523.25,659.25,783.99,1046.5].forEach(f=>tone(f,f,.48,"sine",.025,.012,.4)); };
+  R.labmenu = () => { nz(.022,.045,"bandpass",3500,5); tone(660,880,.055,"sine",.025); };
+  document.addEventListener("click", e => { const b=e.target.closest?.("#labHQ button,#missionDeck button,#trophy .tm,#trophy .tback"); if(b && !b.disabled) window.sfx("labmenu"); });
   window.sfx = function (type) {
     if (!soundOn) return;
     try { audioReady(); if (!ctx()) return; (R[type] || R.ok)(); } catch (e) {}

@@ -1203,7 +1203,7 @@
   // the card before a drawer: best time, medal targets, missions, PLAY / TIME ATTACK
   function drawerCard(i) {
     const s = load(), inf = levelInfo(i), ms = missions(i), done = (s.mis && s.mis[i]) || [], best = s.best && s.best[i], med = (s.medal && s.medal[i]) || 0;
-    let h = '<div class="ltlogo">DRAWER ' + (i + 1) + '</div><p class="ltdname">' + window.LT_LEVELS[i].name + "</p>";
+    let h = '<div class="labBriefHero"><img src="'+(BG[window.LT_LEVELS[i].bg]||BG.garage)+'" alt=""><div><small>MISSION BRIEFING</small><div class="ltlogo">DRAWER '+(i+1)+'</div><p class="ltdname">'+window.LT_LEVELS[i].name+'</p></div></div>';
     const ev = window.Feature && Feature.event && Feature.event();
     if (ev) h += '<div class="ltevt"><b>' + ev.name + "</b><span>" + ev.desc + "</span></div>";
     h += '<div class="ltmis"><b>MISSIONS</b>' + ms.map((m, k) => '<div class="' + (done[k] ? "ok" : "") + '"><i>' + (done[k] ? "✓" : k + 1) + "</i><span>" + m.txt + "</span><em>" + (done[k] ? "DONE" : "+" + MIS_PAY * (evt() === "missions" ? 2 : 1)) + "</em></div>").join("") + "</div>";
@@ -1789,7 +1789,10 @@
   }
 
   // ---------- screens ----------
-  function show(html) { card.innerHTML = html; card.classList.remove("hidden", "pop"); void card.offsetWidth; card.classList.add("pop"); }
+  function labRewardPanel(c) {
+    return '<div class="labRewardGrid"><div><small>COINS COLLECTED</small><b>'+c.got+'</b></div><div><small>COINS AWARDED</small><b class="labCoinCount" data-value="'+c.coins+'">+'+c.coins+'</b></div></div><div class="labRewardNote">'+(c.first?'FIRST CLEAR':'REPLAY REWARD')+'</div>';
+  }
+  function show(html) { card.innerHTML = html; card.classList.toggle("labBrief",!!card.querySelector("#ltGo")&&!!card.querySelector("#ltTA")); card.classList.toggle("labCelebrate",!!card.querySelector(".labRewardGrid")); const count=card.querySelector(".labCoinCount"); if(count&&!matchMedia("(prefers-reduced-motion: reduce)").matches){const value=Number(count.dataset.value),start=performance.now();const tick=now=>{if(!count.isConnected||card.classList.contains("hidden"))return;const p=Math.min(1,(now-start)/650);count.textContent="+"+Math.round(value*p);if(p<1)requestAnimationFrame(tick)};requestAnimationFrame(tick);} card.classList.remove("hidden", "pop"); void card.offsetWidth; card.classList.add("pop"); }
   function hideCard() { card.classList.add("hidden"); }
   function menu() {
     mode = "menu"; grid = grid || null;
@@ -1905,7 +1908,7 @@
     if (window.LT_LEVELS[lvI].hidden) {
       const c = clearInfo, back = hideFrom;
       let h = '<div class="ltlogo">HIDEOUT CLEARED!</div><img class="ltclr" src="lt/en-sbolt3.webp" alt=""><p>' + window.LT_LEVELS[lvI].name + ": the gang is down!</p><p>" + c.coins + " coins" + (c.first ? " (includes the +" + HIDE_BONUS + " hideout bonus)" : "") + " added to your wallet." + (c.first ? "" : " Replays pay a quarter of the " + c.got + " you grabbed.") + "</p>";
-      h += (back != null ? '<button class="ltbtn" id="ltNext">BACK TO DRAWER ' + (back + 1) + "</button>" : "") + '<button class="ltbtn' + (back != null ? " sub" : "") + '" id="ltMenu">ALL DRAWERS</button>';
+      h += labRewardPanel(c); h += (back != null ? '<button class="ltbtn" id="ltNext">BACK TO DRAWER ' + (back + 1) + "</button>" : "") + '<button class="ltbtn' + (back != null ? " sub" : "") + '" id="ltMenu">ALL DRAWERS</button>';
       show(h); say("win"); haptic("success");
       const nx = card.querySelector("#ltNext"); if (nx) nx.onclick = () => { hideFrom = null; play(back); };
       card.querySelector("#ltMenu").onclick = () => { hideFrom = null; menu(); };
@@ -1913,7 +1916,7 @@
     }
     const c = clearInfo, last5 = lvI === 4, fin = lvI === NLV() - 1;
     let h = '<div class="ltlogo">' + (fin ? "ALL " + NLV() + " DRAWERS CLEARED!" : last5 ? "THE LOST TOOLBOX IS YOURS!" : "DRAWER " + (lvI + 1) + " CLEAR!") + '</div><img class="ltclr" src="lt/' + (last5 ? "golden-racer" : fin ? "u-victory" : "drawer3") + '.webp" alt=""><p>' + c.coins + (c.coins === 1 ? " coin" : " coins") + " added to your wallet" + (c.first ? "" : " (replays pay a quarter of the " + c.got + " you grabbed)") + " · " + fmtT(c.time) + "</p>";
-    if (c.dbl) h += '<p class="ltbnote">DOUBLE COIN WEEKEND: drawer coins doubled!</p>';
+    h += labRewardPanel(c); if (c.dbl) h += '<p class="ltbnote">DOUBLE COIN WEEKEND: drawer coins doubled!</p>';
     if (c.sc) {
       const sc = c.sc;
       if (run.ta) h += '<div class="ltta res"><b>TIME ATTACK · ' + fmtT(sc.time) + (sc.newBest ? " · NEW BEST!" : "") + '</b><div class="ltmed"><span class="m' + (sc.medal || 0) + ' got big"><i></i>' + (sc.medal ? MEDAL[sc.medal] + " MEDAL" : "NO MEDAL · gold is " + fmtT(levelInfo(lvI).med[0]).slice(0, -2)) + "</span></div>" + (sc.medalPay ? "<p>+" + sc.medalPay + " medal coins</p>" : "") + "</div>";

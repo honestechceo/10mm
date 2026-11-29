@@ -1816,14 +1816,14 @@
       h += '<button class="ltnode' + (done ? " done" : "") + (lock ? " lock" : "") + (i === cur ? " cur" : "") + (i === 4 ? " gold" : "") + '" data-i="' + i + '" style="left:' + X(i) + "%;top:" + Yp(i) + '%"' + (lock ? " disabled" : "") + ">" +
         "<i>" + (lock ? '<img src="lt/map-lock.webp" alt="locked">' : i + 1) + (done ? '<img class="ck" src="lt/map-done.webp" alt="cleared">' : "") + "</i>" +
         '<span class="nm">' + (i === 4 ? "GOLDEN DRAWER" : nm) + "</span>" +
-        (lock ? "" : '<span class="bd"><em class="st">★ ' + st + "/5</em>" + (room ? '<img class="bg" src="lt/map-secret.webp" alt="secret room found">' : "") + (done ? '<em class="ok"><img src="lt/coin.webp" alt="">' + (s.coins[i] || 0) + "</em>" : '<img class="bg" src="lt/map-boss.webp" alt="boss">') + ((s.mis && s.mis[i] || []).filter(Boolean).length ? '<em class="mi">✓' + (s.mis[i] || []).filter(Boolean).length + "/3</em>" : "") + (s.medal && s.medal[i] ? '<em class="md m' + s.medal[i] + '"></em>' : "") + "</span>") + "</button>";
+        (lock ? "" : '<span class="bd"><em class="st">' + st + "/5 stars</em>" + (room ? '<img class="bg" src="lt/map-secret.webp" alt="secret room found">' : "") + (done ? '<em class="ok"><img src="lt/coin.webp" alt="">' + (s.coins[i] || 0) + "</em>" : '<img class="bg" src="lt/map-boss.webp" alt="boss">') + ((s.mis && s.mis[i] || []).filter(Boolean).length ? '<em class="mi">✓' + (s.mis[i] || []).filter(Boolean).length + "/3</em>" : "") + (s.medal && s.medal[i] ? '<em class="md m' + s.medal[i] + '"></em>' : "") + "</span>") + "</button>";
     });
     h += '<img class="ltmhero" src="lt/' + (ltChar() === "mechanic" ? "hm-idle" : "u-idle_01") + '.webp" alt="" style="left:' + X(cur) + "%;top:calc(" + Yp(cur) + '% - 34px)">';
     const tot = names.reduce((t, _, i) => t + ((s.stars && s.stars[i]) || []).length, 0);
     h += '</div><div class="ltchar"><b>CHARACTER</b><button data-c="runner" class="' + (ltChar() === "runner" ? "on" : "") + '"><img src="lt/u-idle_01.webp" alt="">RUNNER</button><button data-c="roller" class="' + (ltChar() === "roller" ? "on" : "") + '"><img src="' + (typeof skinSrc === "function" ? skinSrc() : "socket-chrome.webp") + '" alt="">ROLLER</button>' +
       '<button data-c="mechanic" class="hmc' + (ltChar() === "mechanic" ? " on" : "") + (hmUnlocked() ? "" : " lock") + '"><img src="lt/hm-idle.webp" alt="">' + (hmUnlocked() ? "MECHANIC" : "LOCKED") + "</button></div>";
-    h += '<button class="ltbtn up" id="ltUp">⚙ UPGRADES</button>';
-    h += "<p class=\"ltmtot\">★ " + tot + "/" + n * 5 + " stars · " + s.done.filter((i) => i < n).length + "/" + n + " drawers cleared</p>";
+    h += '<button class="ltbtn up" id="ltUp">UPGRADES</button>';
+    h += "<p class=\"ltmtot\">" + tot + "/" + n * 5 + " stars · " + s.done.filter((i) => i < n).length + "/" + n + " drawers cleared</p>";
     // hideouts: secret bad-guy levels behind red toolboxes, one per part
     const hides = window.LT_LEVELS.map((l, i) => [l, i]).filter(([l]) => l.hidden);
     if (hides.length) {

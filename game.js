@@ -1942,6 +1942,24 @@ function drawPolishedFloor() {
   ctx.fillStyle = shine;
   ctx.fillRect(0, ground, W, H - ground);
 }
+// Premium ambient layer: deterministic, bounded, behind all gameplay objects.
+window.labAtmosphere = (() => {
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  return (g,w,top,bottom,travel,key,time) => {
+    if(reduced.matches || !Number.isFinite(w+top+bottom+travel+time) || w<=0 || bottom<=top) return;
+    const snow=/snow/.test(key), dust=/junk|salvage|backlot/.test(key), neon=/wash|parking|parkgarage|evtech/.test(key);
+    const warm=/dusk|driveway|pitlane|usedcars|repairshop/.test(key);
+    const h=bottom-top, wrap=(v,m)=>((v%m)+m)%m;
+    g.save();g.beginPath();g.rect(0,top,w,h);g.clip();
+    const tint=warm?"255,170,95":neon?"90,185,255":"210,230,245";
+    const light=g.createLinearGradient(0,top,0,bottom);
+    light.addColorStop(0,"rgba("+tint+","+(0.035+0.018*Math.sin(time*.8))+")");light.addColorStop(1,"rgba("+tint+",0)");
+    g.fillStyle=light;g.fillRect(0,top,w,h);
+    if(!snow){g.fillStyle=dust?"#e4c49a":neon?"#a7dfff":"#d4e1eb";for(let i=0;i<12;i++){const x=wrap(i*137.53-travel*.09+time*(dust?8:3),w+24)-12;const y=top+wrap(i*79.31+Math.sin(time*.35+i)*9,h*.8);g.globalAlpha=(dust?.16:.10)*(0.6+0.4*Math.sin(time*.7+i)**2);g.fillRect(x,y,i%3===0?2:1,i%3===0?2:1);}}
+    if(neon){g.globalAlpha=.06+.025*Math.sin(time*1.3);g.fillStyle="#72caff";g.fillRect(0,top+h*.62,w,2);}
+    g.restore();
+  };
+})();
 function drawGarageBackground() {
   const sc = sceneList(),
     imgs = sc.imgs;
@@ -1987,6 +2005,7 @@ function drawGarageBackground() {
       ctx.fillRect(0, top, W, ground - top);
     }
     weather(sc.t);
+    window.labAtmosphere(ctx,W,top,ground,scroll,sc.t.key+' '+(sc.t.fx||''),frames/60);
     const fade = ctx.createLinearGradient(0, ground - 30, 0, H);
     fade.addColorStop(0, "rgba(8,19,31,0)");
     fade.addColorStop(1, "rgba(8,19,31,.55)");

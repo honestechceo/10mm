@@ -87,10 +87,26 @@
   R.power = () => { tone(220,880,.22,"triangle",.065); [880,1175,1760].forEach((f,i)=>tone(f,f,.19,"sine",.035,.004,.07+i*.065)); ring(660,.28,.025,.15); };
   R.win = () => { [523.25,783.99,659.25,1046.5].forEach((f,i)=>{tone(f,f,.21,"triangle",.06,.008,i*.1);tone(f*2,f*2,.15,"sine",.018,.005,i*.1);}); [523.25,659.25,783.99,1046.5].forEach(f=>tone(f,f,.48,"sine",.025,.012,.4)); };
   R.labmenu = () => { nz(.022,.045,"bandpass",3500,5); tone(660,880,.055,"sine",.025); };
-  document.addEventListener("click", e => { const b=e.target.closest?.("#labHQ button,#missionDeck button,#trophy .tm,#trophy .tback"); if(b && !b.disabled) window.sfx("labmenu"); });
+  // Short, distinct menu cues; capture before navigation removes the selected button.
+  R.labback = () => { nz(.018,.035,"bandpass",2700,4); tone(740,440,.075,"sine",.035); };
+  R.labselect = () => { nz(.025,.045,"bandpass",3200,5); tone(550,880,.075,"triangle",.035); };
+  document.addEventListener("click", e => {
+    const b=e.target.closest?.("#labHQ button,#missionDeck button,#trophy .tm,#trophy .tback,#home .labUtility button");
+    if(!b || b.disabled || b.getAttribute("aria-disabled")==="true") return;
+    const back=b.matches(".missionBack,.tback");
+    window.sfx(back?"labback":b.matches(".missionCard")?"labselect":"labmenu");
+    if(typeof buzz==="function") buzz("light");
+  },true);
+  const labLast = Object.create(null);
+  const labGap = {coin:45,hit:55,punch:55,bosshit:65,shot:45,labmenu:75,labback:75,labselect:75};
   window.sfx = function (type) {
-    if (!soundOn) return;
-    try { audioReady(); if (!ctx()) return; (R[type] || R.ok)(); } catch (e) {}
+    if (!soundOn || document.hidden) return;
+    try { audioReady(); if (!ctx()) return;
+      const now=performance.now(), gap=labGap[type]||0;
+      if(gap && now-(labLast[type]??-Infinity)<gap) return;
+      if(gap) labLast[type]=now;
+      (R[type] || R.ok)();
+    } catch (e) {}
   };
   // tool -> sound, used by the Service Bay when a step is done
   window.TOOL_SFX = { impact: "impact", ratchet: "ratchet", wrenches: "ratchet", torque: "click", mallet: "thud", cleaner: "spray", airhose: "hiss", valvetool: "hiss", prybar: "clank", tirebar: "clank", beadbreaker: "pop", wirebrush: "scrub", jack: "jack", chock: "thud", weighthammer: "clank", oil: "glug", compressor: "ratchet", lube: "glug", grease: "glug", padlube: "glug", rotor: "clank", pads: "clank", clips: "tick", filter: "ratchet" };

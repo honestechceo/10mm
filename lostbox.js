@@ -1128,6 +1128,7 @@
     return true;
   }
   function drawHMProj(e) {
+    if(labMotion && Number.isFinite(e.x+e.y+e.dy)){ctx.save();const x=e.x,y=e.y+e.dy;const g=ctx.createLinearGradient(x-e.face*36,y,x,y);g.addColorStop(0,"rgba(255,160,40,0)");g.addColorStop(1,"rgba(255,215,110,.75)");ctx.strokeStyle=g;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x-e.face*36,y);ctx.lineTo(x,y);ctx.stroke();ctx.restore();}
     const A = HMD().anims[e.a], f = A.f[Math.floor(e.t * 20) % A.f.length];
     hmBlit(f[0], e.x, e.y + e.dy, e.face, 1, f[1], f[2], false);
   }
@@ -1707,7 +1708,17 @@
     ctx.restore();
     return true;
   }
+  // Premium Lab: render-only effects; no changes to combat or intro timing.
+  const labMotion = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function labBurst(x,y,p,color,wide) {
+    if (!labMotion || !Number.isFinite(x+y) || p<0 || p>=1) return;
+    ctx.save(); ctx.globalAlpha=(1-p)*0.8; ctx.strokeStyle=color; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.ellipse(x,y,8+44*p,8+(wide?16:44)*p,0,0,Math.PI*2); ctx.stroke();
+    for(let j=0;j<8;j++){const a=j*Math.PI/4, r=12+42*p;ctx.strokeStyle=j%2?color:"#fff4c7";ctx.beginPath();ctx.moveTo(x+Math.cos(a)*r,y+Math.sin(a)*r*(wide?.45:1));ctx.lineTo(x+Math.cos(a)*(r+12*(1-p)),y+Math.sin(a)*(r+12*(1-p))*(wide?.45:1));ctx.stroke();}
+    ctx.restore();
+  }
   function drawPlayer() {
+    if (mode === "intro") labBurst(pl.x,pl.y-8,Math.min(1,drawerT/1.1),hmOn()?"#ffbd54":"#7cddff",true);
     if (mode === "drawer" && drawerT > 0.5) return;
     if (hmOn() && drawHM()) return;
     if (pl.inv > 0 && mode === "play" && Math.floor(pl.inv * 14) % 2) return;
@@ -1764,6 +1775,7 @@
     ctx.restore();
   }
   function drawFx(f) {
+    if (f.k === "hmspark" || f.k === "mfx" || f.k === "pound") labBurst(f.x,f.y,Math.max(0,1-f.t/(f.k==="hmspark"?.18:f.k==="pound"?.45:.4)),f.k==="hmspark"?"#ffcf65":"#83dfff",f.k==="pound");
     if (f.k === "dust") { const k = f.t / f.t0; ctx.globalAlpha = 0.45 * k; ctx.fillStyle = "#d9dee5"; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * (1.9 - k), 0, 7); ctx.fill(); ctx.globalAlpha = 1; return; }
     if (f.k === "ring") { const k = 1 - f.t / f.t0; ctx.globalAlpha = 1 - k; ctx.strokeStyle = "#fff6c2"; ctx.lineWidth = 5 * (1 - k) + 1; ctx.beginPath(); ctx.ellipse(f.x, f.y, 14 + 46 * k, 6 + 20 * k, 0, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; return; }
     if (f.k === "chip") { ctx.fillStyle = f.c; const s = f.s || 9; ctx.fillRect(f.x - s / 2, f.y - s / 2, s, s); }

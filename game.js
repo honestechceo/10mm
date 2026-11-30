@@ -225,19 +225,18 @@ const ngMascotSprite = new Image();
 ngMascotSprite.src = "mascot.webp";
 const ngFrames = {};
 let ngMotion = "", ngMotionStart = 0, ngWasAir = false;
-fetch("nextgen-sprites/manifest.json").then(r => { if (!r.ok) throw Error("sprite manifest"); return r.json(); }).then(data => {
-  for (const [name, paths] of Object.entries(data.male)) {
-    ngFrames[name] = paths.map(path => { const im = new Image(); im.src = "nextgen-sprites/" + path; return im; });
-  }
-}).catch(() => {});
+for (const [name,count] of Object.entries({idle:4,run:8,takeoff:3,air:4,boost:4,fall:4,land:4,roll:4})) {
+  ngFrames[name] = Array.from({length:count},(_,i) => { const im = new Image(); im.src = "nextgen-sprites/sprites/male/"+name+"/"+String(i+1).padStart(2,"0")+".webp"; return im; });
+}
 function ngCurrentFrame(airborne) {
   const now = performance.now();
   let motion = state === "ready" ? "idle" : state !== "running" ? (ngMotion || "idle") : airborne ? (player.vy >= 0 ? "fall" : player.jumps > 1 ? "boost" : ngMotion === "takeoff" && now-ngMotionStart < 180 || !ngWasAir ? "takeoff" : "air") : ngWasAir || (ngMotion === "land" && now-ngMotionStart < 220) ? "land" : "run";
   if (motion !== ngMotion) { ngMotion = motion; ngMotionStart = now; }
   ngWasAir = airborne;
+  if (motion === "run" && boost > 0) motion = "roll";
   const seq = ngFrames[motion] || [];
-  const n = Math.floor((now-ngMotionStart)/85);
-  const im = seq[motion === "run" || motion === "idle" ? n % seq.length : Math.min(n,seq.length-1)];
+  const n = Math.floor((now-ngMotionStart)/75);
+  const im = seq[motion === "run" || motion === "idle" || motion === "roll" ? n % seq.length : Math.min(n,seq.length-1)];
   return im && im.complete && im.naturalWidth ? im : ngMascotSprite;
 }
 
@@ -2312,9 +2311,6 @@ function render() {
       ctx.rotate(-Math.sin(player.angle) * 0.22);
       ctx.fillStyle = "rgba(0,0,0," + Math.max(.08,.32-airborne/350) + ")";
       ctx.beginPath(); ctx.ellipse(0, ground-player.y+2, 24, 5, 0, 0, Math.PI*2); ctx.fill();
-      const bob = airborne > 1 ? 0 : Math.abs(Math.sin(player.angle*1.5))*3;
-      ctx.translate(0, -bob);
-      ctx.rotate(airborne > 1 ? Math.max(-.22,Math.min(.22,player.vy*.025)) : Math.sin(player.angle)*.035);
       ctx.drawImage(sprite, -w/2, player.r-h, w, h);
       ctx.restore();
     } else if (hero && hero.complete && hero.naturalWidth) {

@@ -3641,7 +3641,7 @@ const SKINS = [
   { id: "biohazard", name: "Biohazard", price: 750 },
   { id: "skull", name: "Skull Crusher", price: 800 },
   { id: "galaxy", name: "Galaxy", price: 900 },
-  { id: "chromequeen", name: "Chrome Queen", price: 300, glam: true },
+  { id: "chromequeen", name: "Chrome Queen", price: 0, glam: true },
   { id: "hotpinkglam", name: "Hot Pink Glam", price: 250, glam: true },
   { id: "purplediva", name: "Purple Diva", price: 250, glam: true },
   { id: "redracer", name: "Red Racer", price: 300, glam: true },
@@ -3679,9 +3679,9 @@ function skinFile(id) {
 function ownedSkins() {
   try {
     const o = JSON.parse(localStorage.getItem("tenmm-skins") || '["chrome"]');
-    return Array.isArray(o) ? o : ["chrome"];
+    return Array.isArray(o) ? [...new Set([...o, "chrome", "chromequeen"])] : ["chrome", "chromequeen"];
   } catch (e) {
-    return ["chrome"];
+    return ["chrome", "chromequeen"];
   }
 }
 function equippedSkin() {

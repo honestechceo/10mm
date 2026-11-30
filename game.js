@@ -223,6 +223,24 @@ chaserSprites.magnetArt = magnetArt;
 const heroSprites = {};
 const ngMascotSprite = new Image();
 ngMascotSprite.src = "mascot.webp";
+const ngFrames = {};
+let ngMotion = "", ngMotionStart = 0, ngWasAir = false;
+fetch("nextgen-sprites/manifest.json").then(r => { if (!r.ok) throw Error("sprite manifest"); return r.json(); }).then(data => {
+  for (const [name, paths] of Object.entries(data.male)) {
+    ngFrames[name] = paths.map(path => { const im = new Image(); im.src = "nextgen-sprites/" + path; return im; });
+  }
+}).catch(() => {});
+function ngCurrentFrame(airborne) {
+  const now = performance.now();
+  let motion = state === "ready" ? "idle" : state !== "running" ? (ngMotion || "idle") : airborne ? (player.vy >= 0 ? "fall" : player.jumps > 1 ? "boost" : ngMotion === "takeoff" && now-ngMotionStart < 180 || !ngWasAir ? "takeoff" : "air") : ngWasAir || (ngMotion === "land" && now-ngMotionStart < 220) ? "land" : "run";
+  if (motion !== ngMotion) { ngMotion = motion; ngMotionStart = now; }
+  ngWasAir = airborne;
+  const seq = ngFrames[motion] || [];
+  const n = Math.floor((now-ngMotionStart)/85);
+  const im = seq[motion === "run" || motion === "idle" ? n % seq.length : Math.min(n,seq.length-1)];
+  return im && im.complete && im.naturalWidth ? im : ngMascotSprite;
+}
+
 for (const [key, src] of Object.entries({
   socket: skinSrc(),
   toolboxOpen: "toolbox-open.webp",
@@ -2287,7 +2305,8 @@ function render() {
     const hero = heroSprites.socket;
     const ngDefault = equippedSkin() === "chrome" && !Object.values(equippedLooks()).some(Boolean) && ngMascotSprite.complete && ngMascotSprite.naturalWidth;
     if (ngDefault) {
-      const h = 76, w = h * ngMascotSprite.naturalWidth / ngMascotSprite.naturalHeight;
+      const sprite = ngCurrentFrame(ground - player.r - player.y > 2);
+      const h = 91, w = h * sprite.naturalWidth / sprite.naturalHeight;
       const airborne = Math.max(0, ground - player.r - player.y);
       ctx.save();
       ctx.rotate(-Math.sin(player.angle) * 0.22);
@@ -2296,7 +2315,7 @@ function render() {
       const bob = airborne > 1 ? 0 : Math.abs(Math.sin(player.angle*1.5))*3;
       ctx.translate(0, -bob);
       ctx.rotate(airborne > 1 ? Math.max(-.22,Math.min(.22,player.vy*.025)) : Math.sin(player.angle)*.035);
-      ctx.drawImage(ngMascotSprite, -w/2, player.r-h, w, h);
+      ctx.drawImage(sprite, -w/2, player.r-h, w, h);
       ctx.restore();
     } else if (hero && hero.complete && hero.naturalWidth) {
       // a composite (skin + looks) has headroom above and below the 900x430 sprite

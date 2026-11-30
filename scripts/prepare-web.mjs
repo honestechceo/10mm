@@ -18,13 +18,27 @@ for (const entry of await readdir(root, { withFileTypes: true })) {
   await copyFile(join(root, entry.name), join(dest, entry.name));
   count++;
 }
-// asset folders that ship with the game (The Lost Toolbox art + levels)
-for (const dir of ['lt']) {
+// Recursively bundle game asset folders, preserving sprite paths.
+async function copyAssets(dir) {
   await mkdir(join(dest, dir), { recursive: true });
   for (const entry of await readdir(join(root, dir), { withFileTypes: true })) {
-    if (entry.isFile() && extensions.has(extname(entry.name).toLowerCase())) { await copyFile(join(root, dir, entry.name), join(dest, dir, entry.name)); count++; }
+    const rel = join(dir, entry.name);
+    if (entry.isDirectory()) await copyAssets(rel);
+    else if (entry.isFile() && extensions.has(extname(entry.name).toLowerCase())) {
+      await copyFile(join(root, rel), join(dest, rel)); count++;
+    }
   }
 }
+for (const dir of ['lt', 'nextgen-sprites']) await copyAssets(dir);
+const manifest = JSON.parse(await readFile(join(dest,'nextgen-sprites','manifest.json'),'utf8'));
+let sprites = 0;
+for (const gender of ['male','female']) for (const paths of Object.values(manifest[gender])) for (const path of paths) {
+  const bytes = await readFile(join(dest,'nextgen-sprites',path));
+  if (bytes.toString('ascii',0,4)!=='RIFF' || bytes.toString('ascii',8,12)!=='WEBP') throw new Error('Invalid sprite: '+path);
+  sprites++;
+}
+if (sprites !== 100) throw new Error('Expected 100 sprites, got '+sprites);
+console.log('Verified',sprites,'NextGen sprites in deployment output');
 if (!count) throw new Error('No web assets found');
 if (forApp) {
   await copyFile(join(root, 'node_modules/@capacitor/core/dist/capacitor.js'), join(dest, 'capacitor.js'));

@@ -1,6 +1,11 @@
 name: Extract NextGen sprites
 on:
   workflow_dispatch:
+  push:
+    branches: [nextgen-lab]
+    paths:
+      - '.github/workflows/nextgen-extract.yml'
+      - 'nextgen-base-animations.zip'
 permissions:
   contents: write
 jobs:

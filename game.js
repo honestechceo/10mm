@@ -230,7 +230,7 @@ function ngPortrait(id, motion="idle"){return "nextgen-sprites/sprites/"+(id==="
 function ngImageFallback(im,id){im.onerror=()=>{im.onerror=null;im.src=id==="chromequeen"?skinFile("chromequeen"):"mascot.webp";};}
 let ngMotion = "", ngMotionStart = 0, ngWasAir = false;
 for (const gender of ["male","female"]) for (const [name,count] of Object.entries({idle:gender==="male"?4:1,run:8,takeoff:gender==="male"?3:4,air:4,boost:4,fall:4,land:4,roll:gender==="male"?4:6})) {
-  ngFrames[gender][name] = Array.from({length:count},(_,i) => { const im = new Image(); im.src = "nextgen-sprites/sprites/"+gender+"/"+name+"/"+String(i+1).padStart(2,"0")+".webp?v=1130c"; return im; });
+  ngFrames[gender][name] = Array.from({length:count},(_,i) => { const im = new Image(); const path = gender+"/"+name+"/"+String(i+1).padStart(2,"0")+".webp"; if(name==="run") im.onerror=()=>{im.onerror=null;im.src="nextgen-sprites/sprites/"+path;}; im.src = "nextgen-sprites/"+(name==="run"?"preview":"sprites")+"/"+path+"?v=1130i"; return im; });
 }
 function ngCurrentFrame(airborne) {
   const now = performance.now();

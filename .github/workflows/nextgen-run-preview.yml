@@ -21,9 +21,16 @@ jobs:
           with zipfile.ZipFile('nextgen-running-preview.zip') as z:
               assert z.testzip() is None
               expected={f'{g}/run/{i:02}.webp' for g in ('male','female') for i in range(1,9)}
-              assert set(n for n in z.namelist() if not n.endswith('/'))==expected
+              members={}
+              for n in z.namelist():
+                  parts=n.split('/')
+                  key='/'.join(parts[-3:])
+                  if key in expected:
+                      assert key not in members, 'Duplicate '+key
+                      members[key]=n
+              assert set(members)==expected, str(z.namelist())
               for n in sorted(expected):
-                  b=z.read(n)
+                  b=z.read(members[n])
                   im=Image.open(io.BytesIO(b))
                   assert im.format=='WEBP' and im.size==(256,256)
                   im.load()

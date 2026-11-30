@@ -2310,10 +2310,9 @@ function render() {
     const ngDefault = ngStarter() && ngMascotSprite.complete && ngMascotSprite.naturalWidth;
     if (ngDefault) {
       const sprite = ngCurrentFrame(ground - player.r - player.y > 2);
-      const h = 91, w = h * sprite.naturalWidth / sprite.naturalHeight;
+      const h = 114, w = h * sprite.naturalWidth / sprite.naturalHeight;
       const airborne = Math.max(0, ground - player.r - player.y);
       ctx.save();
-      ctx.rotate(-Math.sin(player.angle) * 0.22);
       ctx.fillStyle = "rgba(0,0,0," + Math.max(.08,.32-airborne/350) + ")";
       ctx.beginPath(); ctx.ellipse(0, ground-player.y+2, 24, 5, 0, 0, Math.PI*2); ctx.fill();
       ctx.drawImage(sprite, -w/2, player.r-h, w, h);
@@ -3968,7 +3967,7 @@ function renderShop() {
   const starterHead = document.createElement("div"); starterHead.className="lvhead"; starterHead.textContent="CHOOSE YOUR STARTER CHARACTER"; box.append(starterHead);
   for (const [id,name] of [["chrome","Male Chrome"],["chromequeen","Female Chrome"]]) {
     const c=document.createElement("div"); c.className="skin"+(eq===id?" eq":"");
-    const im=document.createElement("img"); ngImageFallback(im,id); im.src=ngPortrait(id); im.alt=name;
+    const im=document.createElement("img"); ngImageFallback(im,id); im.src=ngPortrait(id); im.alt=name; im.style.height="145px"; im.style.objectFit="contain";
     const title=document.createElement("div"); title.textContent=name+" • FREE";
     const b=document.createElement("button"); b.className="own"; b.textContent=eq===id?"EQUIPPED":"EQUIP"; b.disabled=eq===id;
     b.onclick=()=>{localStorage.setItem("tenmm-skin",id); ngMotion=""; ngWasAir=false; applySkin(); setArt("hero"); renderShop();};

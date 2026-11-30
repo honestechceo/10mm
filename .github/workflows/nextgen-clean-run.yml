@@ -1,0 +1,61 @@
+name: Clean NextGen running sprites
+on:
+  push:
+    branches: [nextgen-lab]
+    paths: ['.github/workflows/nextgen-clean-run.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  clean:
+    if: github.ref == 'refs/heads/nextgen-lab'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pillow
+      - name: Clean isolated edge artifacts
+        run: |
+          python - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          from collections import deque
+          import hashlib
+          for gender in ('male','female'):
+              files=sorted(Path('nextgen-sprites/sprites',gender,'run').glob('*.webp'))
+              assert len(files)==8
+              hashes=set()
+              for p in files:
+                  im=Image.open(p).convert('RGBA')
+                  assert im.size==(256,256)
+                  w,h=im.size
+                  px=im.load()
+                  seen=set()
+                  removed=0
+                  for y in range(h):
+                      for x in range(w):
+                          if (x,y) in seen or px[x,y][3]==0: continue
+                          q=deque([(x,y)])
+                          seen.add((x,y))
+                          comp=[]
+                          while q:
+                              a,b=q.popleft()
+                              comp.append((a,b))
+                              for c,d in ((a-1,b),(a+1,b),(a,b-1),(a,b+1)):
+                                  if 0<=c<w and 0<=d<h and (c,d) not in seen and px[c,d][3]>0:
+                                      seen.add((c,d)); q.append((c,d))
+                          # Only isolated components entirely in the outer edge strip.
+                          if all(b<12 for a,b in comp) or all(a<5 for a,b in comp) or all(a>=w-5 for a,b in comp):
+                              for a,b in comp: px[a,b]=(0,0,0,0)
+                              removed+=len(comp)
+                  hashes.add(hashlib.sha256(im.tobytes()).hexdigest())
+                  if removed: im.save(p,lossless=True)
+                  print(p, 'removed pixels:',removed)
+              assert len(hashes)==8, 'Duplicate running frames: '+gender
+          PY
+      - name: Commit cleaned sprites
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add nextgen-sprites/sprites
+          git diff --cached --quiet || git commit -m "Clean isolated running sprite edge artifacts"
+          git push origin HEAD:nextgen-lab

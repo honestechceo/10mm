@@ -309,9 +309,10 @@ function showHome(intro) {
   const h = $("home");
   homeTimers.forEach(clearTimeout);
   homeTimers = [];
-  const skin = skinSrc();
+  const starter = typeof ngStarter === "function" && ngStarter();
+  const skin = starter ? ngPortrait(equippedSkin()) : skinSrc();
   h.querySelectorAll(".hposter img,.hfly,.hhero").forEach(
-    (im) => (im.src = skin),
+    (im) => { if (starter) ngImageFallback(im,equippedSkin()); im.src = skin; },
   );
   let bw = 0;
   try {

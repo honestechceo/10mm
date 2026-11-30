@@ -221,6 +221,8 @@ const magnetArt = new Image();
 magnetArt.src = "chaser-magnet.webp";
 chaserSprites.magnetArt = magnetArt;
 const heroSprites = {};
+const ngMascotSprite = new Image();
+ngMascotSprite.src = "mascot.webp";
 for (const [key, src] of Object.entries({
   socket: skinSrc(),
   toolboxOpen: "toolbox-open.webp",
@@ -2283,7 +2285,20 @@ function render() {
     ctx.translate(player.x, player.y);
     ctx.rotate(Math.sin(player.angle) * 0.22);
     const hero = heroSprites.socket;
-    if (hero && hero.complete && hero.naturalWidth) {
+    const ngDefault = equippedSkin() === "chrome" && !Object.values(equippedLooks()).some(Boolean) && ngMascotSprite.complete && ngMascotSprite.naturalWidth;
+    if (ngDefault) {
+      const h = 76, w = h * ngMascotSprite.naturalWidth / ngMascotSprite.naturalHeight;
+      const airborne = Math.max(0, ground - player.r - player.y);
+      ctx.save();
+      ctx.rotate(-Math.sin(player.angle) * 0.22);
+      ctx.fillStyle = "rgba(0,0,0," + Math.max(.08,.32-airborne/350) + ")";
+      ctx.beginPath(); ctx.ellipse(0, ground-player.y+2, 24, 5, 0, 0, Math.PI*2); ctx.fill();
+      const bob = airborne > 1 ? 0 : Math.abs(Math.sin(player.angle*1.5))*3;
+      ctx.translate(0, -bob);
+      ctx.rotate(airborne > 1 ? Math.max(-.22,Math.min(.22,player.vy*.025)) : Math.sin(player.angle)*.035);
+      ctx.drawImage(ngMascotSprite, -w/2, player.r-h, w, h);
+      ctx.restore();
+    } else if (hero && hero.complete && hero.naturalWidth) {
       // a composite (skin + looks) has headroom above and below the 900x430 sprite
       const big = hero.naturalHeight > 430, k = 62 / 430;
       if (big) ctx.drawImage(hero, -87, -33 - LOOK_HEAD * k, 131, hero.naturalHeight * k);

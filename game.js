@@ -54,7 +54,11 @@ function loadTheme(t) {
     sliceWide(im);
     if (state !== "running") render();
   };
-  im.src = "bg-" + t.key + ".jpg";
+  const original = "bg-" + t.key + ".jpg";
+  if (t.key === "garage") {
+    im.onerror = () => { im.onerror = null; im.src = original; };
+    im.src = "workshop-stage.webp";
+  } else im.src = original;
 }
 // The location panoramas are up to 8,900 px wide. iPhone graphics chips can't hold a picture wider
 // than 8,192 px (older ones 4,096), so drawing them straight made the phone redraw them the slow way

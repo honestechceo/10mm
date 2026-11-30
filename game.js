@@ -223,10 +223,13 @@ chaserSprites.magnetArt = magnetArt;
 const heroSprites = {};
 const ngMascotSprite = new Image();
 ngMascotSprite.src = "mascot.webp";
-const ngFrames = {};
+const ngFrames = {male:{},female:{}};
+function ngGender(){return equippedSkin()==="chromequeen"?"female":"male";}
+function ngStarter(){return ["chrome","chromequeen"].includes(equippedSkin()) && !Object.values(equippedLooks()).some(Boolean);}
+function ngPortrait(id, motion="idle"){return "nextgen-sprites/sprites/"+(id==="chromequeen"?"female":"male")+"/"+motion+"/01.webp";}
 let ngMotion = "", ngMotionStart = 0, ngWasAir = false;
-for (const [name,count] of Object.entries({idle:4,run:8,takeoff:3,air:4,boost:4,fall:4,land:4,roll:4})) {
-  ngFrames[name] = Array.from({length:count},(_,i) => { const im = new Image(); im.src = "nextgen-sprites/sprites/male/"+name+"/"+String(i+1).padStart(2,"0")+".webp"; return im; });
+for (const gender of ["male","female"]) for (const [name,count] of Object.entries({idle:gender==="male"?4:1,run:8,takeoff:gender==="male"?3:4,air:4,boost:4,fall:4,land:4,roll:gender==="male"?4:6})) {
+  ngFrames[gender][name] = Array.from({length:count},(_,i) => { const im = new Image(); im.src = "nextgen-sprites/sprites/"+gender+"/"+name+"/"+String(i+1).padStart(2,"0")+".webp"; return im; });
 }
 function ngCurrentFrame(airborne) {
   const now = performance.now();
@@ -234,10 +237,11 @@ function ngCurrentFrame(airborne) {
   if (motion !== ngMotion) { ngMotion = motion; ngMotionStart = now; }
   ngWasAir = airborne;
   if (motion === "run" && boost > 0) motion = "roll";
-  const seq = ngFrames[motion] || [];
+  const seq = ngFrames[ngGender()][motion] || [];
   const n = Math.floor((now-ngMotionStart)/75);
   const im = seq[motion === "run" || motion === "idle" || motion === "roll" ? n % seq.length : Math.min(n,seq.length-1)];
-  return im && im.complete && im.naturalWidth ? im : ngMascotSprite;
+  const fallback = ngFrames[ngGender()].idle[0];
+  return im && im.complete && im.naturalWidth ? im : fallback && fallback.complete && fallback.naturalWidth ? fallback : ngMascotSprite;
 }
 
 for (const [key, src] of Object.entries({
@@ -2302,7 +2306,7 @@ function render() {
     ctx.translate(player.x, player.y);
     ctx.rotate(Math.sin(player.angle) * 0.22);
     const hero = heroSprites.socket;
-    const ngDefault = equippedSkin() === "chrome" && !Object.values(equippedLooks()).some(Boolean) && ngMascotSprite.complete && ngMascotSprite.naturalWidth;
+    const ngDefault = ngStarter() && ngMascotSprite.complete && ngMascotSprite.naturalWidth;
     if (ngDefault) {
       const sprite = ngCurrentFrame(ground - player.r - player.y > 2);
       const h = 91, w = h * sprite.naturalWidth / sprite.naturalHeight;
@@ -2810,7 +2814,7 @@ const ICON = {
     "</svg>",
 };
 function setArt(x) {
-  const runner = window.Runner && Runner.active(), skinSrc = () => (runner ? (x === "win" ? "lt/u-victory.webp" : "lt/u-idle_01.webp") : skinArt());
+  const runner = window.Runner && Runner.active(), skinSrc = () => (runner ? (x === "win" ? "lt/u-victory.webp" : "lt/u-idle_01.webp") : ngStarter() ? ngPortrait(equippedSkin(), x === "win" ? "victory" : "idle") : skinArt());
   const el = $("menuArt"),
     img = (src, st) =>
       '<img src="' + src + '" alt="" style="' + (st || "") + '">';
@@ -3959,6 +3963,15 @@ function renderShop() {
   box.innerHTML = "";
   shopTabs(box);
   pinCards(box);
+  const starterHead = document.createElement("div"); starterHead.className="lvhead"; starterHead.textContent="CHOOSE YOUR STARTER CHARACTER"; box.append(starterHead);
+  for (const [id,name] of [["chrome","Male Chrome"],["chromequeen","Female Chrome"]]) {
+    const c=document.createElement("div"); c.className="skin"+(eq===id?" eq":"");
+    const im=document.createElement("img"); im.src=ngPortrait(id); im.alt=name;
+    const title=document.createElement("div"); title.textContent=name+" • FREE";
+    const b=document.createElement("button"); b.className="own"; b.textContent=eq===id?"EQUIPPED":"EQUIP"; b.disabled=eq===id;
+    b.onclick=()=>{localStorage.setItem("tenmm-skin",id); ngMotion=""; ngWasAir=false; applySkin(); setArt("hero"); renderShop();};
+    c.append(im,title,b); box.append(c);
+  }
   if (shopTab === "garage") return renderGarage(box);
   if (window.Runner) Runner.shopRow(box);
   renderLooks(box);

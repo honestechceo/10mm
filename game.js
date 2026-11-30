@@ -226,10 +226,11 @@ ngMascotSprite.src = "mascot.webp";
 const ngFrames = {male:{},female:{}};
 function ngGender(){return equippedSkin()==="chromequeen"?"female":"male";}
 function ngStarter(){return ["chrome","chromequeen"].includes(equippedSkin()) && !Object.values(equippedLooks()).some(Boolean);}
-function ngPortrait(id, motion="idle"){return "nextgen-sprites/sprites/"+(id==="chromequeen"?"female":"male")+"/"+motion+"/01.webp";}
+function ngPortrait(id, motion="idle"){return "nextgen-sprites/sprites/"+(id==="chromequeen"?"female":"male")+"/"+motion+"/01.webp?v=1130c";}
+function ngImageFallback(im,id){im.onerror=()=>{im.onerror=null;im.src=id==="chromequeen"?skinFile("chromequeen"):"mascot.webp";};}
 let ngMotion = "", ngMotionStart = 0, ngWasAir = false;
 for (const gender of ["male","female"]) for (const [name,count] of Object.entries({idle:gender==="male"?4:1,run:8,takeoff:gender==="male"?3:4,air:4,boost:4,fall:4,land:4,roll:gender==="male"?4:6})) {
-  ngFrames[gender][name] = Array.from({length:count},(_,i) => { const im = new Image(); im.src = "nextgen-sprites/sprites/"+gender+"/"+name+"/"+String(i+1).padStart(2,"0")+".webp"; return im; });
+  ngFrames[gender][name] = Array.from({length:count},(_,i) => { const im = new Image(); im.src = "nextgen-sprites/sprites/"+gender+"/"+name+"/"+String(i+1).padStart(2,"0")+".webp?v=1130c"; return im; });
 }
 function ngCurrentFrame(airborne) {
   const now = performance.now();
@@ -2865,6 +2866,7 @@ function setArt(x) {
     return;
   }
   el.innerHTML = h;
+  for(const im of el.querySelectorAll("img")) if(im.getAttribute("src").startsWith("nextgen-sprites/")) ngImageFallback(im,equippedSkin());
 }
 function hidePanels() {
   {
@@ -3966,7 +3968,7 @@ function renderShop() {
   const starterHead = document.createElement("div"); starterHead.className="lvhead"; starterHead.textContent="CHOOSE YOUR STARTER CHARACTER"; box.append(starterHead);
   for (const [id,name] of [["chrome","Male Chrome"],["chromequeen","Female Chrome"]]) {
     const c=document.createElement("div"); c.className="skin"+(eq===id?" eq":"");
-    const im=document.createElement("img"); im.src=ngPortrait(id); im.alt=name;
+    const im=document.createElement("img"); ngImageFallback(im,id); im.src=ngPortrait(id); im.alt=name;
     const title=document.createElement("div"); title.textContent=name+" • FREE";
     const b=document.createElement("button"); b.className="own"; b.textContent=eq===id?"EQUIPPED":"EQUIP"; b.disabled=eq===id;
     b.onclick=()=>{localStorage.setItem("tenmm-skin",id); ngMotion=""; ngWasAir=false; applySkin(); setArt("hero"); renderShop();};

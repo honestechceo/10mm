@@ -471,6 +471,11 @@ function rnd(seed) {
   let x = Math.sin(seed * 127.1 + level * 83.7 + (window.runSeed || 0)) * 43758.5453;
   return x - Math.floor(x);
 }
+let ngRoadside=null;
+const NG_ROADSIDE=[{name:"Fuel delivery",level:1,kit:["Fuel container"]},{name:"Jump start",level:5,kit:["Jump pack","Gloves","Multimeter"]},{name:"Vehicle lockout",level:10,kit:["Lockout kit"]},{name:"Flat tire & spare",level:15,kit:["Jack","Chocks","Lug wrench","Torque wrench","Pressure gauge"]},{name:"Battery replacement",level:20,kit:["Battery","Ratchet","Sockets"]},{name:"Emergency tire plug",level:25,kit:["Plug kit","Pliers","Inflator"]}];
+function ngRoadsideStart(i){const m=NG_ROADSIDE[i];if(!m||ngCatalogLevel(ngInventory())<m.level)return;ngRoadside={...m,previous:level};level=m.level;start.retry=true;start();}
+function ngRoadsideExit(){if(ngRoadside){level=ngRoadside.previous;ngRoadside=null;}}
+function ngRoadsideStatus(){if(ngRoadside)$("tip").textContent=ngRoadside.name+" | Equipment "+coins.filter(c=>c.equipment&&c.taken).length+"/"+ngRoadside.kit.length;}
 function createLevel() {
   loadTheme(themeOf(level));
   if (level > 1) loadTheme(themeOf(Math.min(MAX_LEVEL, level + 1)));
@@ -559,7 +564,8 @@ function createLevel() {
         taken: false,
       });
   }
-  $("level").textContent = level + " / " + MAX_LEVEL;
+  if(ngRoadside){goalMode="under";const slots=coins.filter(c=>!c.taken);ngRoadside.kit.forEach((name,i)=>{const c=slots[Math.floor((i+1)*slots.length/(ngRoadside.kit.length+1))];if(c){c.equipment=name;c.y=ground-65;}});}
+  $("level").textContent = ngRoadside?"ROADSIDE":level + " / " + MAX_LEVEL;
   $("best").textContent = best;
   $("distance").textContent = "0%";
   $("coinsCount").textContent = totalCoins;
@@ -2233,6 +2239,7 @@ function render() {
     const cx = c.x - scroll;
     if (cx < -30 || cx > W + 30) continue;
     const cy = c.y + Math.sin(frames * 0.09 + c.x) * 2;
+    if(c.equipment){ctx.save();ctx.fillStyle="#163b59";ctx.strokeStyle="#ffd34b";ctx.lineWidth=2;ctx.fillRect(cx-28,cy-18,56,36);ctx.strokeRect(cx-28,cy-18,56,36);ctx.fillStyle="#fff";ctx.font="bold 9px sans-serif";ctx.textAlign="center";ctx.fillText(c.equipment,cx,cy+3,52);ctx.restore();continue;}
     if (coinSprite.complete && coinSprite.naturalWidth) {
       const sq = Math.abs(Math.cos(frames * 0.06 + c.x * 0.01));
       ctx.drawImage(
@@ -2506,6 +2513,7 @@ function tick(t) {
       coinMagnet > 0 && Math.abs(dx) < 115 && Math.abs(dy) < 105;
     if ((Math.abs(dx) < 30 && Math.abs(dy) < 33) || attracted) {
       c.taken = true;
+      if(c.equipment){sfx("power");ngRoadsideStatus();continue;}
       runCoins++;
       if (window.FX) runCoins += FX.coinBonus();
       runScore += 100;
@@ -2651,6 +2659,7 @@ function tick(t) {
     sfx("win");
     buzz("success");
     stopMusic();
+    if(ngRoadside){const missing=ngRoadside.kit.filter(k=>!coins.some(c=>c.equipment===k&&c.taken));render();popup(missing.length?"EQUIPMENT MISSING":"CUSTOMER REACHED",missing.length?"Missing: "+missing.join(", "):"All equipment collected. Repair stage is not available in this test build.","RETRY ROUTE",()=>{start.retry=true;start();},"win");return;}
     if (window.FX && FX.onWin()) return;
     totalCoins += runCoins;
     totalScore += runScore + 500;
@@ -2706,6 +2715,7 @@ function tick(t) {
   rafId = requestAnimationFrame(tick);
 }
 function showMenu() {
+  ngRoadsideExit();
   $("message").onclick = null;
   cancelAnimationFrame(rafId);
   stopMusic();

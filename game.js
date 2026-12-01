@@ -1,3 +1,33 @@
+
+// NextGen equipment rewards: independent, versioned inventory; no existing save keys replaced.
+function ngEquipmentReward(completedLevel) {
+  const key = "tenmm-nextgen-inventory";
+  try {
+    const inv = JSON.parse(localStorage.getItem(key) || '{"version":1,"materials":{},"tools":{},"parts":{},"milestones":[],"highestCompleted":0}');
+    if (inv.version !== 1 || !inv.materials || !Array.isArray(inv.milestones)) return "";
+    const n = Number(completedLevel);
+    if (!Number.isInteger(n) || n < 1 || n > MAX_LEVEL) return "";
+    inv.highestCompleted = Math.max(inv.highestCompleted || 0, n);
+    const drops = [];
+    const add = (id, label, qty) => {
+      inv.materials[id] = (inv.materials[id] || 0) + qty;
+      drops.push("+" + qty + " " + label);
+    };
+    if (n % 10 === 0 && !inv.milestones.includes(n)) {
+      inv.milestones.push(n);
+      add("upgradeGear", "upgrade gears", 2);
+      if (n % 50 === 0) add("blueprintFragment", "blueprint fragment", 1);
+    } else if (Math.random() < 0.25) {
+      const pool = [["upgradeGear","upgrade gear"],["steelBlank","steel blank"],["fastenerKit","fastener kit"]];
+      if (n >= 25) pool.push(["motorComponent","motor component"]);
+      if (n >= 50) pool.push(["batteryCell","battery cell"]);
+      const item = pool[Math.floor(Math.random() * pool.length)];
+      add(item[0], item[1], 1);
+    }
+    localStorage.setItem(key, JSON.stringify(inv));
+    return drops.length ? " • Equipment rewards: " + drops.join(", ") : "";
+  } catch (e) { return ""; }
+}
 // Where's My 10MM?! — main game code
 "use strict";
 const canvas = document.getElementById("scene"),
@@ -2586,6 +2616,7 @@ function tick(t) {
     $("coinsCount").textContent = totalCoins;
     $("scoreCount").textContent = totalScore;
     $("distance").textContent = "100%";
+    const equipmentReward = ngEquipmentReward(level);
     best = Math.max(best, Math.min(MAX_LEVEL, level + 1));
     localStorage.setItem("tenmm-escape-best", best);
     localStorage.setItem("tenmm-escape-current", Math.min(MAX_LEVEL, level + 1));
@@ -2609,7 +2640,7 @@ function tick(t) {
         (runCoins === 1 ? "" : "s") +
         " • +" +
         (runScore + 500) +
-        " points.",
+        " points." + equipmentReward,
       level % 10 === 0
         ? "BONUS ROUND!"
         : level === MAX_LEVEL

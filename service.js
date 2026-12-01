@@ -51,7 +51,20 @@
   const load = () => { try { return JSON.parse(localStorage.getItem("tenmm-garage")) || {}; } catch (e) { return {}; } };
   const G = Object.assign({ bag: [], cart: {}, done: {} }, load());
   const save = () => { try { localStorage.setItem("tenmm-garage", JSON.stringify(G)); } catch (e) {} };
-  const has = (id) => (ITEMS[id].kind === "tool" ? G.bag.includes(id) : (G.cart[id] || 0) > 0);
+  const shopTools={ratchet:"ratchet",jack:"floorJack",impact:"impact",torque:"torqueWrench"};
+  const shopParts={filter:"oilFilter",oil:"oil",pads:"brakePads"};
+  const shopQty=(id)=>{try{const v=ngInventory();return Number(v.tools[shopTools[id]]||v.parts[shopParts[id]]||0)}catch(e){return 0}};
+  const has = (id) => (ITEMS[id].kind === "tool" ? G.bag.includes(id)||shopQty(id)>0 : (G.cart[id] || 0)+shopQty(id)>0);
+  function consumePart(id){
+    if((G.cart[id]||0)>0){G.cart[id]--;save();return "legacy";}
+    const v=ngInventory(),key=shopParts[id];
+    if(!key||!(v.parts[key]>0))throw Error("Part unavailable");
+    v.parts[key]--;localStorage.setItem("tenmm-nextgen-inventory",JSON.stringify(v));return "shop";
+  }
+  function refundPart(id,source){
+    if(source==="shop"){const v=ngInventory(),key=shopParts[id];v.parts[key]=(v.parts[key]||0)+1;localStorage.setItem("tenmm-nextgen-inventory",JSON.stringify(v));}
+    else {G.cart[id]=(G.cart[id]||0)+1;save();}
+  }
   const missing = (job) => JOBS[job].needs.filter((id) => !has(id));
   const ready = (job) => missing(job).length === 0;
   function nextNeeded() {
@@ -220,6 +233,7 @@
   ];
   let S = null;
   function runJob(j) {
+    const consumed=[];
     for (const id of JOBS[j].needs) if (!has(id)) return showGarage();
     hidePanels(); $("overlay").classList.add("hidden"); stopMusic(); state = "bonus"; startMusic("service");
     let el = $("svc");
@@ -288,7 +302,7 @@
       $("sDip").classList.toggle("on", !!st.check);
     }
     function done(st) {
-      if (st.consume) { G.cart[st.consume] = Math.max(0, (G.cart[st.consume] || 0) - 1); save(); const b = el.querySelector('.stool[data-id="' + st.consume + '"]'); if (b) b.classList.add("used"); }
+      if (st.consume) { consumed.push({id:st.consume,source:consumePart(st.consume)}); const b = el.querySelector('.stool[data-id="' + st.consume + '"]'); if (b) b.classList.add("used"); }
       sfx((window.TOOL_SFX && TOOL_SFX[st.use]) || (st.pump ? "pedal" : "ok")); if (st.use && window.TOOL_SFX && TOOL_SFX[st.use]) setTimeout(() => sfx("ok"), 380); buzz("light"); pop("✓", true);
       if (st.next) setScene(st.next);
       if (st.after) st.after(S);
@@ -365,7 +379,7 @@
             "Your tools stay in the bag. Grab more " + JOBS[j].needs.filter((id) => ITEMS[id].kind === "part").map((id) => ITEMS[id].name.toLowerCase()).join(" and ") + " in the levels to do it again.";
         } else {
           desc = "Time's up! The customer is still waiting. Your parts were " + (i > 3 ? "partly used, so grab new ones in the levels." : "saved, so try again from the Service Bay.");
-          if (i <= 3) for (const st of steps.slice(0, i + 1)) if (st.consume) { G.cart[st.consume] = (G.cart[st.consume] || 0) + 1; save(); }
+          if (i <= 3) for (const p of consumed) refundPart(p.id,p.source);
         }
         popup(won ? "JOB DONE!" : "TIME'S UP!", desc, "SERVICE BAY", showGarage, won ? "win" : "toolbox");
         $("eyebrow").textContent = JOBS[j].name;

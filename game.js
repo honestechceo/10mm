@@ -52,6 +52,7 @@ function ngPurchase(id,upgrade=false){
  if(upgrade && (item.kind!=="tools"||!owned||owned>=3))return {ok:false,reason:"Upgrade unavailable"};
  if(!upgrade && item.kind==="tools"&&owned)return {ok:false,reason:"Already owned"};
  const cost=upgrade?owned*250:item.price, gears=upgrade?owned*2:0;
+ if(upgrade && owned===2 && ((v.materials.blueprintFragment||0)<1 || ngCatalogLevel(v)<50))return {ok:false,reason:"Master tier requires level 50 and a blueprint fragment"};
  const blueprint=upgrade&&owned===2?1:0;
  const requiredLevel=upgrade?Math.max(item.level,owned===1?10:50):item.level;
  if(ngCatalogLevel(v)<requiredLevel)return {ok:false,reason:"Level "+requiredLevel+" required"};
@@ -60,6 +61,7 @@ function ngPurchase(id,upgrade=false){
  if(totalCoins<cost||(v.materials.upgradeGear||0)<gears)return {ok:false,reason:"Need "+cost+" coins and "+gears+" gears"};
  v[item.kind][id]=owned+1;
  if(gears)v.materials.upgradeGear-=gears;
+ if(upgrade && owned===2)v.materials.blueprintFragment--;
  if(blueprint)v.materials.blueprintFragment-=blueprint;
  const old=localStorage.getItem("tenmm-nextgen-inventory");
  localStorage.setItem("tenmm-nextgen-inventory",JSON.stringify(v));

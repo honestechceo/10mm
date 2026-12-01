@@ -226,7 +226,7 @@ ngMascotSprite.src = "mascot.webp";
 const ngFrames = {male:{},female:{}};
 function ngGender(){return equippedSkin()==="chromequeen"?"female":"male";}
 function ngStarter(){return ["chrome","chromequeen"].includes(equippedSkin()) && !Object.values(equippedLooks()).some(Boolean);}
-function ngPortrait(id, motion="idle"){return "nextgen-sprites/sprites/"+(id==="chromequeen"?"female":"male")+"/"+motion+"/01.webp?v=1130c";}
+function ngPortrait(id, motion="idle"){const gender=id==="chromequeen"?"female":"male";return motion==="idle"?"nextgen-sprites/12point/"+gender+"/run/01.webp?v=1201b":"nextgen-sprites/sprites/"+gender+"/"+motion+"/01.webp?v=1130c";}
 function ngImageFallback(im,id){im.onerror=()=>{im.onerror=null;im.src=id==="chromequeen"?skinFile("chromequeen"):"mascot.webp";};}
 let ngMotion = "", ngMotionStart = 0, ngWasAir = false;
 for (const gender of ["male","female"]) for (const [name,count] of Object.entries({idle:gender==="male"?4:1,run:8,takeoff:gender==="male"?3:4,air:4,boost:4,fall:4,land:4,roll:12})) {

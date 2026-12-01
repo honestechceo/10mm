@@ -30,6 +30,37 @@ function ngEquipmentReward(completedLevel) {
 }
 // Where's My 10MM?! — main game code
 "use strict";
+
+const NG_CATALOG = Object.freeze(Object.fromEntries([
+["ratchet","Hand ratchet","tools",1,0],["sockets","Socket set","tools",1,0],["torqueWrench","Torque wrench","tools",10,300],["floorJack","Floor jack","tools",15,400],["jackStands","Jack stands","tools",15,200],["impact","Impact gun","tools",25,600],["sparkSocket","Spark plug socket","tools",30,150],["filterWrench","Oil filter wrench","tools",10,100],["airFilter","Engine air filter","parts",1,30],["cabinFilter","Cabin air filter","parts",5,35],["oilFilter","Oil filter","parts",10,25],["oil","Engine oil","parts",10,45],["sparkPlug","Spark plug","parts",30,20],["brakePads","Brake pad set","parts",50,100]
+].map(([id,name,kind,level,price])=>[id,Object.freeze({name,kind,level,price})])));
+function ngInventory(){
+ const v=JSON.parse(localStorage.getItem("tenmm-nextgen-inventory")||'{"version":1,"materials":{},"tools":{},"parts":{},"milestones":[],"highestCompleted":0}');
+ if(v.version!==1||!v.tools||!v.parts||!v.materials) throw Error("Unsupported inventory");
+ return v;
+}
+function ngCatalogLevel(v){return Math.max(1,Number(v.highestCompleted)||0,(Number(localStorage.getItem("tenmm-escape-best"))||1)-1);}
+function ngPurchase(id,upgrade=false){
+ const item=Object.prototype.hasOwnProperty.call(NG_CATALOG,id)?NG_CATALOG[id]:null;
+ if(!item)return {ok:false,reason:"Unknown item"};
+ try{
+ const v=ngInventory(), owned=v[item.kind][id]||0;
+ if(ngCatalogLevel(v)<item.level)return {ok:false,reason:"Level "+item.level+" required"};
+ if(upgrade && (item.kind!=="tools"||!owned||owned>=3))return {ok:false,reason:"Upgrade unavailable"};
+ if(!upgrade && item.kind==="tools"&&owned)return {ok:false,reason:"Already owned"};
+ const cost=upgrade?owned*250:item.price, gears=upgrade?owned*2:0;
+ if(totalCoins<cost||(v.materials.upgradeGear||0)<gears)return {ok:false,reason:"Need "+cost+" coins and "+gears+" gears"};
+ v[item.kind][id]=owned+1;
+ if(gears)v.materials.upgradeGear-=gears;
+ const old=localStorage.getItem("tenmm-nextgen-inventory");
+ localStorage.setItem("tenmm-nextgen-inventory",JSON.stringify(v));
+ try{localStorage.setItem("tenmm-coins",totalCoins-cost);}catch(e){if(old===null)localStorage.removeItem("tenmm-nextgen-inventory");else localStorage.setItem("tenmm-nextgen-inventory",old);throw e;}
+ totalCoins-=cost;
+ $("coinsCount").textContent=totalCoins;
+ return {ok:true};
+ }catch(e){return {ok:false,reason:"Inventory unavailable"};}
+}
+
 const canvas = document.getElementById("scene"),
   ctx = canvas.getContext("2d"),
   W = 600,

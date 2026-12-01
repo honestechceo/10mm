@@ -47,6 +47,21 @@ Free to play with ads. Remove the full-screen ads forever with a one-time purcha
 ## Keywords (100 max, comma-separated, no spaces)
 mechanic,socket,wrench,garage,runner,arcade,jump,tools,car,auto,repair,escape,casual,platformer,funny
 
+## What's New (version 1.5.2)
+NEW! FEMALE SOCKETS
+• 20 new glam sockets with lashes, lips and attitude: Rose Gold, Leopard, Mermaid, Snow Queen, Cherry Blossom and more
+• 12 more new socket skins
+
+THE LOST TOOLBOX
+• Play as the HONESTECH Mechanic, a crossover character with his own moves
+• Time Attack, missions and upgrades
+• Weekend events and a 7-day gift calendar
+
+NEW LOOK
+• Midnight Garage redesign: new menu, racing dashboard, display-case shop and a trophy cabinet for all 22 achievements
+
+• Smaller, faster updates in the background
+
 ## What's New (version 1.5.1)
 • Fixed stuttering and freezing during levels, including Weightless Wednesday
 • Fixed sound effects and music cutting out or going silent

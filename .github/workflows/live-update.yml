@@ -29,9 +29,51 @@ jobs:
           node scripts/prepare-web.mjs --app
           node scripts/live-version.mjs > live-version.out
           cat live-version.out
+      - name: Changed files for small updates
+        # Every file of this build is also stored on the live-files branch under f/<sha256>, so phones can
+        # download just the files that changed instead of the whole zip. Only new files are added; the
+        # branch is fetched without file contents (blob:none) so this stays fast as it grows.
+        id: files
+        run: |
+          set -e
+          node scripts/live-files.mjs files.json > files.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # allow a fetch without file contents (partial clone)
+          git config core.repositoryformatversion 1
+          git config extensions.partialClone origin
+          git config remote.origin.promisor true
+          export GIT_INDEX_FILE="$RUNNER_TEMP/live-files.index"
+          rm -f "$GIT_INDEX_FILE"
+          PARENT=""
+          if git fetch -q --depth=1 --filter=blob:none origin live-files; then
+            PARENT=$(git rev-parse FETCH_HEAD)
+            git read-tree "$PARENT"
+          else
+            git read-tree --empty
+          fi
+          git ls-files > have.txt
+          added=0
+          while read -r h f; do
+            if ! grep -qx "f/$h" have.txt; then
+              git update-index --add --cacheinfo "100644,$(git hash-object -w "$f"),f/$h"
+              echo "f/$h" >> have.txt
+              added=$((added+1))
+            fi
+          done < files.txt
+          TREE=$(git write-tree)
+          if [ -n "$PARENT" ] && [ "$TREE" = "$(git rev-parse "$PARENT^{tree}")" ]; then
+            COMMIT="$PARENT"
+          else
+            COMMIT=$(git commit-tree "$TREE" ${PARENT:+-p "$PARENT"} -m "Live files for ${GITHUB_SHA::7}")
+            git push -q origin "$COMMIT:refs/heads/live-files"
+          fi
+          echo "commit=$COMMIT" >> "$GITHUB_OUTPUT"
+          echo "::notice::live-files: $added new of $(wc -l < files.txt) files"
       - name: Zip and publish
         env:
           GH_TOKEN: ${{ github.token }}
+          FILES_COMMIT: ${{ steps.files.outputs.commit }}
         run: |
           set -e
           N=$(node -p "require('./www/live-version.json').n")
@@ -41,11 +83,14 @@ jobs:
           VERSION="$APP_VERSION.$N"
           if gh release view "$TAG" >/dev/null 2>&1; then echo "::notice::$TAG is already published"; exit 0; fi
           (cd www && zip -qr -X ../bundle.zip . -x '.*')
+          SUM=$(sha256sum bundle.zip | cut -d' ' -f1)
           URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/$TAG/bundle.zip"
-          node -e "require('fs').writeFileSync('live.json', JSON.stringify({ n: $N, fp: '$FP', version: '$VERSION', url: '$URL', sha: '${GITHUB_SHA::7}' }))"
+          FILES="https://github.com/${GITHUB_REPOSITORY}/releases/download/$TAG/files.json"
+          BASE="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/$FILES_COMMIT/f/"
+          node -e "require('fs').writeFileSync('live.json', JSON.stringify({ n: $N, fp: '$FP', version: '$VERSION', url: '$URL', checksum: '$SUM', files: '$FILES', base: '$BASE', sha: '${GITHUB_SHA::7}' }))"
           cat live.json
-          gh release create "$TAG" bundle.zip live.json --title "Live update $VERSION" --notes "Over-the-air update of the game's web files (commit ${GITHUB_SHA::7}). Phones on an App Store build with native fingerprint $FP pick it up." --latest
-          echo "::notice::Published live update $VERSION ($(du -h bundle.zip | cut -f1)). Phones switch to it the next time the game restarts."
+          gh release create "$TAG" bundle.zip files.json live.json --title "Live update $VERSION" --notes "Over-the-air update of the game's web files (commit ${GITHUB_SHA::7}). Phones on an App Store build with native fingerprint $FP pick it up; they download only the files that changed." --latest
+          echo "::notice::Published live update $VERSION ($(du -h bundle.zip | cut -f1) zip). Phones switch to it the next time the game restarts."
       - name: Keep only the last 5 live updates
         env:
           GH_TOKEN: ${{ github.token }}

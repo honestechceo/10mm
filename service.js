@@ -239,7 +239,7 @@
   ];
   let S = null;
   const maintenanceSteps={
-    air:[{say:"Release the air box clips",act:"OPEN AIR BOX",scene:"scene-engine-closed.webp"},{say:"Remove the dirty filter",act:"REMOVE OLD FILTER",scene:"scene-engine-closed.webp"},{say:"Seat the new filter in the housing",use:"airFilter",consume:"airFilter",scene:"scene-engine-closed.webp"},{say:"Secure the housing clips",act:"CLOSE AIR BOX",scene:"scene-engine-closed.webp"}],
+    air:[{say:"Release the air box clips",act:"OPEN AIR BOX",scene:"airbox-closed.webp",next:"airbox-dirty.webp"},{say:"Remove the dirty filter",act:"REMOVE OLD FILTER",scene:"airbox-dirty.webp",next:"airbox-empty.webp"},{say:"Seat the new filter in the housing",use:"airFilter",consume:"airFilter",scene:"airbox-empty.webp",next:"airbox-clean.webp"},{say:"Secure the housing clips",act:"CLOSE AIR BOX",scene:"airbox-clean.webp",next:"airbox-closed.webp"}],
     cabin:[{say:"Open the glove box and release its stops",act:"LOWER GLOVE BOX",scene:"car"},{say:"Remove the filter cover and old filter",act:"REMOVE OLD FILTER",scene:"car"},{say:"Install the new filter following the airflow arrow",use:"cabinFilter",consume:"cabinFilter",scene:"car"},{say:"Refit the cover and glove box",act:"REASSEMBLE",scene:"car"}],
     wipers:[{say:"Lift the wiper arms carefully",act:"LIFT ARMS",scene:"car"},{say:"Release the old blades",act:"REMOVE OLD BLADES",scene:"car"},{say:"Fit the new blades until locked",use:"wiperBlades",consume:"wiperBlades",scene:"car"},{say:"Lower the arms and test with washer fluid",act:"TEST WIPERS",scene:"car"}]
   };

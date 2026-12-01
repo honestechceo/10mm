@@ -5,6 +5,9 @@
 "use strict";
 (() => {
   const ITEMS = {
+    airFilter: { name: "Engine air filter", img: "svc-filter.webp", kind: "part" },
+    cabinFilter: { name: "Cabin air filter", img: "svc-filter.webp", kind: "part" },
+    wiperBlades: { name: "Wiper blade set", img: "svc-ragblue.webp", kind: "part" },
     gloves: { name: "Mechanic gloves", img: "svc-gloves.webp", kind: "tool" },
     pan: { name: "Drain pan", img: "svc-pan.webp", kind: "tool" },
     wrenches: { name: "Wrenches", img: "svc-wrenches.webp", kind: "tool" },
@@ -41,18 +44,21 @@
     weights: { name: "Wheel weights", img: "svc-weights.webp", kind: "part" },
   };
   const JOBS = {
+    air: {name:"ENGINE AIR FILTER",short:"Air filter",needs:["airFilter"],secs:20,base:40,level:1},
+    cabin: {name:"CABIN AIR FILTER",short:"Cabin filter",needs:["cabinFilter"],secs:25,base:50,level:5},
+    wipers: {name:"WIPER REPLACEMENT",short:"Wiper blades",needs:["wiperBlades"],secs:20,base:40,level:5},
     oil: { name: "OIL CHANGE", short: "Oil change", needs: ["gloves", "pan", "wrenches", "filter", "ratchet", "funnel", "oil", "ragblue", "ragred"], secs: 60 },
     brake: { name: "FRONT BRAKE JOB", short: "Brake job", needs: ["chock", "impact", "jack", "ratchet", "prybar", "compressor", "mallet", "wirebrush", "cleaner", "grease", "padlube", "torque", "rotor", "pads", "clips"], secs: 95 },
     tire: { name: "TIRE REPLACEMENT", short: "Tire job", needs: ["valvetool", "beadbreaker", "tirebar", "wirebrush", "lube", "airhose", "weighthammer", "newtire", "weights"], secs: 85 },
   };
   const tester = () => localStorage.getItem("tenmm-tester") === "1";
-  const JOB_IDS = () => ["oil", "brake", "tire"];
+  const JOB_IDS = () => ["air","cabin","wipers","oil","brake","tire"].filter(j=>tester()||!JOBS[j].level||ngCatalogLevel(ngInventory())>=JOBS[j].level);
 
   const load = () => { try { return JSON.parse(localStorage.getItem("tenmm-garage")) || {}; } catch (e) { return {}; } };
   const G = Object.assign({ bag: [], cart: {}, done: {} }, load());
   const save = () => { try { localStorage.setItem("tenmm-garage", JSON.stringify(G)); } catch (e) {} };
   const shopTools={ratchet:"ratchet",jack:"floorJack",impact:"impact",torque:"torqueWrench"};
-  const shopParts={filter:"oilFilter",oil:"oil",pads:"brakePads"};
+  const shopParts={filter:"oilFilter",oil:"oil",pads:"brakePads",airFilter:"airFilter",cabinFilter:"cabinFilter",wiperBlades:"wiperBlades"};
   const shopQty=(id)=>{try{const v=ngInventory();return Number(v.tools[shopTools[id]]||v.parts[shopParts[id]]||0)}catch(e){return 0}};
   const has = (id) => (ITEMS[id].kind === "tool" ? G.bag.includes(id)||shopQty(id)>0 : (G.cart[id] || 0)+shopQty(id)>0);
   function consumePart(id){
@@ -232,13 +238,18 @@
     { say: "Spin it again to recheck", act: "RECHECK BALANCE", scene: TS.bal, after: (s) => { s.screen(""); s.wait("Rechecking…", 1300); setTimeout(() => s.screen("OUT 0.00 oz\nIN 0.00 oz\nBALANCED ✓"), 1300); } },
   ];
   let S = null;
+  const maintenanceSteps={
+    air:[{say:"Release the air box clips",act:"OPEN AIR BOX",scene:"scene-engine-closed.webp"},{say:"Remove the dirty filter",act:"REMOVE OLD FILTER",scene:"scene-engine-closed.webp"},{say:"Seat the new filter in the housing",use:"airFilter",consume:"airFilter",scene:"scene-engine-closed.webp"},{say:"Secure the housing clips",act:"CLOSE AIR BOX",scene:"scene-engine-closed.webp"}],
+    cabin:[{say:"Open the glove box and release its stops",act:"LOWER GLOVE BOX",scene:"car"},{say:"Remove the filter cover and old filter",act:"REMOVE OLD FILTER",scene:"car"},{say:"Install the new filter following the airflow arrow",use:"cabinFilter",consume:"cabinFilter",scene:"car"},{say:"Refit the cover and glove box",act:"REASSEMBLE",scene:"car"}],
+    wipers:[{say:"Lift the wiper arms carefully",act:"LIFT ARMS",scene:"car"},{say:"Release the old blades",act:"REMOVE OLD BLADES",scene:"car"},{say:"Fit the new blades until locked",use:"wiperBlades",consume:"wiperBlades",scene:"car"},{say:"Lower the arms and test with washer fluid",act:"TEST WIPERS",scene:"car"}]
+  };
   function runJob(j) {
     const consumed=[];
     for (const id of JOBS[j].needs) if (!has(id)) return showGarage();
     hidePanels(); $("overlay").classList.add("hidden"); stopMusic(); state = "bonus"; startMusic("service");
     let el = $("svc");
     if (!el) { el = document.createElement("div"); el.id = "svc"; document.body.append(el); }
-    const steps = j === "oil" ? OIL_STEPS : j === "tire" ? TIRE_STEPS : BRAKE_STEPS, secs = JOBS[j].secs;
+    const steps = maintenanceSteps[j] || (j === "oil" ? OIL_STEPS : j === "tire" ? TIRE_STEPS : BRAKE_STEPS), secs = JOBS[j].secs;
     const tools = JOBS[j].needs.slice().sort(() => Math.random() - 0.5);
     el.className = "";
     el.innerHTML = '<div class="sh"><div><b>' + JOBS[j].name + '</b><small id="sStep"></small></div><div id="sTime"></div></div><div class="bbar"><i id="sBar"></i></div>' +
@@ -372,7 +383,7 @@
         let desc;
         if (won) {
           G.done[j] = (G.done[j] || 0) + 1; save();
-          const coinsWon = (j === "oil" ? 120 : j === "tire" ? 150 : 100) + t * 3 - mistakes * 5, pts = 2000 + t * 100;
+          const coinsWon = (JOBS[j].base || (j === "oil" ? 120 : j === "tire" ? 150 : 100)) + t * (maintenanceSteps[j]?1:3) - mistakes * 5, pts = 2000 + t * 100;
           totalCoins += Math.max(40, coinsWon); totalScore += pts;
           localStorage.setItem("tenmm-coins", totalCoins); localStorage.setItem("tenmm-score", totalScore);
           desc = JOBS[j].short + " done with " + t + "s left" + (mistakes ? " (" + mistakes + " wrong tool" + (mistakes > 1 ? "s" : "") + ")" : ", no mistakes!") + " +" + Math.max(40, coinsWon) + " coins • +" + pts + " points. " +

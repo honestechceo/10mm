@@ -44,4 +44,10 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add nextgen-sprites/preview
           git diff --cached --quiet || git commit -m "Import 24 revised rolling preview frames"
-          git push origin HEAD:nextgen-lab
+          for attempt in 1 2 3 4 5; do
+            git fetch origin nextgen-lab
+            git rebase origin/nextgen-lab || { git rebase --abort; exit 1; }
+            if git push origin HEAD:nextgen-lab; then exit 0; fi
+            sleep 3
+          done
+          exit 1

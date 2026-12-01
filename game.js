@@ -40,6 +40,8 @@ const NG_CATALOG = Object.freeze(Object.fromEntries([
 function ngInventory(){
  const v=JSON.parse(localStorage.getItem("tenmm-nextgen-inventory")||'{"version":1,"materials":{},"tools":{},"parts":{},"milestones":[],"highestCompleted":0}');
  if(v.version!==1||!v.tools||!v.parts||!v.materials) throw Error("Unsupported inventory");
+ // Legacy service tools remain usable and count as owned in the shop.
+ try { const g=JSON.parse(localStorage.getItem("tenmm-garage")||"{}"); const map={ratchet:"ratchet",jack:"floorJack",impact:"impact",torque:"torqueWrench"}; for(const [old,id] of Object.entries(map))if((g.bag||[]).includes(old))v.tools[id]=Math.max(1,v.tools[id]||0); }catch(e){}
  return v;
 }
 function ngCatalogLevel(v){return Math.max(1,Number(v.highestCompleted)||0,(Number(localStorage.getItem("tenmm-escape-best"))||1)-1);}
@@ -61,7 +63,6 @@ function ngPurchase(id,upgrade=false){
  if(totalCoins<cost||(v.materials.upgradeGear||0)<gears)return {ok:false,reason:"Need "+cost+" coins and "+gears+" gears"};
  v[item.kind][id]=owned+1;
  if(gears)v.materials.upgradeGear-=gears;
- if(upgrade && owned===2)v.materials.blueprintFragment--;
  if(blueprint)v.materials.blueprintFragment-=blueprint;
  const old=localStorage.getItem("tenmm-nextgen-inventory");
  localStorage.setItem("tenmm-nextgen-inventory",JSON.stringify(v));

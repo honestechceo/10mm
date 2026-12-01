@@ -229,15 +229,15 @@ function ngStarter(){return ["chrome","chromequeen"].includes(equippedSkin()) &&
 function ngPortrait(id, motion="idle"){return "nextgen-sprites/sprites/"+(id==="chromequeen"?"female":"male")+"/"+motion+"/01.webp?v=1130c";}
 function ngImageFallback(im,id){im.onerror=()=>{im.onerror=null;im.src=id==="chromequeen"?skinFile("chromequeen"):"mascot.webp";};}
 let ngMotion = "", ngMotionStart = 0, ngWasAir = false;
-for (const gender of ["male","female"]) for (const [name,count] of Object.entries({idle:gender==="male"?4:1,run:8,takeoff:gender==="male"?3:4,air:4,boost:4,fall:4,land:4,roll:gender==="male"?4:6})) {
-  ngFrames[gender][name] = Array.from({length:count},(_,i) => { const im = new Image(); const path = gender+"/"+name+"/"+String(i+1).padStart(2,"0")+".webp"; if(name==="run") im.onerror=()=>{im.onerror=null;im.src="nextgen-sprites/sprites/"+path;}; im.src = "nextgen-sprites/"+(name==="run"?"preview":"sprites")+"/"+path+"?v=1130i"; return im; });
+for (const gender of ["male","female"]) for (const [name,count] of Object.entries({idle:gender==="male"?4:1,run:8,takeoff:gender==="male"?3:4,air:4,boost:4,fall:4,land:4,roll:12})) {
+  ngFrames[gender][name] = Array.from({length:count},(_,i) => { const im = new Image(); const path = gender+"/"+name+"/"+String(i+1).padStart(2,"0")+".webp"; if(name==="run" || name==="roll") im.onerror=()=>{im.onerror=null;const oldCount=gender==="male"?4:6;const fallbackPath=name==="roll"?gender+"/roll/"+String(i%oldCount+1).padStart(2,"0")+".webp":path;im.src="nextgen-sprites/sprites/"+fallbackPath;}; im.src = "nextgen-sprites/"+(["run","roll"].includes(name)?"preview":"sprites")+"/"+path+"?v=1130k"; return im; });
 }
 function ngCurrentFrame(airborne) {
   const now = performance.now();
   let motion = state === "ready" ? "idle" : state !== "running" ? (ngMotion || "idle") : airborne ? (player.vy >= 0 ? "fall" : player.jumps > 1 ? "boost" : ngMotion === "takeoff" && now-ngMotionStart < 180 || !ngWasAir ? "takeoff" : "air") : ngWasAir || (ngMotion === "land" && now-ngMotionStart < 220) ? "land" : "run";
+  if (motion === "run" && boost > 0) motion = "roll";
   if (motion !== ngMotion) { ngMotion = motion; ngMotionStart = now; }
   ngWasAir = airborne;
-  if (motion === "run" && boost > 0) motion = "roll";
   const seq = ngFrames[ngGender()][motion] || [];
   const n = Math.floor((now-ngMotionStart)/75);
   const im = seq[motion === "run" || motion === "idle" || motion === "roll" ? n % seq.length : Math.min(n,seq.length-1)];

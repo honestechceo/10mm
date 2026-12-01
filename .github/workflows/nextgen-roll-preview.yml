@@ -1,0 +1,47 @@
+name: Import revised rolling preview
+on:
+  push:
+    branches: [nextgen-lab]
+    paths: ['.github/workflows/nextgen-roll-preview.yml','nextgen-rolling-preview.zip']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    if: github.ref == 'refs/heads/nextgen-lab'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pillow
+      - name: Validate and extract
+        run: |
+          python - <<'PY'
+          import zipfile, pathlib, io
+          from PIL import Image
+          with zipfile.ZipFile('nextgen-rolling-preview.zip') as z:
+              assert z.testzip() is None
+              expected={f'{g}/roll/{i:02}.webp' for g in ('male','female') for i in range(1,13)}
+              members={}
+              for n in z.namelist():
+                  parts=n.split('/')
+                  key='/'.join(parts[-3:])
+                  if key in expected:
+                      assert key not in members, 'Duplicate '+key
+                      members[key]=n
+              assert set(members)==expected, str(z.namelist())
+              for n in sorted(expected):
+                  b=z.read(members[n])
+                  im=Image.open(io.BytesIO(b))
+                  assert im.format=='WEBP' and im.size==(256,256)
+                  im.load()
+                  p=pathlib.Path('nextgen-sprites/preview')/n
+                  p.parent.mkdir(parents=True,exist_ok=True)
+                  p.write_bytes(b)
+          PY
+      - name: Commit preview
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add nextgen-sprites/preview
+          git diff --cached --quiet || git commit -m "Import 24 revised rolling preview frames"
+          git push origin HEAD:nextgen-lab

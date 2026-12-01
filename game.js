@@ -474,6 +474,18 @@ function rnd(seed) {
 let ngRoadside=null;
 const NG_ROADSIDE=[{name:"Fuel delivery",level:1,kit:["Fuel container"]},{name:"Jump start",level:5,kit:["Jump pack","Gloves","Multimeter"]},{name:"Vehicle lockout",level:10,kit:["Lockout kit"]},{name:"Flat tire & spare",level:15,kit:["Jack","Chocks","Lug wrench","Torque wrench","Pressure gauge"]},{name:"Battery replacement",level:20,kit:["Battery","Ratchet","Sockets"]},{name:"Emergency tire plug",level:25,kit:["Plug kit","Pliers","Inflator"]}];
 function ngRoadsideStart(i){const m=NG_ROADSIDE[i];if(!m||ngCatalogLevel(ngInventory())<m.level)return;ngRoadside={...m,previous:level};level=m.level;start.retry=true;start();}
+function ngFuelRepair(){
+ const mission=ngRoadside;if(!mission||mission.name!=="Fuel delivery")return;
+ const steps=[["Secure the vehicle","Confirm the vehicle is safely parked, engine off and away from ignition sources.","VEHICLE SECURED"],["Verify fuel type","Confirm the customer vehicle requires gasoline.","FUEL VERIFIED"],["Deliver fuel","Use the supplied approved fuel container.","FUEL DELIVERED"],["Finish service","Secure the fuel cap and container before completing the assignment.","COMPLETE SERVICE"]];
+ let step=0,paid=false;
+ function next(){if(ngRoadside!==mission||paid)return;if(step<steps.length){const [title,desc,button]=steps[step++];popup(title,desc,button,next,"hero");$("eyebrow").textContent="JAV • FUEL DELIVERY";return;}
+ const reward=runCoins+40+10;
+ try{localStorage.setItem("tenmm-coins",String(totalCoins+reward));}catch(e){popup("SAVE FAILED","Your reward could not be saved.","RETRY SAVE",next,"hero");return;}
+ paid=true;totalCoins+=reward;$("coinsCount").textContent=totalCoins;
+ popup("ROADSIDE RESCUE COMPLETE","Route coins: "+runCoins+" • Service: 40 • Dispatch bonus: 10 • Total: "+reward,"HEADQUARTERS",()=>{ngRoadsideExit();showMenu();},"win");$("eyebrow").textContent="JAV • ASSIGNMENT COMPLETE";
+ }
+ next();
+}
 function ngRoadsideExit(){if(ngRoadside){level=ngRoadside.previous;ngRoadside=null;}}
 function ngRoadsideStatus(){if(ngRoadside)$("tip").textContent=ngRoadside.name+" | Equipment "+coins.filter(c=>c.equipment&&c.taken).length+"/"+ngRoadside.kit.length;}
 function createLevel() {
@@ -2659,7 +2671,7 @@ function tick(t) {
     sfx("win");
     buzz("success");
     stopMusic();
-    if(ngRoadside){const missing=ngRoadside.kit.filter(k=>!coins.some(c=>c.equipment===k&&c.taken));render();popup(missing.length?"EQUIPMENT MISSING":"CUSTOMER REACHED",missing.length?"Missing: "+missing.join(", "):"All equipment collected. Repair stage is not available in this test build.","RETRY ROUTE",()=>{start.retry=true;start();},"win");return;}
+    if(ngRoadside){const missing=ngRoadside.kit.filter(k=>!coins.some(c=>c.equipment===k&&c.taken));render();if(!missing.length&&ngRoadside.name==="Fuel delivery"){popup("CUSTOMER REACHED","Fuel container collected. Ready to deliver fuel.","START SERVICE",ngFuelRepair,"win");}else{popup(missing.length?"EQUIPMENT MISSING":"CUSTOMER REACHED",missing.length?"Missing: "+missing.join(", "):"All equipment collected. Repair stage is not available in this test build.","RETRY ROUTE",()=>{start.retry=true;start();},"win");}return;}
     if (window.FX && FX.onWin()) return;
     totalCoins += runCoins;
     totalScore += runScore + 500;

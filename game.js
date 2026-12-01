@@ -8,6 +8,9 @@ function ngEquipmentReward(completedLevel) {
     const n = Number(completedLevel);
     if (!Number.isInteger(n) || n < 1 || n > MAX_LEVEL) return "";
     inv.highestCompleted = Math.max(inv.highestCompleted || 0, n);
+    inv.dispatchEarnings = (Number(inv.dispatchEarnings)||0) + Math.max(0, Math.floor(Number(runCoins)||0));
+    inv.dispatchClears = (Number(inv.dispatchClears)||0) + 1;
+
     const drops = [];
     const add = (id, label, qty) => {
       inv.materials[id] = (inv.materials[id] || 0) + qty;

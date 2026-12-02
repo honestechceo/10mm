@@ -473,7 +473,7 @@ function rnd(seed) {
 }
 let ngRoadside=null;
 const NG_ROADSIDE=[{name:"Fuel delivery",level:1,kit:["Fuel container"]},{name:"Jump start",level:5,kit:["Jump pack","Gloves","Multimeter"]},{name:"Vehicle lockout",level:10,kit:["Lockout kit"]},{name:"Flat tire & spare",level:15,kit:["Jack","Chocks","Lug wrench","Torque wrench","Pressure gauge"]},{name:"Battery replacement",level:20,kit:["Battery","Ratchet","Sockets"]},{name:"Emergency tire plug",level:25,kit:["Plug kit","Pliers","Inflator"]}];
-function ngRoadsideStart(i){const m=NG_ROADSIDE[i];if(!m||ngCatalogLevel(ngInventory())<m.level)return;ngRoadside={...m,previous:level};level=m.level;start.retry=true;start();}
+function ngRoadsideStart(i){const m=NG_ROADSIDE[i];if(!m||ngCatalogLevel(ngInventory())<m.level)return;if(ngRoadside)return;if(window.FX&&FX.roadsideReset)FX.roadsideReset();ngRoadside={...m,previous:level};level=m.level;start.retry=true;start();}
 const NG_ROADSIDE_PAY={"Fuel delivery":12,"Jump start":16,"Vehicle lockout":20,"Flat tire & spare":24,"Battery replacement":28,"Emergency tire plug":32};
 function ngRoadsideStats(){try{return JSON.parse(localStorage.getItem("tenmm-roadside-stats")||"null")||{jobs:0,stars:0,perfect:0,byJob:{}}}catch(e){return {jobs:0,stars:0,perfect:0,byJob:{}}}}
 function ngRecordRoadside(name,mistakes){const stars=Math.max(1,5-Math.max(0,mistakes));const stats=ngRoadsideStats();stats.jobs++;stats.stars+=stars;if(stars===5)stats.perfect++;stats.byJob=stats.byJob||{};const j=stats.byJob[name]||(stats.byJob[name]={jobs:0,stars:0});j.jobs++;j.stars+=stars;let saved=true;try{localStorage.setItem("tenmm-roadside-stats",JSON.stringify(stats))}catch(e){saved=false}return " • CUSTOMER RATING: "+"★".repeat(stars)+"☆".repeat(5-stars)+(saved?"":" • Rating not saved");}
@@ -539,11 +539,11 @@ function ngSpareRepair(){
  let step=0,mistakes=0,paid=false,order=[],board=null;
  function clear(){if(board){board.remove();board=null;}$("menuExtra").style.display="none";$("menuExtra").onclick=null;}
  function finish(){if(paid||ngRoadside!==mission)return;clear();$("go").style.display="";const {base,bonus,reward}=ngRoadsidePay(mission.name,mistakes);try{localStorage.setItem("tenmm-coins",String(totalCoins+reward));}catch(e){popup("SAVE FAILED","Reward could not be saved.","RETRY SAVE",finish,"hero");return;}paid=true;totalCoins+=reward;$("coinsCount").textContent=totalCoins;popup("SPARE INSTALLED","Route coins: "+runCoins+" • Service: "+base+" • Bonus: "+bonus+" • Mistakes: "+mistakes+" • Total: "+reward+ngRecordRoadside(mission.name,mistakes),"HEADQUARTERS",()=>{ngRoadsideExit();showMenu();},"win");}
- function torque(){clear();popup("TORQUE THE LUG NUTS","Choose any starting lug, then tighten in a star pattern to the vehicle specification.","CONTINUE",()=>{},"hero");$("go").style.display="none";board=document.createElement("div");board.style.cssText="position:relative;width:190px;height:190px;margin:8px auto;border:8px solid #8995a1;border-radius:50%;background:radial-gradient(circle,#303b46 20%,#78838e 22%,#202a34 65%);";const buttons=[];for(let i=0;i<5;i++){const b=document.createElement("button");b.textContent="⬡";b.setAttribute("aria-label","Lug "+(i+1));const angle=-Math.PI/2+i*Math.PI*2/5;b.style.cssText="position:absolute;width:44px;height:44px;padding:0;border-radius:50%;font-size:26px;left:"+(73+60*Math.cos(angle))+"px;top:"+(73+60*Math.sin(angle))+"px;";b.onclick=()=>{if(ngRoadside!==mission||paid||order.includes(i))return;const delta=order.length?(i-order[order.length-1]+5)%5:0;if(order.length&&delta!==(order.length===1?delta:((order[1]-order[0]+5)%5))||order.length===1&&delta!==2&&delta!==3){mistakes++;$("details").textContent="Use the star pattern. Mistakes: "+mistakes;return;}order.push(i);b.disabled=true;b.style.background="#258653";if(order.length===5){clear();$("go").style.display="";popup("FINAL CHECK","Fully lower vehicle, remove jack and check spare pressure and restrictions.","COMPLETE SERVICE",finish,"hero");}};buttons.push(b);board.append(b);}$("go").parentNode.insertBefore(board,$("go"));}
+ function torque(){clear();popup("TORQUE THE LUG NUTS","Choose any starting lug, then tighten in a star pattern to the vehicle specification.","CONTINUE",()=>{},"hero");$("go").style.display="none";board=document.createElement("div");board.dataset.ngRepair="1";board.style.cssText="position:relative;width:190px;height:190px;margin:8px auto;border:8px solid #8995a1;border-radius:50%;background:radial-gradient(circle,#303b46 20%,#78838e 22%,#202a34 65%);";const buttons=[];for(let i=0;i<5;i++){const b=document.createElement("button");b.textContent="⬡";b.setAttribute("aria-label","Lug "+(i+1));const angle=-Math.PI/2+i*Math.PI*2/5;b.style.cssText="position:absolute;width:44px;height:44px;padding:0;border-radius:50%;font-size:26px;left:"+(73+60*Math.cos(angle))+"px;top:"+(73+60*Math.sin(angle))+"px;";b.onclick=()=>{if(ngRoadside!==mission||paid||order.includes(i))return;const delta=order.length?(i-order[order.length-1]+5)%5:0;if(order.length&&delta!==(order.length===1?delta:((order[1]-order[0]+5)%5))||order.length===1&&delta!==2&&delta!==3){mistakes++;$("details").textContent="Use the star pattern. Mistakes: "+mistakes;return;}order.push(i);b.disabled=true;b.style.background="#258653";if(order.length===5){clear();$("go").style.display="";popup("FINAL CHECK","Fully lower vehicle, remove jack and check spare pressure and restrictions.","COMPLETE SERVICE",finish,"hero");}};buttons.push(b);board.append(b);}$("go").parentNode.insertBefore(board,$("go"));}
  function next(){if(ngRoadside!==mission||paid)return;clear();if(step===steps.length){torque();return;}
  const targets=["secure","chock","lug","point","jack","wheel","spare","jack"],target=targets[step];popup(steps[step][0],steps[step][1]+" • Mistakes: "+mistakes,"",()=>{},"hero");$("go").style.display="none";$("eyebrow").textContent="JAV • SPARE INSTALLATION • "+(step+1)+"/"+steps.length;
- board=document.createElement("div");board.style.cssText="position:relative;width:min(100%,360px);aspect-ratio:2/1;margin:5px auto;background:#17252f;border:2px solid #9aabb8;border-radius:12px;overflow:hidden";
- const raised=step>=5,removed=step===6,spare=step>=7,y=raised?12:0;
+ board=document.createElement("div");board.dataset.ngRepair="1";board.style.cssText="position:relative;width:min(100%,360px);aspect-ratio:2/1;margin:5px auto;background:#17252f;border:2px solid #9aabb8;border-radius:12px;overflow:hidden";
+ const raised=step>=5&&step<=7,removed=step===6,spare=step>=7,y=raised?12:0;
  board.innerHTML='<svg viewBox="0 0 360 180" style="width:100%;height:100%" aria-hidden="true"><rect y="146" width="360" height="34" fill="#46515a"/><g transform="translate(0,-'+y+')"><path d="M20 112V66L65 53L95 22H218L257 53L303 64V112Z" fill="#397f85" stroke="#101c26" stroke-width="4"/><path d="M78 53L103 29H153V53Z M161 29H213L241 53H161Z" fill="#badce9" stroke="#263b49" stroke-width="3"/><circle cx="78" cy="113" r="32" fill="#141b22" stroke="#80909e" stroke-width="3"/><circle cx="78" cy="113" r="17" fill="#b8c6cf"/>'+(removed?'<circle cx="246" cy="113" r="17" fill="#aab9c5" stroke="#344550" stroke-width="4"/>':'<ellipse cx="246" cy="'+(spare?113:118)+'" rx="32" ry="'+(spare?32:27)+'" fill="#141b22" stroke="#80909e" stroke-width="3"/><circle cx="246" cy="113" r="18" fill="#b8c6cf"/>')+'<circle cx="246" cy="113" r="6" fill="#475866"/><path d="M246 101v4m11 5l-4 2m0 10l-4-4m-12 4l4-4m-7-8l4 2" stroke="#28333d" stroke-width="4"/></g>'+(step>=2?'<path d="M34 146h23v-19Z M98 146h23l-23-19Z" fill="#e6b64b" stroke="#573e1a" stroke-width="2"/>':'')+(step>=4?'<path d="M160 146h55m-49-3l43-'+(raised?40:28)+'m-43 0l43 '+(raised?40:28)+'m-48-'+(raised?40:28)+'h54" stroke="#c7d3dc" stroke-width="5" fill="none"/>':'')+(step<7?'<circle cx="326" cy="117" r="25" fill="#151c23" stroke="#aab8c4" stroke-width="3"/><circle cx="326" cy="117" r="12" fill="#aab8c4"/>':'')+'</svg>';
  const points=[["secure","Secure",15,12],["chock","Chocks",21,82],["lug","Lug nuts",68,49],["point","Lift point",49,59],["jack","Jack",51,84],["wheel","Wheel",68,71],["spare","Spare",90,65]];
  for(const [id,label,x,y] of points){const b=document.createElement("button");b.type="button";b.textContent=label;b.style.cssText="position:absolute;left:"+x+"%;top:"+y+"%;transform:translate(-50%,-50%);min-height:30px;padding:4px 5px;border:1px solid #e8c15d;border-radius:7px;background:#182633ed;color:white;font:bold 10px system-ui;touch-action:manipulation";b.onclick=()=>{if(ngRoadside!==mission||paid||!b.isConnected)return;if(id===target){step++;next()}else{mistakes++;$("details").textContent="Incorrect component. Mistakes: "+mistakes;}};board.append(b);}
@@ -585,7 +585,7 @@ function ngFuelRepair(){
  }
  next();
 }
-function ngRoadsideExit(){if(ngRoadside){level=ngRoadside.previous;ngRoadside=null;}}
+function ngRoadsideExit(){if(ngRoadside){level=ngRoadside.previous;ngRoadside=null;document.querySelectorAll("[data-ng-repair],#ngArrivalPanel,#ngJumpBoard,#ngBatteryBoard,#ngFuelBoard,#ngTireBoard,#ngLockBoard").forEach(el=>el.remove());$("go").style.display="";ngHideEquipmentHUD();}}
 function ngRoadsideStatus(){if(!ngRoadside)return;const count=coins.filter(c=>c.equipment&&c.taken).length;$("tip").textContent=ngRoadside.name+" | Equipment "+count+"/"+ngRoadside.kit.length;ngEquipmentHUD();}
 function ngEquipmentHUD(){let hud=document.getElementById("ngEquipmentHUD");if(!ngRoadside||state!=="running"){if(hud)hud.hidden=true;return;}if(!hud){hud=document.createElement("div");hud.id="ngEquipmentHUD";hud.style.cssText="display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:4px;pointer-events:none;max-width:100%;box-sizing:border-box";$("tip").insertAdjacentElement("afterend",hud);}hud.hidden=false;hud.style.display="flex";hud.replaceChildren();for(const name of ngRoadside.kit){const done=coins.some(c=>c.equipment===name&&c.taken);const chip=document.createElement("span");chip.style.cssText="display:inline-flex;align-items:center;gap:3px;border:1px solid "+(done?"#70df9b":"#a3aebb")+";background:"+(done?"#164b32":"#192632")+";color:#fff;border-radius:5px;padding:2px 4px;font:bold 10px system-ui";const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg"),p=document.createElementNS(ns,"path");svg.setAttribute("viewBox","0 0 56 56");svg.setAttribute("width","19");svg.setAttribute("height","19");p.setAttribute("d",NG_EQUIPMENT_ART[name]||"");p.setAttribute("fill","none");p.setAttribute("stroke",done?"#8af5ad":"#ffe4a0");p.setAttribute("stroke-width","4");p.setAttribute("stroke-linejoin","round");svg.append(p);chip.append(svg,document.createTextNode((done?"✓ ":"")+name));hud.append(chip);}if(ngRoadside.kit.every(name=>coins.some(c=>c.equipment===name&&c.taken)))$("tip").textContent="KIT COMPLETE • REACH CUSTOMER";}
 function ngHideEquipmentHUD(){const hud=document.getElementById("ngEquipmentHUD");if(hud){hud.hidden=true;hud.style.display="none";}}
@@ -708,11 +708,11 @@ function start() {
   createLevel();
   state = "running";
   hidePanels();
-  if(ngRoadside)ngEquipmentHUD();else ngHideEquipmentHUD();
+  if(ngRoadside)ngRoadsideStatus();else ngHideEquipmentHUD();
   $("overlay").classList.add("hidden");
   last = 0;
   startMusic();
-  if ((level - 1) % 25 === 0 && level > 1) {
+  if (!ngRoadside && (level - 1) % 25 === 0 && level > 1) {
     $("tip").textContent =
       "NEW LOCATION: " +
       themeOf(level).name +
@@ -720,7 +720,7 @@ function start() {
       HAZ[THEME_HAZ[themeIndex(level)]].name.replace(/^an? /, "") +
       "s!";
   }
-  if (level <= 3) {
+  if (!ngRoadside && level <= 3) {
     $("tip").textContent =
       level === 1
         ? "TUTORIAL 1: Tap to jump; tap again for a double jump!"
@@ -785,8 +785,8 @@ function ngCustomerArrival(){
  const extra=$("menuExtra");extra.style.display="";extra.textContent="HEADQUARTERS";extra.onclick=()=>{panel.remove();ngRoadsideExit();showMenu();};
 }
 function popup(title, desc, button, callback, art) {
-  document.getElementById("ngArrivalPanel")?.remove();
-
+  document.querySelectorAll("[data-ng-repair],#ngArrivalPanel,#ngJumpBoard,#ngBatteryBoard,#ngFuelBoard,#ngTireBoard,#ngLockBoard").forEach(el=>el.remove());
+  $("go").style.display="";
   ngHideEquipmentHUD();
   state = "stopped";
   hidePanels();

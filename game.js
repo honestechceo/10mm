@@ -314,9 +314,9 @@ function ngCurrentFrame(airborne) {
   if (motion === "run" && boost > 0) motion = "roll";
   if (motion !== ngMotion) { ngMotion = motion; ngMotionStart = now; }
   ngWasAir = airborne;
-  const seq = ngFrames[ngGender()][motion] || [];
+  const seq = ngFrames[ngGender()].run || [];
   const n = Math.floor((now-ngMotionStart)/75);
-  const im = seq[motion === "run" || motion === "idle" || motion === "roll" ? n % seq.length : Math.min(n,seq.length-1)];
+  const im = seq[motion === "run" ? n % seq.length : ({idle:0,takeoff:2,air:3,boost:4,fall:5,land:6,roll:3}[motion] || 0) % seq.length];
   const fallback = ngFrames[ngGender()].run.find(f=>f.complete&&f.naturalWidth) || ngFrames[ngGender()].idle[0];
   return im && im.complete && im.naturalWidth ? im : fallback && fallback.complete && fallback.naturalWidth ? fallback : ngMascotSprite;
 }
@@ -2546,7 +2546,7 @@ function render() {
     ctx.translate(player.x, player.y);
     ctx.rotate(Math.sin(player.angle) * 0.22);
     const hero = heroSprites.socket;
-    const ngDefault = ngStarter() && ngMascotSprite.complete && ngMascotSprite.naturalWidth;
+    const ngDefault = ngStarter() && ngFrames[ngGender()].run.some(f=>f.complete&&f.naturalWidth);
     if (ngDefault) {
       const sprite = ngCurrentFrame(ground - player.r - player.y > 2);
       const h = 114, w = h * sprite.naturalWidth / sprite.naturalHeight;
@@ -2554,7 +2554,7 @@ function render() {
       ctx.save();
       ctx.fillStyle = "rgba(0,0,0," + Math.max(.08,.32-airborne/350) + ")";
       ctx.beginPath(); ctx.ellipse(0, ground-player.y+2, 24, 5, 0, 0, Math.PI*2); ctx.fill();
-      ctx.drawImage(sprite, -w/2, player.r-h, w, h);
+      ctx.translate(0,player.r); if(airborne>2)ctx.rotate(player.vy<0?-.16:.13); else if(ngMotion==="land")ctx.scale(1.04,.94); ctx.drawImage(sprite, -w/2, -h, w, h);
       ctx.restore();
     } else if (hero && hero.complete && hero.naturalWidth) {
       // a composite (skin + looks) has headroom above and below the 900x430 sprite

@@ -474,6 +474,17 @@ function rnd(seed) {
 let ngRoadside=null;
 const NG_ROADSIDE=[{name:"Fuel delivery",level:1,kit:["Fuel container"]},{name:"Jump start",level:5,kit:["Jump pack","Gloves","Multimeter"]},{name:"Vehicle lockout",level:10,kit:["Lockout kit"]},{name:"Flat tire & spare",level:15,kit:["Jack","Chocks","Lug wrench","Torque wrench","Pressure gauge"]},{name:"Battery replacement",level:20,kit:["Battery","Ratchet","Sockets"]},{name:"Emergency tire plug",level:25,kit:["Plug kit","Pliers","Inflator"]}];
 function ngRoadsideStart(i){const m=NG_ROADSIDE[i];if(!m||ngCatalogLevel(ngInventory())<m.level)return;ngRoadside={...m,previous:level};level=m.level;start.retry=true;start();}
+function ngJumpRepair(){
+ const mission=ngRoadside;if(!mission||mission.name!=="Jump start")return;
+ const steps=[["Inspect battery and verify voltage","Inspect and test","Connect immediately"],["Jump pack switched off","Red clamp to positive","Red clamp to negative"],["Connect negative clamp","Approved chassis ground","Positive terminal"],["Start assistance","Switch on pack and start vehicle","Remove positive clamp first"],["Vehicle running","Switch off jump pack","Leave pack switched on"],["Disconnect clamps","Remove ground clamp","Remove positive clamp first"],["Finish connection removal","Remove positive clamp","Reconnect ground clamp"]];
+ let step=0,mistakes=0,paid=false;
+ function cleanup(){const b=$("menuExtra");b.style.display="none";b.onclick=null;}
+ function next(){if(ngRoadside!==mission||paid)return;cleanup();if(step<steps.length){const [title,correct,wrong]=steps[step];const flip=step%2===1;const choose=ok=>{if(ngRoadside!==mission||paid)return;if(ok){step++;next()}else{mistakes++;$("details").textContent="Incorrect action. Try again. Mistakes: "+mistakes;}};popup(title,"Choose the correct action. Mistakes: "+mistakes,flip?wrong:correct,()=>choose(!flip),"hero");$("eyebrow").textContent="JAV • JUMP START • "+(step+1)+"/"+steps.length;const b=$("menuExtra");b.style.display="";b.textContent=flip?correct:wrong;b.onclick=()=>choose(flip);return;}
+ const base=Math.max(40,60-mistakes*5),bonus=Math.round(base*.25),reward=runCoins+base+bonus;
+ try{localStorage.setItem("tenmm-coins",String(totalCoins+reward));}catch(e){popup("SAVE FAILED","Reward could not be saved.","RETRY SAVE",next,"hero");return;}
+ paid=true;totalCoins+=reward;$("coinsCount").textContent=totalCoins;popup("JUMP START COMPLETE","Route coins: "+runCoins+" • Service: "+base+" • Bonus: "+bonus+" • Mistakes: "+mistakes+" • Total: "+reward,"HEADQUARTERS",()=>{ngRoadsideExit();showMenu();},"win");
+ }next();
+}
 function ngFuelRepair(){
  const mission=ngRoadside;if(!mission||mission.name!=="Fuel delivery")return;
  const steps=[["Secure the vehicle","Confirm the vehicle is safely parked, engine off and away from ignition sources.","VEHICLE SECURED"],["Verify fuel type","Confirm the customer vehicle requires gasoline.","FUEL VERIFIED"],["Deliver fuel","Use the supplied approved fuel container.","FUEL DELIVERED"],["Finish service","Secure the fuel cap and container before completing the assignment.","COMPLETE SERVICE"]];
@@ -2671,7 +2682,7 @@ function tick(t) {
     sfx("win");
     buzz("success");
     stopMusic();
-    if(ngRoadside){const missing=ngRoadside.kit.filter(k=>!coins.some(c=>c.equipment===k&&c.taken));render();if(!missing.length&&ngRoadside.name==="Fuel delivery"){popup("CUSTOMER REACHED","Fuel container collected. Ready to deliver fuel.","START SERVICE",ngFuelRepair,"win");}else{popup(missing.length?"EQUIPMENT MISSING":"CUSTOMER REACHED",missing.length?"Missing: "+missing.join(", "):"All equipment collected. Repair stage is not available in this test build.","RETRY ROUTE",()=>{start.retry=true;start();},"win");}return;}
+    if(ngRoadside){const missing=ngRoadside.kit.filter(k=>!coins.some(c=>c.equipment===k&&c.taken));render();if(!missing.length&&ngRoadside.name==="Jump start"){popup("CUSTOMER REACHED","Jump-start equipment collected.","START SERVICE",ngJumpRepair,"win");}else if(!missing.length&&ngRoadside.name==="Fuel delivery"){popup("CUSTOMER REACHED","Fuel container collected. Ready to deliver fuel.","START SERVICE",ngFuelRepair,"win");}else{popup(missing.length?"EQUIPMENT MISSING":"CUSTOMER REACHED",missing.length?"Missing: "+missing.join(", "):"All equipment collected. Repair stage is not available in this test build.","RETRY ROUTE",()=>{start.retry=true;start();},"win");}return;}
     if (window.FX && FX.onWin()) return;
     totalCoins += runCoins;
     totalScore += runScore + 500;

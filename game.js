@@ -527,7 +527,9 @@ function ngFuelRepair(){
  next();
 }
 function ngRoadsideExit(){if(ngRoadside){level=ngRoadside.previous;ngRoadside=null;}}
-function ngRoadsideStatus(){if(ngRoadside)$("tip").textContent=ngRoadside.name+" | Equipment "+coins.filter(c=>c.equipment&&c.taken).length+"/"+ngRoadside.kit.length;}
+function ngRoadsideStatus(){if(!ngRoadside)return;const count=coins.filter(c=>c.equipment&&c.taken).length;$("tip").textContent=ngRoadside.name+" | Equipment "+count+"/"+ngRoadside.kit.length;ngEquipmentHUD();}
+function ngEquipmentHUD(){let hud=document.getElementById("ngEquipmentHUD");if(!ngRoadside||state!=="running"){if(hud)hud.hidden=true;return;}if(!hud){hud=document.createElement("div");hud.id="ngEquipmentHUD";hud.style.cssText="display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:4px;pointer-events:none;max-width:100%;box-sizing:border-box";$("tip").insertAdjacentElement("afterend",hud);}hud.hidden=false;hud.style.display="flex";hud.replaceChildren();for(const name of ngRoadside.kit){const done=coins.some(c=>c.equipment===name&&c.taken);const chip=document.createElement("span");chip.style.cssText="display:inline-flex;align-items:center;gap:3px;border:1px solid "+(done?"#70df9b":"#a3aebb")+";background:"+(done?"#164b32":"#192632")+";color:#fff;border-radius:5px;padding:2px 4px;font:bold 10px system-ui";const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg"),p=document.createElementNS(ns,"path");svg.setAttribute("viewBox","0 0 56 56");svg.setAttribute("width","19");svg.setAttribute("height","19");p.setAttribute("d",NG_EQUIPMENT_ART[name]||"");p.setAttribute("fill","none");p.setAttribute("stroke",done?"#8af5ad":"#ffe4a0");p.setAttribute("stroke-width","4");p.setAttribute("stroke-linejoin","round");svg.append(p);chip.append(svg,document.createTextNode((done?"✓ ":"")+name));hud.append(chip);}if(ngRoadside.kit.every(name=>coins.some(c=>c.equipment===name&&c.taken)))$("tip").textContent="KIT COMPLETE • REACH CUSTOMER";}
+function ngHideEquipmentHUD(){const hud=document.getElementById("ngEquipmentHUD");if(hud){hud.hidden=true;hud.style.display="none";}}
 function createLevel() {
   loadTheme(themeOf(level));
   if (level > 1) loadTheme(themeOf(Math.min(MAX_LEVEL, level + 1)));
@@ -647,6 +649,7 @@ function start() {
   createLevel();
   state = "running";
   hidePanels();
+  if(ngRoadside)ngEquipmentHUD();else ngHideEquipmentHUD();
   $("overlay").classList.add("hidden");
   last = 0;
   startMusic();
@@ -712,6 +715,7 @@ function crash(title, desc, _, __, art) {
   }
 }
 function popup(title, desc, button, callback, art) {
+  ngHideEquipmentHUD();
   state = "stopped";
   hidePanels();
   setArt(art || "hero");
@@ -2770,6 +2774,7 @@ function tick(t) {
   rafId = requestAnimationFrame(tick);
 }
 function showMenu() {
+  ngHideEquipmentHUD();
   ngRoadsideExit();
   $("message").onclick = null;
   cancelAnimationFrame(rafId);

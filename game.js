@@ -74,6 +74,8 @@ function ngPurchase(id,upgrade=false){
  }catch(e){return {ok:false,reason:"Inventory unavailable"};}
 }
 
+function ngSafeRender(){if(!ngBootReady)return;render();}
+var ngBootReady=false;
 const canvas = document.getElementById("scene"),
   ctx = canvas.getContext("2d"),
   W = 600,
@@ -87,7 +89,7 @@ const garageScenes = [
 ].map((src) => {
   const im = new Image();
   im.onload = () => {
-    if (state !== "running") render();
+    if (ngBootReady && state !== "running") ngSafeRender();
   };
   im.src = src;
   return im;
@@ -126,7 +128,7 @@ function loadTheme(t) {
   themeArt[t.key] = im;
   im.onload = () => {
     sliceWide(im);
-    if (state !== "running") render();
+    if (ngBootReady && state !== "running") ngSafeRender();
   };
   const original = "bg-" + t.key + ".jpg";
   if (t.key === "garage") {
@@ -232,7 +234,7 @@ const premiumGarage = new Image();
 let premiumReady = false;
 premiumGarage.onload = () => {
   premiumReady = true;
-  if (state !== "running") render();
+  if (ngBootReady && state !== "running") ngSafeRender();
 };
 premiumGarage.onerror = () => {
   premiumReady = false;
@@ -261,7 +263,7 @@ for (const [key, src] of Object.entries({
 })) {
   const im = new Image();
   im.onload = () => {
-    if (state !== "running") render();
+    if (ngBootReady && state !== "running") ngSafeRender();
   };
   im.src = src;
   im.onerror = () => {
@@ -275,7 +277,7 @@ for (const [key, src] of Object.entries({
 {
   const im = new Image();
   im.onload = () => {
-    if (state !== "running") render();
+    if (ngBootReady && state !== "running") ngSafeRender();
   };
   im.src = "finish-engine.webp";
   finishSprites.engine = im;
@@ -326,7 +328,7 @@ for (const [key, src] of Object.entries({
 })) {
   const im = new Image();
   im.onload = () => {
-    if (state !== "running") render();
+    if (ngBootReady && state !== "running") ngSafeRender();
   };
   im.src = src;
   heroSprites[key] = im;
@@ -381,7 +383,7 @@ const art = {};
 let OFF = 150,
   CH = 610;
 const settings = loadSettings();
-applyLayout();
+// Layout is applied after all game declarations initialize.
 let level = Math.max(
     1,
     Math.min(MAX_LEVEL, +(localStorage.getItem("tenmm-escape-current") || 1)),
@@ -4384,6 +4386,8 @@ if (window.ResizeObserver)
     document.querySelector("main"),
   );
 window.addEventListener("orientationchange", () => setTimeout(fitCanvas, 250));
+ngBootReady=true;
+applyLayout();
 createLevel();
 showMenu.intro = true;
 if (document.readyState === "loading")

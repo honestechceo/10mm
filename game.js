@@ -498,13 +498,25 @@ function ngTireRepair(){
 }
 function ngFinalRoadsideRepair(){
  if(ngRoadside&&ngRoadside.name==="Emergency tire plug"){ngTireRepair();return;}
- const mission=ngRoadside;if(!mission)return;
- const lock=mission.name==="Vehicle lockout";
- const steps=lock?[["Verify authorization","Confirm customer identity and permission","Proceed without permission"],["Assess situation","Check for occupants and emergencies","Ignore occupants"],["Select service","Use authorized professional assistance","Force the door"],["Access puzzle","Match the blue service token","Match the red warning token"],["Complete assignment","Confirm access with customer","Leave without confirmation"]]:[["Inspect tire","Check tread, sidewall and damage","Ignore sidewall damage"],["Assess repairability","Refer unsafe or unsuitable damage for replacement","Repair every puncture"],["Emergency service","Confirm temporary mobility option is permitted","Treat every plug as permanent"],["Verify outcome","Check pressure and arrange professional internal inspection","Skip pressure check"],["Customer handoff","Explain temporary limitations and follow-up","Promise permanent repair"]];
- let step=0,mistakes=0,paid=false;
- function next(){if(ngRoadside!==mission||paid)return;const b=$("menuExtra");b.style.display="none";b.onclick=null;if(step<steps.length){const [title,correct,wrong]=steps[step],flip=step%2===1;const choose=ok=>{if(ngRoadside!==mission||paid)return;if(ok){step++;next()}else{mistakes++;$("details").textContent="Incorrect action. Mistakes: "+mistakes;}};popup(title,"Choose the correct action. Mistakes: "+mistakes,flip?wrong:correct,()=>choose(!flip),"hero");$("eyebrow").textContent="JAV • "+mission.name.toUpperCase()+" • "+(step+1)+"/"+steps.length;b.style.display="";b.textContent=flip?correct:wrong;b.onclick=()=>choose(flip);return;}
- const {base,bonus,reward}=ngRoadsidePay(mission.name,mistakes);try{localStorage.setItem("tenmm-coins",String(totalCoins+reward));}catch(e){popup("SAVE FAILED","Reward could not be saved.","RETRY SAVE",next,"hero");return;}paid=true;totalCoins+=reward;$("coinsCount").textContent=totalCoins;popup("ASSIGNMENT COMPLETE","Route coins: "+runCoins+" • Service: "+base+" • Bonus: "+bonus+" • Mistakes: "+mistakes+" • Total: "+reward+ngRecordRoadside(mission.name,mistakes),"HEADQUARTERS",()=>{ngRoadsideExit();showMenu();},"win");
- }next();
+ const mission=ngRoadside;if(!mission||mission.name!=="Vehicle lockout")return;
+ let step=0,mistakes=0,paid=false,matched=0;
+ const tokens=["circle","triangle","square","diamond"],sequence=Array.from({length:4},()=>tokens[Math.floor(Math.random()*tokens.length)]);
+ function clear(){document.getElementById("ngLockBoard")?.remove();$("go").style.display="";$("menuExtra").style.display="none";}
+ function next(){if(ngRoadside!==mission||paid)return;clear();if(step===4){finish();return;}
+ const titles=["Verify customer authorization","Check for occupants and emergencies","Match fictional service tokens","Confirm access with customer"];
+ popup(titles[step],"Mistakes: "+mistakes,"",()=>{},"hero");$("go").style.display="none";$("eyebrow").textContent="JAV • VEHICLE LOCKOUT • "+(step+1)+"/4";
+ const board=document.createElement("div");board.id="ngLockBoard";board.style.cssText="width:min(100%,360px);margin:5px auto;background:#17252f;border:2px solid #9aabb8;border-radius:12px;padding:8px;box-sizing:border-box";
+ board.innerHTML='<svg viewBox="0 0 360 100" style="width:100%;max-height:100px" aria-hidden="true"><path d="M22 85V45L70 35L105 9H220L260 35L325 48V85Z" fill="#c18b36" stroke="#101c26" stroke-width="4"/><path d="M83 35L110 15H157V35Z M165 15H215L245 35H165Z" fill="#badce9" stroke="#263b49" stroke-width="3"/><circle cx="77" cy="83" r="15" fill="#141b22" stroke="#80909e" stroke-width="3"/><circle cx="275" cy="83" r="15" fill="#141b22" stroke="#80909e" stroke-width="3"/><rect x="155" y="45" width="50" height="34" rx="6" fill="#263746" stroke="#e8c15d" stroke-width="2"/><path d="M171 57v-5a9 9 0 0 1 18 0v5" stroke="#e8c15d" stroke-width="3" fill="none"/><rect x="168" y="57" width="24" height="15" rx="3" fill="'+(step===3?'#65d48e':'#e8c15d')+'"/></svg>';
+ const controls=document.createElement("div");controls.style.cssText="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px";
+ const glyph={circle:"●",triangle:"▲",square:"■",diamond:"◆"};
+ if(step===2){const hint=document.createElement("p");hint.style.cssText="color:#ffe4a0;text-align:center;font:bold 18px system-ui;margin:4px";hint.textContent="SERVICE TOKEN "+(matched+1)+"/4: "+glyph[sequence[matched]];board.append(hint);}
+ const options=step===0?[["authorized","Confirm authorization"],["skip","Skip authorization"]]:step===1?[["safe","Confirm safe situation"],["skip","Ignore safety check"]]:step===2?tokens.map(t=>[t,glyph[t]+" "+t]):[["confirm","Confirm with customer"],["skip","Skip confirmation"]];
+ const target=step===0?"authorized":step===1?"safe":step===2?sequence[matched]:"confirm";
+ for(const [id,label] of options){const b=document.createElement("button");b.type="button";b.textContent=label;b.style.cssText="min-height:42px;border:1px solid #e8c15d;border-radius:7px;background:#263746;color:white;font:bold 12px system-ui;touch-action:manipulation";b.onclick=()=>{if(ngRoadside!==mission||paid||!board.isConnected)return;if(id!==target){mistakes++;$("details").textContent="Incorrect action. Mistakes: "+mistakes;return;}if(step===2){matched++;if(matched===sequence.length)step++;}else step++;next();};controls.append(b);}
+ board.append(controls);$("details").insertAdjacentElement("afterend",board);const exit=$("menuExtra");exit.style.display="";exit.textContent="HEADQUARTERS";exit.onclick=()=>{clear();ngRoadsideExit();showMenu();};
+ }
+ function finish(){if(paid||ngRoadside!==mission)return;const {base,bonus,reward}=ngRoadsidePay(mission.name,mistakes);try{localStorage.setItem("tenmm-coins",String(totalCoins+reward));}catch(e){popup("SAVE FAILED","Reward could not be saved.","RETRY SAVE",finish,"hero");return;}paid=true;totalCoins+=reward;$("coinsCount").textContent=totalCoins;popup("CUSTOMER ACCESS CONFIRMED","Route coins: "+runCoins+" • Service: "+base+" • Bonus: "+bonus+" • Total: "+reward+ngRecordRoadside(mission.name,mistakes),"HEADQUARTERS",()=>{ngRoadsideExit();showMenu();},"win");}
+ next();
 }
 function ngBatteryRepair(){
  const mission=ngRoadside;if(!mission||mission.name!=="Battery replacement")return;

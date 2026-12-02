@@ -2256,6 +2256,9 @@ function drawEscapeTrail() {
   }
   ctx.restore();
 }
+const NG_EQUIPMENT_ART={"Fuel container":"M12 16h27v30H12z M18 16V8h15v8 M39 19l8-8 5 5-13 13 M18 24l15 15 M33 24L18 39","Jump pack":"M9 15h38v30H9z M18 15V9h20v6 M30 20l-10 13h9l-4 9 13-15H28","Gloves":"M14 44V26l-6-9 5-4 8 10V9h5v13V6h5v16V9h5v15l5-9 5 3-4 20-8 6z","Multimeter":"M14 5h28v45H14z M19 10h18v12H19z M28 28a7 7 0 1 0 0 14a7 7 0 1 0 0-14 M28 35l4-5","Lockout kit":"M8 17h40v30H8z M20 17V9h16v8 M8 30h40 M24 27h8v7h-8z","Jack":"M5 45h46 M10 42l32-29 M14 13l32 29 M8 13h40 M28 8v5 M28 27h23","Chocks":"M5 43h22V19z M30 43h21V19z","Lug wrench":"M9 9l38 38 M47 9L9 47 M5 5l8 8 M43 43l8 8 M43 13l8-8 M5 51l8-8","Torque wrench":"M12 44l27-27 M7 39l10 10 M39 5a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M39 10v8","Pressure gauge":"M28 5a17 17 0 1 0 0 34a17 17 0 1 0 0-34 M28 22l9-8 M28 39v12","Battery":"M6 17h44v30H6z M12 17V9h9v8 M35 17V9h9v8 M12 30h12 M18 24v12 M33 30h11","Ratchet":"M12 46l24-25 M36 5a10 10 0 1 0 0 20a10 10 0 1 0 0-20 M32 11h8v8h-8z","Sockets":"M7 21h12v26H7z M22 13h12v34H22z M37 5h12v42H37z M7 26h12 M22 18h12 M37 10h12","Plug kit":"M7 15h42v34H7z M7 15l6-8h30l6 8 M16 25h24 M16 33h24 M16 41h24","Pliers":"M12 48l14-25 M44 48L30 23 M26 23L15 7l9 2 4 10 4-10 9-2-11 16 M28 22v5","Inflator":"M8 18h33v29H8z M14 18V9h21v9 M41 28q12 0 12 14v7 M17 26h15v12H17z"};
+const ngEquipmentPaths={};
+function ngDrawEquipment(name,x,y){ctx.save();ctx.translate(x,y);const g=ctx.createRadialGradient(-7,-9,2,0,0,23);g.addColorStop(0,"#b33b38");g.addColorStop(1,"#481019");ctx.fillStyle=g;ctx.strokeStyle="#ffd36c";ctx.lineWidth=2;ctx.shadowColor="#ffcb56";ctx.shadowBlur=8;ctx.beginPath();ctx.arc(0,0,22,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.save();ctx.translate(-15,-15);ctx.scale(30/56,30/56);ctx.strokeStyle="#fff0c8";ctx.lineWidth=4;ctx.lineCap="round";ctx.lineJoin="round";if(NG_EQUIPMENT_ART[name]&&typeof Path2D!=="undefined"){const p=ngEquipmentPaths[name]||(ngEquipmentPaths[name]=new Path2D(NG_EQUIPMENT_ART[name]));ctx.stroke(p);}ctx.restore();ctx.fillStyle="#111820";ctx.fillRect(-34,24,68,12);ctx.fillStyle="#fff";ctx.font="bold 9px sans-serif";ctx.textAlign="center";ctx.fillText(name,0,33,66);ctx.restore();}
 function render() {
   // mirror levels flip the whole scene left-to-right
   ctx.setTransform(window.mirrorOn ? -1 : 1, 0, 0, 1, window.mirrorOn ? W : 0, 0);
@@ -2291,7 +2294,7 @@ function render() {
     const cx = c.x - scroll;
     if (cx < -30 || cx > W + 30) continue;
     const cy = c.y + Math.sin(frames * 0.09 + c.x) * 2;
-    if(c.equipment){ctx.save();ctx.fillStyle="#163b59";ctx.strokeStyle="#ffd34b";ctx.lineWidth=2;ctx.fillRect(cx-28,cy-18,56,36);ctx.strokeRect(cx-28,cy-18,56,36);ctx.fillStyle="#fff";ctx.font="bold 9px sans-serif";ctx.textAlign="center";ctx.fillText(c.equipment,cx,cy+3,52);ctx.restore();continue;}
+    if(c.equipment){ngDrawEquipment(c.equipment,cx,cy);continue;}
     if (coinSprite.complete && coinSprite.naturalWidth) {
       const sq = Math.abs(Math.cos(frames * 0.06 + c.x * 0.01));
       ctx.drawImage(

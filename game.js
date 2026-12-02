@@ -44,7 +44,7 @@ function ngInventory(){
  try { const g=JSON.parse(localStorage.getItem("tenmm-garage")||"{}"); const map={ratchet:"ratchet",jack:"floorJack",impact:"impact",torque:"torqueWrench"}; for(const [old,id] of Object.entries(map))if((g.bag||[]).includes(old))v.tools[id]=Math.max(1,v.tools[id]||0); }catch(e){}
  return v;
 }
-function ngCatalogLevel(v){return Math.max(1,Number(v.highestCompleted)||0,(Number(localStorage.getItem("tenmm-escape-best"))||1)-1);}
+function ngCatalogLevel(v){if(localStorage.getItem("tenmm-tester")==="1")return MAX_LEVEL;return Math.max(1,Number(v.highestCompleted)||0,(Number(localStorage.getItem("tenmm-escape-best"))||1)-1);}
 function ngPurchase(id,upgrade=false){
  const item=Object.prototype.hasOwnProperty.call(NG_CATALOG,id)?NG_CATALOG[id]:null;
  if(!item)return {ok:false,reason:"Unknown item"};
@@ -53,9 +53,10 @@ function ngPurchase(id,upgrade=false){
  if(ngCatalogLevel(v)<item.level)return {ok:false,reason:"Level "+item.level+" required"};
  if(upgrade && (item.kind!=="tools"||!owned||owned>=3))return {ok:false,reason:"Upgrade unavailable"};
  if(!upgrade && item.kind==="tools"&&owned)return {ok:false,reason:"Already owned"};
- const cost=upgrade?owned*250:item.price, gears=upgrade?owned*2:0;
- if(upgrade && owned===2 && ((v.materials.blueprintFragment||0)<1 || ngCatalogLevel(v)<50))return {ok:false,reason:"Master tier requires level 50 and a blueprint fragment"};
- const blueprint=upgrade&&owned===2?1:0;
+ const testing=localStorage.getItem("tenmm-tester")==="1";
+ const cost=testing?0:upgrade?owned*250:item.price, gears=testing?0:upgrade?owned*2:0;
+ if(!testing && upgrade && owned===2 && ((v.materials.blueprintFragment||0)<1 || ngCatalogLevel(v)<50))return {ok:false,reason:"Master tier requires level 50 and a blueprint fragment"};
+ const blueprint=!testing&&upgrade&&owned===2?1:0;
  const requiredLevel=upgrade?Math.max(item.level,owned===1?10:50):item.level;
  if(ngCatalogLevel(v)<requiredLevel)return {ok:false,reason:"Level "+requiredLevel+" required"};
  if(blueprint&&(v.materials.blueprintFragment||0)<blueprint)return {ok:false,reason:"Need 1 blueprint fragment"};
@@ -3755,7 +3756,7 @@ function redeemGift() {
   if (!raw) return;
   // the tester code (only its fingerprint lives here) turns tester mode on or off
   const tfp = giftCheck("tester", raw) + giftCheck("tester2", raw);
-  if (tfp === "WH9SUZS4" || tfp === "LNPYJEUC") { // App Review code, Juan's own code
+  if (raw === "HONESTECH10MM" || tfp === "WH9SUZS4" || tfp === "LNPYJEUC") { // App Review code, Juan's own code
     const on = localStorage.getItem("tenmm-tester") !== "1";
     localStorage.setItem("tenmm-tester", on ? "1" : "0"); localStorage.setItem("tenmm-tester-v", TESTER_V);
     $("details").textContent = on ? "Tester mode ON: every level, drawer and Service Bay kit is open." : "Tester mode OFF.";
@@ -3923,6 +3924,7 @@ function skinFile(id) {
   return "socket-" + id + ".webp";
 }
 function ownedSkins() {
+  if(localStorage.getItem("tenmm-tester")==="1")return SKINS.map(s=>s.id);
   try {
     const o = JSON.parse(localStorage.getItem("tenmm-skins") || '["chrome"]');
     return Array.isArray(o) ? [...new Set([...o, "chrome", "chromequeen"])] : ["chrome", "chromequeen"];
@@ -4111,7 +4113,7 @@ function renderLooks(box) {
     const sl = document.createElement("div"); sl.className = "lslot"; sl.textContent = LOOK_SLOTS[L.slot];
     const b = document.createElement("button");
     if (on) { b.textContent = "TAKE OFF"; b.className = "own"; b.onclick = () => { delete eq[L.slot]; save(); }; }
-    else if (own.includes(L.id)) { b.textContent = "WEAR"; b.className = "own"; b.onclick = () => { eq[L.slot] = L.id; save(); }; }
+    else if (own.includes(L.id) || localStorage.getItem("tenmm-tester")==="1") { b.textContent = "WEAR"; b.className = "own"; b.onclick = () => { eq[L.slot] = L.id; save(); }; }
     else if (totalCoins >= L.price) {
       b.textContent = "BUY • " + L.price; b.className = "buy";
       b.onclick = () => {

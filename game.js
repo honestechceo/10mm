@@ -2125,7 +2125,17 @@ window.labAtmosphere = (() => {
     g.restore();
   };
 })();
+function ngDrawRoadsideBackground(){
+ const mode=NG_ROADSIDE.findIndex(m=>m.name===ngRoadside.name),top=-Math.max(OFF,275),h=ground-top;
+ const dusk=mode===1||mode===4,sky=ctx.createLinearGradient(0,top,0,ground);
+ sky.addColorStop(0,dusk?"#263958":"#397fb8");sky.addColorStop(1,dusk?"#e9a06c":"#c4e9f4");ctx.fillStyle=sky;ctx.fillRect(0,top,W,H-top);
+ ctx.fillStyle=dusk?"#465268":"#719b91";ctx.beginPath();ctx.moveTo(0,ground-65);for(let x=-100;x<W+150;x+=50)ctx.lineTo(x,ground-120-35*Math.sin((x+scroll*.07)/110));ctx.lineTo(W,ground);ctx.lineTo(0,ground);ctx.fill();
+ const urban=mode===2||mode===4,spacing=urban?130:105,offset=(scroll*.24)%spacing;
+ for(let i=-1;i<Math.ceil(W/spacing)+2;i++){const x=i*spacing-offset;ctx.save();ctx.translate(x,ground-45);if(urban){const bh=85+((i+Math.floor(scroll*.24/spacing)+10000)%3)*28;ctx.fillStyle="#344b60";ctx.strokeStyle="#213244";ctx.lineWidth=3;ctx.fillRect(0,-bh,100,bh);ctx.strokeRect(0,-bh,100,bh);ctx.fillStyle=dusk?"#ffcf7c":"#a6d6e8";for(let y=-bh+12;y<-10;y+=22)for(let j=12;j<90;j+=24)ctx.fillRect(j,y,13,12);}else{ctx.fillStyle="#654c37";ctx.fillRect(40,-45,10,45);ctx.fillStyle="#285b4b";ctx.strokeStyle="#183e35";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(45,-115);ctx.lineTo(8,-30);ctx.lineTo(82,-30);ctx.closePath();ctx.fill();ctx.stroke();}ctx.restore();}
+ ctx.fillStyle="#71816a";ctx.fillRect(0,ground-45,W,45);ctx.fillStyle="#9da6a8";ctx.fillRect(0,ground-12,W,12);ctx.fillStyle="#343d49";ctx.fillRect(0,ground,W,H-ground+30);ctx.fillStyle="#e5e9eb";ctx.fillRect(0,ground+4,W,3);ctx.fillStyle="#eac15b";for(let x=-(scroll*.8)%120;x<W;x+=120)ctx.fillRect(x,ground+27,66,4);
+}
 function drawGarageBackground() {
+  if(ngRoadside){ngDrawRoadsideBackground();return;}
   const sc = sceneList(),
     imgs = sc.imgs;
   if (imgs.some((im) => im.complete && im.naturalWidth)) {

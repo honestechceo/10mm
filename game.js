@@ -1660,7 +1660,22 @@ function powerIcon(t, x, y) {
   }
   ctx.restore();
 }
+function ngRoadsideVehicle(x){
+ const n=NG_ROADSIDE.findIndex(m=>m.name===ngRoadside.name),flat=n===3||n===5,hood=n===1||n===4;
+ ctx.save();ctx.translate(x-20,ground);const colors=["#b92d3e","#307cb1","#e1a43c","#387f78","#8b5ca9","#c16c39"];
+ ctx.fillStyle="#17212b";ctx.beginPath();ctx.ellipse(140,1,142,9,0,0,Math.PI*2);ctx.fill();
+ const body=ctx.createLinearGradient(0,-105,0,-15);body.addColorStop(0,"#e5edf4");body.addColorStop(.27,colors[n]||colors[0]);body.addColorStop(1,"#263344");
+ ctx.fillStyle=body;ctx.strokeStyle="#14212c";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(5,-25);ctx.lineTo(5,-57);ctx.quadraticCurveTo(8,-68,39,-73);ctx.lineTo(79,-112);ctx.quadraticCurveTo(130,-126,181,-110);ctx.lineTo(219,-74);ctx.lineTo(267,-66);ctx.quadraticCurveTo(284,-60,284,-25);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle="#b9dce9";ctx.beginPath();ctx.moveTo(53,-75);ctx.lineTo(86,-106);ctx.lineTo(126,-110);ctx.lineTo(126,-75);ctx.closePath();ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(136,-110);ctx.lineTo(177,-104);ctx.lineTo(208,-75);ctx.lineTo(136,-75);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.strokeStyle="#263344";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(132,-73);ctx.lineTo(132,-29);ctx.stroke();ctx.fillStyle="#e4e8ed";ctx.fillRect(144,-64,17,4);ctx.fillRect(93,-64,17,4);
+ for(const wx of [56,230]){const squashed=flat&&wx===230;ctx.fillStyle="#141b22";ctx.strokeStyle="#080e15";ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(wx,squashed?-15:-22,24,squashed?15:24,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle="#c2cdd6";ctx.beginPath();ctx.arc(wx,squashed?-15:-22,12,0,Math.PI*2);ctx.fill();ctx.stroke();}
+ ctx.fillStyle="#ffe6a3";ctx.fillRect(268,-57,12,10);ctx.fillStyle="#ff5850";ctx.fillRect(7,-55,10,9);
+ if(hood){ctx.fillStyle=colors[n];ctx.strokeStyle="#14212c";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(219,-74);ctx.lineTo(252,-127);ctx.lineTo(267,-120);ctx.lineTo(280,-67);ctx.closePath();ctx.fill();ctx.stroke();ctx.strokeStyle="#c6d1d8";ctx.beginPath();ctx.moveTo(251,-109);ctx.lineTo(240,-70);ctx.stroke();}
+ if(flat){ctx.strokeStyle="#ffd65c";ctx.lineWidth=3;ctx.beginPath();ctx.arc(230,-15,29,0,Math.PI*2);ctx.stroke();}
+ ctx.restore();label(ngRoadside.name.toUpperCase()+" • CUSTOMER",x+120,ground-150);
+}
 function destination(x) {
+  if(ngRoadside){ngRoadsideVehicle(x);return;}
   if (goalMode === "engine") {
     const im = finishSprites.engine;
     if (im && im.complete && im.naturalWidth) {

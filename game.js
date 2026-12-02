@@ -716,7 +716,20 @@ function crash(title, desc, _, __, art) {
     };
   }
 }
+function ngCustomerArrival(){
+ const mission=ngRoadside,missing=mission.kit.filter(k=>!coins.some(c=>c.equipment===k&&c.taken));
+ const repairs={"Fuel delivery":ngFuelRepair,"Jump start":ngJumpRepair,"Vehicle lockout":ngFinalRoadsideRepair,"Flat tire & spare":ngSpareRepair,"Battery replacement":ngBatteryRepair,"Emergency tire plug":ngFinalRoadsideRepair};
+ render();$("distance").textContent="100%";
+ popup(missing.length?"EQUIPMENT MISSING":"CUSTOMER REACHED",missing.length?"Collect every required item before starting service.":"All required equipment collected. Ready to begin "+mission.name.toLowerCase()+".",missing.length?"RETRY ROUTE":"BEGIN REPAIR",()=>{if(ngRoadside!==mission)return;document.getElementById("ngArrivalPanel")?.remove();if(missing.length){start.retry=true;start();}else repairs[mission.name]();},"win");
+ $("eyebrow").textContent="JAV • "+mission.name.toUpperCase();
+ const panel=document.createElement("div");panel.id="ngArrivalPanel";panel.style.cssText="display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:6px auto;max-width:100%;pointer-events:none";
+ for(const name of mission.kit){const done=!missing.includes(name),chip=document.createElement("span");chip.style.cssText="display:inline-flex;align-items:center;gap:4px;padding:4px 6px;border-radius:6px;border:1px solid "+(done?"#72dc9a":"#ff8b84")+";background:"+(done?"#174b34":"#59272b")+";color:white;font:bold 11px system-ui";const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg"),p=document.createElementNS(ns,"path");svg.setAttribute("viewBox","0 0 56 56");svg.setAttribute("width","22");svg.setAttribute("height","22");p.setAttribute("d",NG_EQUIPMENT_ART[name]||"");p.setAttribute("fill","none");p.setAttribute("stroke","#ffe4a0");p.setAttribute("stroke-width","4");svg.append(p);chip.append(svg,document.createTextNode((done?"✓ ":"✕ ")+name));panel.append(chip);}
+ $("details").insertAdjacentElement("afterend",panel);
+ const extra=$("menuExtra");extra.style.display="";extra.textContent="HEADQUARTERS";extra.onclick=()=>{panel.remove();ngRoadsideExit();showMenu();};
+}
 function popup(title, desc, button, callback, art) {
+  document.getElementById("ngArrivalPanel")?.remove();
+
   ngHideEquipmentHUD();
   state = "stopped";
   hidePanels();
@@ -2745,7 +2758,7 @@ function tick(t) {
     sfx("win");
     buzz("success");
     stopMusic();
-    if(ngRoadside){const missing=ngRoadside.kit.filter(k=>!coins.some(c=>c.equipment===k&&c.taken));render();if(!missing.length&&["Vehicle lockout","Emergency tire plug"].includes(ngRoadside.name)){popup("CUSTOMER REACHED","Required service equipment collected.","START SERVICE",ngFinalRoadsideRepair,"win");}else if(!missing.length&&ngRoadside.name==="Battery replacement"){popup("CUSTOMER REACHED","Battery replacement equipment collected.","START SERVICE",ngBatteryRepair,"win");}else if(!missing.length&&ngRoadside.name==="Flat tire & spare"){popup("CUSTOMER REACHED","Tire service equipment collected.","START SERVICE",ngSpareRepair,"win");}else if(!missing.length&&ngRoadside.name==="Jump start"){popup("CUSTOMER REACHED","Jump-start equipment collected.","START SERVICE",ngJumpRepair,"win");}else if(!missing.length&&ngRoadside.name==="Fuel delivery"){popup("CUSTOMER REACHED","Fuel container collected. Ready to deliver fuel.","START SERVICE",ngFuelRepair,"win");}else{popup(missing.length?"EQUIPMENT MISSING":"CUSTOMER REACHED",missing.length?"Missing: "+missing.join(", "):"All equipment collected. Repair stage is not available in this test build.","RETRY ROUTE",()=>{start.retry=true;start();},"win");}return;}
+    if(ngRoadside){ngCustomerArrival();return;}
     if (window.FX && FX.onWin()) return;
     totalCoins += runCoins;
     totalScore += runScore + 500;

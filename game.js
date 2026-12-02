@@ -2314,7 +2314,9 @@ function tick(t) {
     if (jumpBuffer > 0) performJump(-10.7);
   }
   if (jumpBuffer > 0) jumpBuffer = Math.max(0, jumpBuffer - dt);
-  player.angle += speed * 0.12 + (player.vy !== 0 ? 0.045 : 0);
+  // the socket's rocking tilt: a steady gentle rate. Tying it to speed made it flip
+  // tilt almost every frame at high speed, which read as a blurry, shaking socket.
+  player.angle += (0.15 + 0.05 * Math.min(1, runSpeedBonus / 0.6) + (player.vy !== 0 ? 0.03 : 0)) * dt;
   $("speedLabel").textContent = (1 + runSpeedBonus).toFixed(2) + "×";
   $("speedFill").style.width = ((runSpeedBonus / 0.6) * 100).toFixed(1) + "%";
   $("distance").textContent =

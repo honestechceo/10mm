@@ -120,10 +120,12 @@
 
   // ---------- FX hooks used by game.js ----------
   const FX = (window.FX = {
+    roadsideReset(){runMode="adventure";window.runSeed=0;},
     levelBuilt() {
       slick = 0; rocket = 0; boss = null; secondUsed = false;
       window.mirrorOn = isMirror();
       coinsInLevel = coins.length;
+      if(typeof ngRoadside!=="undefined"&&ngRoadside){window.mirrorOn=false;return;}
       if (runMode === "endless") {
         world = 9e9;
         obstacles = []; coins = []; powerups = [];

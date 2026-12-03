@@ -162,5 +162,10 @@
   };
 
   if (!NATIVE) return;
-  fetch('ads-config.json').then(r => r.json()).then(c => { cfg = c; initStore(); initAds(); }).catch(() => {});
+  fetch('ads-config.json').then(r => r.json()).then(c => {
+    // Android has its own AdMob app and ad units (the "android" block in ads-config.json)
+    const plat = (C.getPlatform && C.getPlatform()) || 'ios';
+    cfg = plat === 'android' && c.android ? Object.assign({}, c, c.android) : c;
+    initStore(); initAds();
+  }).catch(() => {});
 })();

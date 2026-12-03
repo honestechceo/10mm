@@ -21,5 +21,12 @@
       "id": "com.honestech.wheresmy10mm.coins.large",
       "coins": 3000
     }
-  ]
+  ],
+  "android": {
+    "_readme": "Android ads. These are Google's sample TEST ids (no money) until the Android app is added in AdMob: then paste its app id and ad unit ids here, put the app id in ANDROID_ADMOB_APP_ID in .github/workflows/android.yml, and set testMode false.",
+    "testMode": true,
+    "admobAppId": "ca-app-pub-3940256099942544~3347511713",
+    "interstitialId": "ca-app-pub-3940256099942544/1033173712",
+    "rewardedId": "ca-app-pub-3940256099942544/5224354917"
+  }
 }

@@ -2,7 +2,7 @@ name: Import 12-point jump sprites
 on:
   push:
     branches: [nextgen-lab]
-    paths: ['.github/workflows/nextgen-jump-12point.yml','10mm-jump-sprites-cleaned.zip']
+    paths: ['.github/workflows/nextgen-jump-12point.yml','10mm-jump-sprites-1202x.zip']
   workflow_dispatch:
 permissions:
   contents: write
@@ -18,7 +18,7 @@ jobs:
           python - <<'PY'
           import zipfile, pathlib, io
           from PIL import Image
-          with zipfile.ZipFile('10mm-jump-sprites-cleaned.zip') as z:
+          with zipfile.ZipFile('10mm-jump-sprites-1202x.zip') as z:
               assert z.testzip() is None
               expected={f'{g}/{m}/{i:02}.webp' for g in ('male','female') for m,c in {'air':4,'boost':4,'fall':4,'land':3,'takeoff':3 if g=='male' else 4}.items() for i in range(1,c+1)}
               members={}

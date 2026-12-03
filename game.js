@@ -305,8 +305,8 @@ function ngStarter(){return ["chrome","chromequeen"].includes(equippedSkin()) &&
 function ngPortrait(id, motion="idle"){const gender=id==="chromequeen"?"female":"male";return (motion==="idle"||motion==="victory")?"nextgen-sprites/12point/"+gender+"/run/01.webp?v=1201b":"nextgen-sprites/sprites/"+gender+"/"+motion+"/01.webp?v=1130c";}
 function ngImageFallback(im,id){im.onerror=()=>{im.onerror=null;im.src=id==="chromequeen"?skinFile("chromequeen"):"mascot.webp";};}
 let ngMotion = "", ngMotionStart = 0, ngWasAir = false;
-for (const gender of ["male","female"]) for (const [name,count] of Object.entries({idle:gender==="male"?4:1,run:8,takeoff:gender==="male"?3:4,air:4,boost:4,fall:4,land:4,roll:12})) {
-  ngFrames[gender][name] = Array.from({length:count},(_,i) => { const im = new Image(); const path = gender+"/"+name+"/"+String(i+1).padStart(2,"0")+".webp"; if(name==="run" || name==="roll") im.onerror=()=>{im.onerror=null;const oldCount=gender==="male"?4:6;const fallbackPath=name==="roll"?gender+"/roll/"+String(i%oldCount+1).padStart(2,"0")+".webp":path;if(name==="run"){im.onerror=()=>{im.onerror=null;im.src="nextgen-sprites/sprites/"+path;};im.src="nextgen-sprites/preview/"+path;}else im.src="nextgen-sprites/sprites/"+fallbackPath;}; im.src = "nextgen-sprites/"+(name==="run"?"12point":name==="roll"?"preview":"sprites")+"/"+path+"?v=1201a"; return im; });
+for (const gender of ["male","female"]) for (const [name,count] of Object.entries({idle:gender==="male"?4:1,run:8,takeoff:gender==="male"?3:4,air:4,boost:4,fall:4,land:3,roll:12})) {
+  ngFrames[gender][name] = Array.from({length:count},(_,i) => { const im = new Image(); const path = gender+"/"+name+"/"+String(i+1).padStart(2,"0")+".webp"; if(name==="run" || name==="roll") im.onerror=()=>{im.onerror=null;const oldCount=gender==="male"?4:6;const fallbackPath=name==="roll"?gender+"/roll/"+String(i%oldCount+1).padStart(2,"0")+".webp":path;if(name==="run"){im.onerror=()=>{im.onerror=null;im.src="nextgen-sprites/sprites/"+path;};im.src="nextgen-sprites/preview/"+path;}else im.src="nextgen-sprites/sprites/"+fallbackPath;}; im.src = "nextgen-sprites/"+(["run","takeoff","air","boost","fall","land"].includes(name)?"12point":name==="roll"?"preview":"sprites")+"/"+path+"?v=1202r"; return im; });
 }
 function ngCurrentFrame(airborne) {
   const now = performance.now();
@@ -314,9 +314,10 @@ function ngCurrentFrame(airborne) {
   if (motion === "run" && boost > 0) motion = "roll";
   if (motion !== ngMotion) { ngMotion = motion; ngMotionStart = now; }
   ngWasAir = airborne;
-  const seq = ngFrames[ngGender()].run || [];
+  const frames = ngFrames[ngGender()];
+  const seq = frames[motion === "idle" ? "run" : motion] || frames.run;
   const n = Math.floor((now-ngMotionStart)/75);
-  const im = seq[motion === "run" ? n % seq.length : ({idle:0,takeoff:2,air:3,boost:4,fall:5,land:6,roll:3}[motion] || 0) % seq.length];
+  const im = seq[motion === "idle" ? 0 : ["run","roll"].includes(motion) ? n % seq.length : Math.min(n,seq.length-1)];
   const fallback = ngFrames[ngGender()].run.find(f=>f.complete&&f.naturalWidth) || ngFrames[ngGender()].idle[0];
   return im && im.complete && im.naturalWidth ? im : fallback && fallback.complete && fallback.naturalWidth ? fallback : ngMascotSprite;
 }

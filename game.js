@@ -334,6 +334,11 @@ function ngVisibleBounds(im) {
 function ngDrawAligned(ctx,im,reference){
   const b=ngVisibleBounds(im),ref=ngVisibleBounds(reference);
   const target=114*ref.h/reference.naturalHeight;
+  if (ngMotion === "run") {
+    const k=114/reference.naturalHeight;
+    ctx.drawImage(im,-im.naturalWidth*k/2,-im.naturalHeight*k,im.naturalWidth*k,im.naturalHeight*k);
+    return;
+  }
   const k=target/Math.max(1,b.h);
   ctx.drawImage(im,-(b.x+b.w/2)*k,-(b.y+b.h)*k,im.naturalWidth*k,im.naturalHeight*k);
 }

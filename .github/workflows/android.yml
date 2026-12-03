@@ -94,6 +94,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # never publish a throwaway-key APK: phones that install it couldn't update to the real one
+          if [ "$REAL_KEY" != 1 ]; then echo "::warning::Not published: add the ANDROID_* signing secrets first (the APK/AAB are in this run's artifacts)."; exit 0; fi
           NOTES="Android $VER (build $CODE), commit ${GITHUB_SHA::7}. wheres-my-10mm.apk installs directly on an Android phone; wheres-my-10mm.aab is for Google Play."
           if ! gh release view android >/dev/null 2>&1; then
             gh release create android --prerelease --latest=false --title "Android app" --notes "$NOTES"

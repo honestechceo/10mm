@@ -48,7 +48,7 @@
     let el = document.getElementById("diag");
     if (!el) {
       el = document.createElement("div"); el.id = "diag";
-      el.style.cssText = "position:fixed;inset:0;z-index:99999;background:#000e;color:#cfe;padding:calc(env(safe-area-inset-top,0px) + 10px) 10px 10px;display:flex;flex-direction:column;gap:8px;font:12px/1.35 ui-monospace,Menlo,monospace";
+      el.style.cssText = "position:fixed;inset:0;z-index:99999;background:#000e;color:#cfe;padding:calc(var(--safe-area-inset-top,env(safe-area-inset-top,0px)) + 10px) 10px 10px;display:flex;flex-direction:column;gap:8px;font:12px/1.35 ui-monospace,Menlo,monospace";
       el.innerHTML = '<div style="display:flex;gap:8px"><button id="dgCopy" style="flex:1;padding:12px;font:900 14px system-ui;border-radius:10px;border:0;background:#ffd23f">COPY</button><button id="dgClose" style="flex:1;padding:12px;font:900 14px system-ui;border-radius:10px;border:0;background:#445;color:#fff">CLOSE</button></div><pre id="dgLog" style="flex:1;overflow:auto;margin:0;white-space:pre-wrap;-webkit-user-select:text;user-select:text"></pre>';
       document.body.append(el);
       el.querySelector("#dgClose").onclick = () => (el.style.display = "none");

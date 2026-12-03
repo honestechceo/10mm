@@ -293,7 +293,7 @@ header small { font-size: 9px !important; color: #5f6c7a; letter-spacing: 1px; w
 /* =====================================================================
    TROPHY CABINET
    ===================================================================== */
-#trophy { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; background: radial-gradient(80% 40% at 50% 0%, #2a2112 0%, var(--mid) 70%); color: #fff; padding: calc(env(safe-area-inset-top, 0px) + 14px) 12px calc(env(safe-area-inset-bottom, 0px) + 12px); animation: ltFadeIn .25s ease-out both; }
+#trophy { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; background: radial-gradient(80% 40% at 50% 0%, #2a2112 0%, var(--mid) 70%); color: #fff; padding: calc(var(--safe-area-inset-top,env(safe-area-inset-top, 0px)) + 14px) 12px calc(var(--safe-area-inset-bottom,env(safe-area-inset-bottom, 0px)) + 12px); animation: ltFadeIn .25s ease-out both; }
 #trophy.hidden { display: none; }
 #trophy .tch { text-align: center; }
 #trophy .tch b { display: block; font: italic 900 clamp(26px, 8vw, 36px)/1 system-ui; letter-spacing: 1px;

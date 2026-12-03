@@ -339,7 +339,11 @@ function ngDrawAligned(ctx,im,reference){
     ctx.drawImage(im,-im.naturalWidth*k/2,-im.naturalHeight*k,im.naturalWidth*k,im.naturalHeight*k);
     return;
   }
-  const k=target/Math.max(1,b.h);
+  const k=Math.min(target/Math.max(1,b.h), 150/im.naturalHeight);
+  // Keep the complete sprite inside the upper canvas edge without changing physics.
+  const top=player.y+player.r-(b.y+b.h)*k;
+  const visualOffset=Math.max(0, -OFF+4-top);
+  ctx.translate(0,visualOffset);
   ctx.drawImage(im,-(b.x+b.w/2)*k,-(b.y+b.h)*k,im.naturalWidth*k,im.naturalHeight*k);
 }
 function ngCurrentFrame(airborne) {

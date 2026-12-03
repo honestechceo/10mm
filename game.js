@@ -2544,12 +2544,12 @@ function render() {
     ctx.strokeStyle = "#63e5f6";
     ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.arc(player.x - 18, player.y, 40, 0, Math.PI * 2);
+    if (ngStarter()) { ctx.ellipse(player.x, player.y + player.r - 52, 55, 65, 0, 0, Math.PI * 2); } else { ctx.arc(player.x - 18, player.y, 40, 0, Math.PI * 2); }
     ctx.stroke();
     ctx.restore();
     const ps = powerSprites.shield;
     if (ps && ps.complete && ps.naturalWidth && !fl) {
-      ctx.drawImage(ps, player.x + 14, player.y - 38, 24, 25);
+      ctx.drawImage(ps, player.x + (ngStarter()?38:14), player.y - (ngStarter()?100:38), 24, 25);
     }
   }
   drawEscapeTrail();

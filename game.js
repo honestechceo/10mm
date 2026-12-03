@@ -308,6 +308,35 @@ let ngMotion = "", ngMotionStart = 0, ngWasAir = false;
 for (const gender of ["male","female"]) for (const [name,count] of Object.entries({idle:gender==="male"?4:1,run:8,takeoff:gender==="male"?3:4,air:4,boost:4,fall:4,land:3,roll:12})) {
   ngFrames[gender][name] = Array.from({length:count},(_,i) => { const im = new Image(); const path = gender+"/"+name+"/"+String(i+1).padStart(2,"0")+".webp"; if(name==="run" || name==="roll") im.onerror=()=>{im.onerror=null;const oldCount=gender==="male"?4:6;const fallbackPath=name==="roll"?gender+"/roll/"+String(i%oldCount+1).padStart(2,"0")+".webp":path;if(name==="run"){im.onerror=()=>{im.onerror=null;im.src="nextgen-sprites/sprites/"+path;};im.src="nextgen-sprites/preview/"+path;}else im.src="nextgen-sprites/sprites/"+fallbackPath;}; im.src = "nextgen-sprites/"+(["run","takeoff","air","boost","fall","land"].includes(name)?"12point":name==="roll"?"preview":"sprites")+"/"+path+"?v=1202r"; return im; });
 }
+const ngBoundsCache = new WeakMap();
+function ngVisibleBounds(im) {
+  if (ngBoundsCache.has(im)) return ngBoundsCache.get(im);
+  const w=im.naturalWidth,h=im.naturalHeight;
+  if(!w||!h) return {x:0,y:0,w:1,h:1};
+  let b={x:0,y:0,w,h};
+  try {
+    const c=document.createElement("canvas"); c.width=w;c.height=h;
+    const g=c.getContext("2d",{willReadFrequently:true});g.drawImage(im,0,0);
+    const d=g.getImageData(0,0,w,h).data;
+    let x0=w,y0=h,x1=-1,y1=-1;
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+      const i=(y*w+x)*4;
+      if(d[i+3]<100)continue;
+      const red=d[i],green=d[i+1],blue=d[i+2];
+      if(blue>red+35 && blue>green+10)continue;
+      if(red>170&&green>145&&blue>110&&red-green<55&&green-blue<65)continue;
+      x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);
+    }
+    if(x1>x0&&y1>y0)b={x:x0,y:y0,w:x1-x0+1,h:y1-y0+1};
+  }catch(e){}
+  ngBoundsCache.set(im,b);return b;
+}
+function ngDrawAligned(ctx,im,reference){
+  const b=ngVisibleBounds(im),ref=ngVisibleBounds(reference);
+  const target=114*ref.h/reference.naturalHeight;
+  const k=target/Math.max(1,b.h);
+  ctx.drawImage(im,-(b.x+b.w/2)*k,-(b.y+b.h)*k,im.naturalWidth*k,im.naturalHeight*k);
+}
 function ngCurrentFrame(airborne) {
   const now = performance.now();
   let motion = state === "ready" ? "idle" : state !== "running" ? (ngMotion || "idle") : airborne ? (player.vy >= 0 ? "fall" : player.jumps > 1 ? "boost" : ngMotion === "takeoff" && now-ngMotionStart < 180 || !ngWasAir ? "takeoff" : "air") : ngWasAir || (ngMotion === "land" && now-ngMotionStart < 220) ? "land" : "run";
@@ -316,7 +345,8 @@ function ngCurrentFrame(airborne) {
   ngWasAir = airborne;
   const frames = ngFrames[ngGender()];
   const seq = frames[motion === "idle" ? "run" : motion] || frames.run;
-  const n = Math.floor((now-ngMotionStart)/75);
+  const interval = motion === 'run' ? Math.max(48, 68 - Math.min(20,level*.08)) : 65;
+  const n = Math.floor((now-ngMotionStart)/interval);
   const im = seq[motion === "idle" ? 0 : ["run","roll"].includes(motion) ? n % seq.length : Math.min(n,seq.length-1)];
   const fallback = ngFrames[ngGender()].run.find(f=>f.complete&&f.naturalWidth) || ngFrames[ngGender()].idle[0];
   return im && im.complete && im.naturalWidth ? im : fallback && fallback.complete && fallback.naturalWidth ? fallback : ngMascotSprite;
@@ -2545,17 +2575,17 @@ function render() {
   if (!(window.Runner && Runner.active() && Runner.draw(ctx))) {
     ctx.save();
     ctx.translate(player.x, player.y);
-    ctx.rotate(Math.sin(player.angle) * 0.22);
+    if (!ngStarter()) ctx.rotate(Math.sin(player.angle) * 0.22);
     const hero = heroSprites.socket;
     const ngDefault = ngStarter() && ngFrames[ngGender()].run.some(f=>f.complete&&f.naturalWidth);
     if (ngDefault) {
       const sprite = ngCurrentFrame(ground - player.r - player.y > 2);
-      const h = 114, w = h * sprite.naturalWidth / sprite.naturalHeight;
+      const reference = ngFrames[ngGender()].run.find(f=>f.complete&&f.naturalWidth) || sprite;
       const airborne = Math.max(0, ground - player.r - player.y);
       ctx.save();
       ctx.fillStyle = "rgba(0,0,0," + Math.max(.08,.32-airborne/350) + ")";
       ctx.beginPath(); ctx.ellipse(0, ground-player.y+2, 24, 5, 0, 0, Math.PI*2); ctx.fill();
-      ctx.translate(0,player.r); if(airborne>2)ctx.rotate(player.vy<0?-.16:.13); else if(ngMotion==="land")ctx.scale(1.04,.94); ctx.drawImage(sprite, -w/2, -h, w, h);
+      ctx.translate(0,player.r); ngDrawAligned(ctx,sprite,reference);
       ctx.restore();
     } else if (hero && hero.complete && hero.naturalWidth) {
       // a composite (skin + looks) has headroom above and below the 900x430 sprite

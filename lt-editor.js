@@ -1,4 +1,4 @@
-// Lost Toolbox LEVEL MAKER: players paint their own drawer square by square (ground, pits, blocks, traps,
+// Toolbox Adventure LEVEL MAKER: players paint their own drawer square by square (ground, pits, blocks, traps,
 // every bad guy, the boss), shown live with the game's real art. A level has to be beaten by its maker
 // before it can be shared. Share codes hold the whole layout. Coins in custom levels never reach the wallet.
 (() => {
@@ -401,7 +401,7 @@
     const c = ui.card();
     c.querySelector("#shCode").onclick = (e) => e.target.select();
     c.querySelector("#shCopy").onclick = async (e) => {
-      const txt = "Can you beat my Lost Toolbox level \"" + nameOf(v) + "\" in Where's My 10MM?! Copy this code, then in the game go to Lost Toolbox > Level Maker > Play a friend's code:\n" + code;
+      const txt = "Can you beat my Toolbox Adventure level \"" + nameOf(v) + "\" in Where's My 10MM?! Copy this code, then in the game go to Toolbox Adventure > Level Maker > Play a friend's code:\n" + code;
       let done = false;
       try { if (navigator.share) { await navigator.share({ text: txt }); done = true; } } catch (x) { if (x && x.name === "AbortError") return; }
       if (!done) try { await navigator.clipboard.writeText(code); done = true; } catch (x) {}

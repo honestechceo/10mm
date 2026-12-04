@@ -49,7 +49,7 @@
   function plaque(a) {
     $("tPlaque").innerHTML = a
       ? "<b>" + a.name.toUpperCase() + (a.got ? " - EARNED" : "") + "</b><span>" + a.desc + (a.got ? "" : " (" + a.have + " / " + a.need + ")") + "</span>"
-      : "<b>TAP A MEDAL</b><span>Earn medals in the adventure and the Lost Toolbox</span>";
+      : "<b>TAP A MEDAL</b><span>Earn medals in the main game and Toolbox Adventure</span>";
   }
   function render() {
     const { adv, lt } = all(), list = adv.concat(lt), got = list.filter((a) => a.got).length;
@@ -71,7 +71,7 @@
       }
     };
     section("THE GREAT ESCAPE", adv);
-    if (lt.length) section("THE LOST TOOLBOX", lt);
+    if (lt.length) section("TOOLBOX ADVENTURE", lt);
     plaque(list.find((a) => a.id === sel));
   }
   function open() { build(); sel = null; render(); root.classList.remove("hidden"); try { window.sfx && sfx("grab"); } catch (e) {} }

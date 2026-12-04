@@ -1,5 +1,5 @@
-// Runner: the upright 10mm from the Lost Toolbox as a playable character in the main game.
-// Unlocks for 2,500 coins, or free for clearing Lost Toolbox drawer 50. Collisions are unchanged
+// Runner: the upright 10mm from Toolbox Adventure as a playable character in the main game.
+// Unlocks for 2,500 coins, or free for clearing Toolbox Adventure drawer 50. Collisions are unchanged
 // (same circle as the rolling socket), only the drawing is different. Finishes stay on the Roller;
 // auras and face looks work on both.
 (() => {
@@ -81,7 +81,7 @@
       applySkin(); setArt("hero"); sfx("win"); buzz("success"); renderShop();
     });
     else b = mk(PRICE + " COINS", "no");
-    card("runner", "Runner", "lt/u-idle_01.webp", owned() ? "The upright 10mm" : "Or clear Lost Toolbox drawer 50", b);
+    card("runner", "Runner", "lt/u-idle_01.webp", owned() ? "The upright 10mm" : "Or clear Toolbox Adventure drawer 50", b);
     box.append(row);
     if (active()) { const n = document.createElement("p"); n.className = "charnote"; n.textContent = "Finishes go on the Roller. Auras and face looks work on both."; box.append(n); }
   }

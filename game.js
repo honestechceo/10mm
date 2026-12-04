@@ -3466,12 +3466,12 @@ function redeemGift() {
     toast(on ? "TESTER MODE ON: everything is open. Enter the code again to turn it off." : "TESTER MODE OFF", on);
     buzz("success"); return;
   }
-  // the crew code unlocks LJ and Zoe in the Lost Toolbox (only its fingerprint lives here)
+  // the crew code unlocks LJ and Zoe in Toolbox Adventure (only its fingerprint lives here)
   if (giftCheck("crew", raw) + giftCheck("crew2", raw) === "J5LVGH8W") {
     let own = []; try { own = JSON.parse(localStorage.getItem("tenmm-lt-crew") || "[]"); } catch (e) {}
     localStorage.setItem("tenmm-lt-crew", JSON.stringify([...new Set([...own, "lj", "zoe"])]));
-    $("details").textContent = "Gift code accepted: LJ and Zoe are unlocked in the Lost Toolbox!";
-    toast("LJ and Zoe unlocked! Pick them under CHARACTER in the Lost Toolbox.", true);
+    $("details").textContent = "Gift code accepted: LJ and Zoe are unlocked in Toolbox Adventure!";
+    toast("LJ and Zoe unlocked! Pick them under CHARACTER in Toolbox Adventure.", true);
     sfx("win"); buzz("success"); return;
   }
   const m = raw.match(/^(\d{1,5})-([A-Z0-9]{4})-([A-Z0-9]{4})$/);
@@ -3528,7 +3528,7 @@ function resetProgress() {
 
 const SKINS = [
   { id: "chrome", name: "Shop Chrome", price: 0 },
-  { id: "golden10", name: "Golden 10MM", price: 0, lock: "CLEAR THE LOST TOOLBOX" },
+  { id: "golden10", name: "Golden 10MM", price: 0, lock: "FINISH TOOLBOX ADVENTURE" },
   { id: "rusty", name: "Junkyard Rust", price: 100 },
   { id: "black", name: "Black Impact", price: 150 },
   { id: "candy", name: "Candy Red", price: 250 },

@@ -1,4 +1,4 @@
-// Lost Toolbox LEVEL BUILDER: turns the player's picks (background, length, pits, obstacles, enemies, boss,
+// Toolbox Adventure LEVEL BUILDER: turns the player's picks (background, length, pits, obstacles, enemies, boss,
 // coins, power-ups) into a drawer, checks with the game's own physics that it can be beaten, and packs the
 // picks + seed into a short share code. Levels are rebuilt from (settings, seed), so a code is all you need.
 // The generator mirrors scripts/lostbox/levels.py (gen_level and its sections).

@@ -353,8 +353,8 @@ function ngCurrentFrame(airborne) {
   if (motion !== ngMotion) { ngMotion = motion; ngMotionStart = now; }
   ngWasAir = airborne;
   const frames = ngFrames[ngGender()];
-  const seq = frames[motion === "idle" ? "run" : motion] || frames.run;
-  const interval = motion === 'run' ? Math.max(48, 68 - Math.min(20,level*.08)) : 65;
+  const seq = frames[motion] || frames.run;
+  const interval = motion === 'run' ? Math.max(75, 100 - Math.min(25,level*.08)) : 65;
   const n = Math.floor((now-ngMotionStart)/interval);
   const im = seq[motion === "idle" ? 0 : ["run","roll"].includes(motion) ? n % seq.length : Math.min(n,seq.length-1)];
   const fallback = ngFrames[ngGender()].run.find(f=>f.complete&&f.naturalWidth) || ngFrames[ngGender()].idle[0];

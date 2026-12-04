@@ -15,6 +15,8 @@ permissions:
   contents: write
 jobs:
   publish:
+    # only main ever reaches players: a manual run on any other branch (e.g. nextgen-lab) does nothing
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

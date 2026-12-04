@@ -465,3 +465,4 @@ header small { font-size: 9px !important; color: #5f6c7a; letter-spacing: 1px; w
 #ltbox .ltchar button.buy { border-style: dashed; }
 #ltbox .ltchar button .crp { display: flex; align-items: center; gap: 3px; color: var(--gold); }
 #ltbox .ltchar button .crp img { height: 14px; }
+#ltbox .ltlogoimg { width: min(340px, 86vw); }

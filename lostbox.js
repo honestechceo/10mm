@@ -1325,6 +1325,23 @@
     }
     draw();
   }
+ 
+  function valleyHazards(drawOnly) {
+    if (!window.LT_LEVELS[lvI]?.valley || inRoom) return;
+    const left=drawOnly?cam-100:pl.x-120, right=drawOnly?cam+VW()+100:pl.x+120;
+    for(let b=0;b<6;b++) for(const [off,kind] of [[15,"oil"],[35,"wire"],[57,"steam"],[72,"coolant"]]){
+      const col=b*80+off,x=(col+.5)*T;if(x<left||x>right)continue;
+      let row=0;while(row<ROWS&&!isSolid(cell(col,row)))row++;if(row===ROWS)continue;
+      const y=row*T, phase=(t+b*.71+off*.13)%3, active=phase<1.25;
+      if(!drawOnly){if(mode==="play"&&Math.abs(pl.x-x)<(kind==="steam"?25:30)&&pl.y>y-(kind==="steam"?105:kind==="wire"?55:12)&&pl.y<y+12){if(kind==="oil"){if(pl.ground)pl.wasSlick=true;}else if(kind==="coolant"||active)hurt({x});}continue;}
+      ctx.save();ctx.translate(x,y);
+      if(kind==="oil"||kind==="coolant"){const green=kind==="coolant",g=ctx.createRadialGradient(0,-3,2,0,-3,39);g.addColorStop(0,green?"#d7ff54":"#c78b24");g.addColorStop(.5,green?"#65b920":"#593009");g.addColorStop(1,green?"#234e10":"#1b1007");ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,-3,38,8,0,0,7);ctx.fill();ctx.strokeStyle=green?"#b7f85b":"#ffcf61";ctx.beginPath();ctx.ellipse(Math.sin(t*3)*8,-4,17,2,0,0,7);ctx.stroke();for(let j=0;j<3;j++){const dy=(t*26+j*21)%60;ctx.fillStyle=green?"#8fe72b":"#b87717";ctx.beginPath();ctx.ellipse(20+j*5,dy,2,5,0,0,7);ctx.fill();}}
+      if(kind==="wire"){for(let j=0;j<2;j++){ctx.strokeStyle="#131a22";ctx.lineWidth=11;ctx.beginPath();ctx.moveTo(j?38:-38,-3);ctx.quadraticCurveTo(j?17:-17,-42,j?8:-8,-24);ctx.stroke();ctx.strokeStyle=j?"#ef4932":"#e8bd35";ctx.lineWidth=4;ctx.stroke();}if(active){ctx.shadowColor="#38bcff";ctx.shadowBlur=14;for(let j=0;j<3;j++){ctx.strokeStyle=j===0?"#fff":"#54caff";ctx.lineWidth=j===0?2:1;ctx.beginPath();ctx.moveTo(-8,-24);for(let k=1;k<6;k++)ctx.lineTo(-8+k*3,-24+Math.sin(t*45+k*7+j)*13);ctx.lineTo(8,-24);ctx.stroke();}}}
+      if(kind==="steam"){ctx.fillStyle="#52616b";ctx.fillRect(-14,-10,28,10);if(active)for(let j=0;j<8;j++){const p=(t*.8+j/8)%1;ctx.fillStyle="rgba(220,241,255,"+(.28*(1-p))+")";ctx.beginPath();ctx.ellipse(Math.sin(j*5+t*3)*p*20,-12-p*100,8+p*19,10+p*15,0,0,7);ctx.fill();}}
+      ctx.restore();
+    }
+  }
+
   function tick(dt) {
     msgT -= dt;
     if (msgT <= 0 && hud.Msg.classList.contains("on")) hud.Msg.classList.remove("on");
@@ -1361,6 +1378,7 @@
     if (pl.ground && Math.abs(pl.vx) > P.MAXV * 0.85 && mode === "play") { pl.dustT = (pl.dustT || 0) - dt; if (pl.dustT <= 0) { pl.dustT = 0.13; dust(pl.x - Math.sign(pl.vx) * 12, pl.y, 1); } }
     if (hmOn() && hm) hmStep(dt);
     stepPlayer(dt);
+    valleyHazards(false);
     stepEnts(dt);
     // camera: follow, but don't drift back unless the player really heads back.
     // In a boss fight it zooms out a little and frames the whole arena.
@@ -1427,6 +1445,7 @@
     if (!window.LT_LEVELS[lvI]?.valley && !inRoom && Math.abs(startPos.x - cam - vw / 2) < vw) { ctx.globalAlpha = 0.9; fitImg(mode === "intro" ? "drawer1" : "drawer3", startPos.x - 6, startPos.y, 92); ctx.globalAlpha = 1; }
     for (const m of movers) drawMover(m);
     for (const e of ents) if (e.alive && e.x > cam - 200 && e.x < cam + vw + 200) drawEnt(e);
+    valleyHazards(true);
     drawPlayer();
     for (const f of fx) drawFx(f);
     if (chase) drawChase();
@@ -1971,7 +1990,8 @@
     music("lostbox");
     if (mainDrawer(i)) levelInfo(i); // counted now, never in the middle of a run
     run = { hits: 0, kills: 0, stars: new Set(), time: 0, ta: !!ta && mainDrawer(i) };
-    if (root) root.classList.toggle("ta", run.ta);
+    if (root) { root.classList.toggle("ta", run.ta); root.classList.toggle("valley-ui", !!window.LT_LEVELS[i]?.valley); }
+    if (!document.getElementById("valley-controls")) { const st=document.createElement("style"); st.id="valley-controls"; st.textContent=`.valley-ui .ltpad button{border:3px solid #9baab8!important; border-radius:24px!important; box-shadow:inset 0 0 0 3px #101923,inset 0 5px 5px #ffffff50,0 5px 0 #080c10!important;font-weight:1000!important;text-shadow:0 2px 2px #000}.valley-ui .ltpad .ltl,.valley-ui .ltpad .ltr{background:linear-gradient(#435568,#18232f 48%,#101923)!important;color:white!important}.valley-ui .ltpad .lta{background:linear-gradient(#ff5657,#c80e20 48%,#820719)!important;color:white!important}.valley-ui .ltpad .ltj{background:linear-gradient(#fff3a0,#ffc62b 48%,#d88a06)!important;color:#171009!important;text-shadow:none!important;border-color:#ffe6a1!important}`;document.head.appendChild(st); }
     if (!mechSet) pickMech();
     hmChar = ltChar() === "mechanic"; if (hmChar) hmPreload();
     if (root) root.querySelector(".ltpad").classList.toggle("hm", hmChar);

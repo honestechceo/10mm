@@ -1664,8 +1664,18 @@
         const locked = arena && !arena.done;
         if (locked) k = "drawer0";
         const hmDive = hmOn() && k === "drawer2";
-        fitImg(hmDive ? "drawer1" : k, e.x, e.y, 112);
+        // drawer2 has the 10MM socket painted in: LJ / Zoe (and the Mechanic) dive into the open drawer as themselves instead
+        const crewDive = !!CREW[ltChar()] && k === "drawer2";
+        fitImg(hmDive || crewDive ? "drawer1" : k, e.x, e.y, 112);
         if (hmDive) { const q = Math.max(0, 1 - (drawerT - 0.5) / 0.6); if (q > 0.05) hmBlit("40,2", e.x, e.y - 34 + (1 - q) * 10, pl.face, q * 0.75, 0, 0, false); }
+        if (crewDive) {
+          const q = Math.max(0, 1 - (drawerT - 0.5) / 0.6), ci = img(ltChar() + "-jump");
+          if (q > 0.05 && ready(ci)) {
+            const hh = CREW_H[ltChar()] * 0.8 * q, ww = (hh * ci.naturalWidth) / ci.naturalHeight;
+            ctx.save(); ctx.translate(e.x + 4, e.y - 26 + (1 - q) * 12); if (pl.face < 0) ctx.scale(-1, 1); ctx.rotate(0.35 * (1 - q));
+            ctx.drawImage(ci, -ww / 2, -hh / 2, ww, hh); ctx.restore();
+          }
+        }
         if (locked && ready(img("ob-chain"))) fitImg("ob-chain", e.x, e.y - 22, 118);
         else if (locked) { ctx.strokeStyle = "#2b2f35"; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(e.x - 52, e.y - 90); ctx.lineTo(e.x + 52, e.y - 20); ctx.moveTo(e.x + 52, e.y - 90); ctx.lineTo(e.x - 52, e.y - 20); ctx.stroke(); ctx.strokeStyle = "#c9ced4"; ctx.lineWidth = 3; ctx.setLineDash([8, 5]); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = "#ffd23f"; ctx.fillRect(e.x - 12, e.y - 64, 24, 20); ctx.strokeStyle = "#000"; ctx.lineWidth = 2; ctx.strokeRect(e.x - 12, e.y - 64, 24, 20); ctx.beginPath(); ctx.arc(e.x, e.y - 64, 8, Math.PI, 0); ctx.stroke(); }
         ctx.fillStyle = "#000"; ctx.font = "900 15px system-ui,sans-serif"; ctx.textAlign = "center";

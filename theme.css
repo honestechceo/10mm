@@ -460,3 +460,5 @@ header small { font-size: 9px !important; color: #5f6c7a; letter-spacing: 1px; w
 /* Lost Toolbox menus scroll up and down only: no sideways drift, no pinch zoom, no rubber-banding the page */
 #ltbox .ltcard { overflow-x: hidden !important; touch-action: pan-y !important; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 #ltbox .ltcard * { touch-action: pan-y; }
+#ltbox .ltchar { flex-wrap: wrap; }
+#ltbox .ltchar b { flex-basis: 100%; text-align: center; margin: 0 0 2px; }

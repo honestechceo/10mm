@@ -35,8 +35,20 @@
     jump: ["u-jump", "u-jump", "u-jump"], djump: ["u-double_jump", "u-double_jump", "u-double_jump"], fall: ["u-fall", "u-fall"],
     land: ["u-land", "u-land"], hit: ["u-hurt", "u-hurt", "u-hurt"], win: ["u-victory", "u-victory", "u-victory"],
   };
+  // LJ and Zoe: same moves as the upright 10mm, their own frames (lt/lj-*.webp, lt/zoe-*.webp)
+  const CREW = { lj: "LJ", zoe: "ZOE" };
+  const CREW_LIVE = false; // true once the final LJ / Zoe frames are in; until then tester mode only
+  const crewOn = () => CREW_LIVE || tester();
+  const CREW_H = { lj: 86, zoe: 88 }; // on-screen height of the idle frame
+  const CREW_FR = {};
+  for (const c of Object.keys(CREW)) {
+    CREW_FR[c] = {};
+    for (const [k, v] of Object.entries(FR)) CREW_FR[c][k] = v.map((n) => c + "-" + n.slice(2).replace("hurt", "fall").replace("victory", "idle_02"));
+  }
+  const frSet = () => CREW_FR[ltChar()] || FR;
   function preload() {
     Object.values(FR).flat().forEach(img);
+    const cf = CREW_FR[ltChar()]; if (cf) Object.values(cf).flat().forEach(img);
     "t-square t-redbox t-bench t-crate drum qblock usedblk spring pan tire jack creeper toolcart gear hoist screw nut filter magnet coin pu-speed pu-slow pu-magnet pu-spring pu-shield drawer0 drawer1 drawer2 drawer3 chest lift-l star warp warpback chest-gold pu-torque pu-air pu-pound pu-wrench pu-lucky pu-heart wrench fx-air fx-pound pu-mech mech-pickup mech-impact mech-idle1 mech-idle2 mech-walk1 mech-walk2 mech-walk3 mech-walk4 mech-jump mech-wind mech-punch mech-hit mech-break bl-ground bl-wall bl-beam bl-conveyor bl-crusher bl-slick bl-engine bl-gremlin bl-bat bl-lift".split(" ").forEach(img);
     img("tool-piston.webp");
     for (const k of ["sbolt", "rwrench", "ninja", "igun"]) for (let f = 0; f < 4; f++) img("en-" + k + f);
@@ -1692,7 +1704,7 @@
   // character pick for the Lost Toolbox: the upright 10mm (default) or the classic rolling socket
   // iOS ignores user-scalable=no, so stop pinch-zoom gestures from shrinking and sliding the game around
   try { for (const ev of ["gesturestart", "gesturechange"]) document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }); } catch (e) {}
-  const ltChar = () => { const c = localStorage.getItem("tenmm-lt-char"); return c === "roller" ? "roller" : c === "mechanic" && hmUnlocked() ? "mechanic" : "runner"; };
+  const ltChar = () => { const c = localStorage.getItem("tenmm-lt-char"); return c === "roller" || ((c === "lj" || c === "zoe") && crewOn()) ? c : c === "mechanic" && hmUnlocked() ? "mechanic" : "runner"; };
   // the HONESTECH Mechanic unlocks once every main drawer has been cleared (tester mode opens him early)
   function hmUnlocked() { if (!window.LT_MECH) return false; if (tester()) return true; const s = load(); return !!s.hmUnlocked || (NLV() > 0 && [...Array(NLV()).keys()].every((i) => s.done.includes(i))); }
   function drawRoller(s) {
@@ -1746,9 +1758,14 @@
     if (mode === "intro") s = Math.min(1, drawerT * 2.2);
     if (mode === "warp") s = Math.max(0.05, 1 - drawerT * 1.5);
     if (ltChar() === "roller" && drawRoller(s)) return;
-    const im = img(FR[set][fi]);
+    const crew = CREW_FR[ltChar()], frs = crew || FR;
+    const im = img(frs[set][fi]);
     if (!ready(im)) return;
-    const w = 94 * s, h = (w * im.naturalHeight) / im.naturalWidth;
+    let w = 94 * s, h = (w * im.naturalHeight) / im.naturalWidth;
+    if (crew) { // one scale per character so a crouch stays shorter than a stand
+      const id = img(crew.idle[0]), k = (CREW_H[ltChar()] / (ready(id) ? id.naturalHeight : im.naturalHeight)) * s;
+      w = im.naturalWidth * k; h = im.naturalHeight * k;
+    }
     ctx.save(); ctx.translate(pl.x, pl.y + 3);
     if (pl.face < 0) ctx.scale(-1, 1);
     { // squash on landing, stretch on take-off and while flying up or falling fast
@@ -1758,11 +1775,11 @@
     if (pl.gliding) { ctx.save(); ctx.globalAlpha = 0.85; const pw = w * 0.9, iy = img("fx-air"); if (ready(iy)) ctx.drawImage(iy, -pw / 2, -8 + Math.sin(t * 20) * 2, pw, pw * iy.naturalHeight / iy.naturalWidth); ctx.restore(); }
     if (pow.torque > 0) { ctx.save(); ctx.globalAlpha = 0.45 + 0.25 * Math.sin(t * 14); ctx.fillStyle = "hsl(" + ((t * 360) % 360) + ",100%,60%)"; ctx.beginPath(); ctx.ellipse(0, -h * 0.45, w * 0.62, h * 0.55, 0, 0, 7); ctx.fill(); ctx.restore(); }
     if (pow.shield) { ctx.save(); ctx.globalAlpha = 0.35 + 0.15 * Math.sin(t * 6); ctx.strokeStyle = "#6fd3ff"; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(0, -h * 0.42, 40, 44, 0, 0, 7); ctx.stroke(); ctx.restore(); }
-    const fk = w / im.naturalWidth, fname = FR[set][fi];
-    drawLooks(fname, fk, w, h, true);
+    const fk = w / im.naturalWidth, fname = crew ? "" : FR[set][fi];
+    if (!crew) drawLooks(fname, fk, w, h, true);
     if (pow.speed > 0) { ctx.globalAlpha = 0.3; ctx.drawImage(im, -w / 2 - 14, -h, w, h); ctx.globalAlpha = 1; }
     ctx.drawImage(im, -w / 2, -h, w, h);
-    drawLooks(fname, fk, w, h, false);
+    if (!crew) drawLooks(fname, fk, w, h, false);
     ctx.restore();
   }
   function drawFx(f) {
@@ -1808,9 +1825,10 @@
         '<span class="nm">' + (i === 4 ? "GOLDEN DRAWER" : nm) + "</span>" +
         (lock ? "" : '<span class="bd"><em class="st">★ ' + st + "/5</em>" + (room ? '<img class="bg" src="lt/map-secret.webp" alt="secret room found">' : "") + (done ? '<em class="ok"><img src="lt/coin.webp" alt="">' + (s.coins[i] || 0) + "</em>" : '<img class="bg" src="lt/map-boss.webp" alt="boss">') + ((s.mis && s.mis[i] || []).filter(Boolean).length ? '<em class="mi">✓' + (s.mis[i] || []).filter(Boolean).length + "/3</em>" : "") + (s.medal && s.medal[i] ? '<em class="md m' + s.medal[i] + '"></em>' : "") + "</span>") + "</button>";
     });
-    h += '<img class="ltmhero" src="lt/' + (ltChar() === "mechanic" ? "hm-idle" : "u-idle_01") + '.webp" alt="" style="left:' + X(cur) + "%;top:calc(" + Yp(cur) + '% - 34px)">';
+    h += '<img class="ltmhero" src="lt/' + (ltChar() === "mechanic" ? "hm-idle" : CREW[ltChar()] ? ltChar() + "-idle_01" : "u-idle_01") + '.webp" alt="" style="left:' + X(cur) + "%;top:calc(" + Yp(cur) + '% - 34px)">';
     const tot = names.reduce((t, _, i) => t + ((s.stars && s.stars[i]) || []).length, 0);
     h += '</div><div class="ltchar"><b>CHARACTER</b><button data-c="runner" class="' + (ltChar() === "runner" ? "on" : "") + '"><img src="lt/u-idle_01.webp" alt="">RUNNER</button><button data-c="roller" class="' + (ltChar() === "roller" ? "on" : "") + '"><img src="' + (typeof skinSrc === "function" ? skinSrc() : "socket-chrome.webp") + '" alt="">ROLLER</button>' +
+      (crewOn() ? Object.keys(CREW).map((c) => '<button data-c="' + c + '" class="crew' + (ltChar() === c ? " on" : "") + '"><img src="lt/' + c + '-idle_01.webp" alt="">' + CREW[c] + "</button>").join("") : "") +
       '<button data-c="mechanic" class="hmc' + (ltChar() === "mechanic" ? " on" : "") + (hmUnlocked() ? "" : " lock") + '"><img src="lt/hm-idle.webp" alt="">' + (hmUnlocked() ? "MECHANIC" : "LOCKED") + "</button></div>";
     h += '<button class="ltbtn up" id="ltUp">UPGRADES</button>';
     h += "<p class=\"ltmtot\">★ " + tot + "/" + n * 5 + " stars · " + s.done.filter((i) => i < n).length + "/" + n + " drawers cleared</p>";

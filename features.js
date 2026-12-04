@@ -475,8 +475,8 @@
 
   // ---------- weekend events: Friday to Sunday, a different one each week ----------
   const EVENTS = [
-    { id: "coins", name: "DOUBLE COIN WEEKEND", desc: "Lost Toolbox drawers pay double coins until Sunday night." },
-    { id: "missions", name: "MISSION MADNESS", desc: "Lost Toolbox missions pay double until Sunday night." },
+    { id: "coins", name: "DOUBLE COIN WEEKEND", desc: "Toolbox Adventure drawers pay double coins until Sunday night." },
+    { id: "missions", name: "MISSION MADNESS", desc: "Toolbox Adventure missions pay double until Sunday night." },
     { id: "stars", name: "STAR RUSH WEEKEND", desc: "Every 10 stars you find pays double until Sunday night." },
   ];
   function event() {
@@ -508,7 +508,7 @@
     $("gift").classList.remove("hidden");
     $("giftClaim").onclick = () => {
       g0.last = t0; g0.streak = st; LS.set("tenmm-gift", g0);
-      // power-ups go in the Lost Toolbox tool bag; a full bag turns them into coins instead
+      // power-ups go in the Toolbox Adventure tool bag; a full bag turns them into coins instead
       let amt = G.c;
       if (G.pu && !giftToBag(G.pu)) amt += 30;
       addCoins(amt); sfx("win"); buzz("success");

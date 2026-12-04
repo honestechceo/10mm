@@ -1,0 +1,1 @@
+26 cropped PNG sprites, 600x700. Special frames include baked energy effects. Run cycle and pose consistency require playtesting. No code changes included.

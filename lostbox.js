@@ -1811,6 +1811,7 @@
     const names = window.LT_LEVELS.slice(0, n).map((l) => l.name);
     let h = '<div class="ltlogo">THE TOOLBOX ADVENTURE</div><p>Beat the boss guarding each drawer, then jump in. Tap a stop on the map to play.</p>';
     { const ev = window.Feature && Feature.event && Feature.event(); if (ev) h += '<div class="ltevt"><b>' + ev.name + "</b><span>" + ev.desc + "</span></div>"; }
+    h += '<div class="ltchar"><b>TECHNICIANS</b>'+["lj","zoe"].map(c=>'<button data-c="'+c+'" class="'+(ltChar()===c?"on":"")+'"><img style="height:72px;width:72px;object-fit:contain" src="lt/technicians/lt/technicians/'+c+'-idle_01.png" alt="">'+c.toUpperCase()+'</button>').join("")+'</div>';
     // ---- stage map: drawer 1 at the bottom, stops sit on the bolt path painted in map-bg (724x2172) ----
     const BOLTS = [[280,2000],[317,1924],[455,1869],[410,1811],[280,1771],[325,1713],[455,1637],[360,1559],[317,1469],[452,1401],[400,1340],[319,1241],[465,1163],[409,1104],[328,1010],[470,931],[409,870],[274,817],[323,754],[479,671],[407,590],[331,494],[474,412],[305,326],[307,237],[428,172]];
     // one copy of the toolbox art per 10 drawers, stacked; the bolt path continues up through each copy
@@ -1835,7 +1836,7 @@
     const tot = names.reduce((t, _, i) => t + ((s.stars && s.stars[i]) || []).length, 0);
     h += '</div><div class="ltchar"><b>CHARACTER</b><button data-c="runner" class="' + (ltChar() === "runner" ? "on" : "") + '"><img src="lt/u-idle_01.webp" alt="">RUNNER</button><button data-c="roller" class="' + (ltChar() === "roller" ? "on" : "") + '"><img src="' + (typeof skinSrc === "function" ? skinSrc() : "socket-chrome.webp") + '" alt="">ROLLER</button>' +
       '<button data-c="mechanic" class="hmc' + (ltChar() === "mechanic" ? " on" : "") + (hmUnlocked() ? "" : " lock") + '"><img src="lt/hm-idle.webp" alt="">' + (hmUnlocked() ? "MECHANIC" : "LOCKED") + "</button></div>";
-    h += '<div class="ltchar"><b>TECHNICIANS</b>'+["lj","zoe"].map(c=>'<button data-c="'+c+'" class="'+(ltChar()===c?"on":"")+'"><img style="height:72px;width:72px;object-fit:contain" src="lt/technicians/lt/technicians/'+c+'-idle_01.png" alt="">'+c.toUpperCase()+'</button>').join("")+'</div>';
+
     h += '<button class="ltbtn up" id="ltUp">UPGRADES</button>';
     h += "<p class=\"ltmtot\">" + tot + "/" + n * 5 + " stars · " + s.done.filter((i) => i < n).length + "/" + n + " drawers cleared</p>";
     // hideouts: secret bad-guy levels behind red toolboxes, one per part

@@ -50,7 +50,7 @@
     CREW_FR[c].run = ["run_01", "run_02", "run_03", "run_01", "run_05", "run_05"].map((n) => c + "-" + n);
   }
   // where the cap sits across each frame (0..1 of its width): frames are drawn so the head stays put and only arms and legs move
-  const CREW_AX = {"lj-run_05": 0.629, "zoe-run_05": 0.626, "lj-attack": 0.626, "lj-double_jump": 0.491, "lj-fall": 0.655, "lj-hurt": 0.284, "lj-idle_01": 0.559, "lj-idle_02": 0.527, "lj-jump": 0.63, "lj-land": 0.695, "lj-run_01": 0.627, "lj-run_02": 0.628, "lj-run_03": 0.671, "lj-run_04": 0.667, "lj-victory": 0.413, "zoe-attack": 0.316, "zoe-double_jump": 0.519, "zoe-fall": 0.578, "zoe-hurt": 0.412, "zoe-idle_01": 0.585, "zoe-idle_02": 0.595, "zoe-jump": 0.601, "zoe-land": 0.665, "zoe-run_01": 0.617, "zoe-run_02": 0.681, "zoe-run_03": 0.661, "zoe-run_04": 0.658, "zoe-victory": 0.521};
+  const CREW_AX = {"lj-run_05": 0.624, "zoe-run_05": 0.614, "lj-attack": 0.626, "lj-double_jump": 0.491, "lj-fall": 0.655, "lj-hurt": 0.284, "lj-idle_01": 0.559, "lj-idle_02": 0.527, "lj-jump": 0.63, "lj-land": 0.695, "lj-run_01": 0.627, "lj-run_02": 0.628, "lj-run_03": 0.671, "lj-run_04": 0.667, "lj-victory": 0.413, "zoe-attack": 0.316, "zoe-double_jump": 0.519, "zoe-fall": 0.578, "zoe-hurt": 0.412, "zoe-idle_01": 0.585, "zoe-idle_02": 0.595, "zoe-jump": 0.601, "zoe-land": 0.665, "zoe-run_01": 0.617, "zoe-run_02": 0.681, "zoe-run_03": 0.661, "zoe-run_04": 0.658, "zoe-victory": 0.521};
   const frSet = () => CREW_FR[ltChar()] || FR;
   function preload() {
     Object.values(FR).flat().forEach(img);

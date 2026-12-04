@@ -4253,6 +4253,7 @@ function renderShop() {
   for (const [id,name] of [["chrome","Male Chrome"],["chromequeen","Female Chrome"]]) {
     const c=document.createElement("div"); c.className="skin"+(eq===id?" eq":"");
     const im=document.createElement("img"); ngImageFallback(im,id); im.src=ngPortrait(id); im.alt=name; im.style.height="145px"; im.style.objectFit="contain";
+    im.addEventListener("load",()=>{if(im.dataset.normalized==="1")return;try{const w=im.naturalWidth,h=im.naturalHeight,src=document.createElement("canvas");src.width=w;src.height=h;const g=src.getContext("2d",{willReadFrequently:true});g.drawImage(im,0,0);const d=g.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(d[(y*w+x)*4+3]<100)continue;x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}if(x1<x0||y1<y0)return;const out=document.createElement("canvas");out.width=out.height=384;const bw=x1-x0+1,bh=y1-y0+1,k=Math.min(350/bh,360/bw);out.getContext("2d").drawImage(src,x0,y0,bw,bh,(384-bw*k)/2,368-bh*k,bw*k,bh*k);im.dataset.normalized="1";im.src=out.toDataURL("image/png");}catch(e){} });
     const title=document.createElement("div"); title.textContent=name+" • FREE";
     const b=document.createElement("button"); b.className="own"; b.textContent=eq===id?"EQUIPPED":"EQUIP"; b.disabled=eq===id;
     b.onclick=()=>{localStorage.setItem("tenmm-skin",id); ngMotion=""; ngWasAir=false; applySkin(); setArt("hero"); renderShop();};

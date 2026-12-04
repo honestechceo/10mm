@@ -2650,7 +2650,9 @@ function tick(t) {
     if (jumpBuffer > 0) performJump(-10.7);
   }
   if (jumpBuffer > 0) jumpBuffer = Math.max(0, jumpBuffer - dt);
-  player.angle += speed * 0.12 + (player.vy !== 0 ? 0.045 : 0);
+  // the socket's rocking tilt: a steady gentle rate. Tying it to speed made it flip
+  // tilt almost every frame at high speed, which read as a blurry, shaking socket.
+  player.angle += (0.15 + 0.05 * Math.min(1, runSpeedBonus / 0.6) + (player.vy !== 0 ? 0.03 : 0)) * dt;
   $("speedLabel").textContent = (1 + runSpeedBonus).toFixed(2) + "×";
   $("speedFill").style.width = ((runSpeedBonus / 0.6) * 100).toFixed(1) + "%";
   $("distance").textContent =
@@ -3806,6 +3808,14 @@ function redeemGift() {
     toast(on ? "TESTER MODE ON: everything is open. Enter the code again to turn it off." : "TESTER MODE OFF", on);
     buzz("success"); return;
   }
+  // the crew code unlocks LJ and Zoe in Toolbox Adventure (only its fingerprint lives here)
+  if (giftCheck("crew", raw) + giftCheck("crew2", raw) === "J5LVGH8W") {
+    let own = []; try { own = JSON.parse(localStorage.getItem("tenmm-lt-crew") || "[]"); } catch (e) {}
+    localStorage.setItem("tenmm-lt-crew", JSON.stringify([...new Set([...own, "lj", "zoe"])]));
+    $("details").textContent = "Gift code accepted: LJ and Zoe are unlocked in Toolbox Adventure!";
+    toast("LJ and Zoe unlocked! Pick them under CHARACTER in Toolbox Adventure.", true);
+    sfx("win"); buzz("success"); return;
+  }
   const m = raw.match(/^(\d{1,5})-([A-Z0-9]{4})-([A-Z0-9]{4})$/);
   let used = []; try { used = JSON.parse(localStorage.getItem("tenmm-redeemed") || "[]"); } catch (e) {}
   if (!m || giftCheck(+m[1], m[2]) !== m[3] || +m[1] > 20000) { $("details").textContent = "That code doesn't look right. Check it and try again."; toast("That code doesn't look right. Check it and try again.", false); buzz("heavy"); return; }
@@ -3860,7 +3870,7 @@ function resetProgress() {
 
 const SKINS = [
   { id: "chrome", name: "Shop Chrome", price: 0 },
-  { id: "golden10", name: "Golden 10MM", price: 0, lock: "CLEAR THE TOOLBOX ADVENTURE" },
+  { id: "golden10", name: "Golden 10MM", price: 0, lock: "FINISH TOOLBOX ADVENTURE" },
   { id: "rusty", name: "Junkyard Rust", price: 100 },
   { id: "black", name: "Black Impact", price: 150 },
   { id: "candy", name: "Candy Red", price: 250 },

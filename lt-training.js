@@ -1,4 +1,4 @@
-// Lost Toolbox TRAINING DRAWER: one short level that teaches the moves by doing them, with a tip
+// Toolbox Adventure TRAINING DRAWER: one short level that teaches the moves by doing them, with a tip
 // popping up as you reach each part. Pays no coins. Offered before Drawer 1 the first time.
 (() => {
   const W = 114, ROWS = 13;

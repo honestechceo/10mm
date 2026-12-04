@@ -508,7 +508,7 @@
     $("gift").classList.remove("hidden");
     $("giftClaim").onclick = () => {
       g0.last = t0; g0.streak = st; LS.set("tenmm-gift", g0);
-      // power-ups go in the Toolbox Adventure tool bag; a full bag turns them into coins instead
+      // power-ups go in Toolbox Adventure tool bag; a full bag turns them into coins instead
       let amt = G.c;
       if (G.pu && !giftToBag(G.pu)) amt += 30;
       addCoins(amt); sfx("win"); buzz("success");

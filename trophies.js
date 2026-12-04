@@ -49,7 +49,7 @@
   function plaque(a) {
     $("tPlaque").innerHTML = a
       ? "<b>" + a.name.toUpperCase() + (a.got ? " - EARNED" : "") + "</b><span>" + a.desc + (a.got ? "" : " (" + a.have + " / " + a.need + ")") + "</span>"
-      : "<b>TAP A MEDAL</b><span>Earn medals in the adventure and the Toolbox Adventure</span>";
+      : "<b>TAP A MEDAL</b><span>Earn medals in the main game and Toolbox Adventure</span>";
   }
   function render() {
     const { adv, lt } = all(), list = adv.concat(lt), got = list.filter((a) => a.got).length;

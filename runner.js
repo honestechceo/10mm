@@ -1,4 +1,4 @@
-// Runner: the upright 10mm from the Toolbox Adventure as a playable character in the main game.
+// Runner: the upright 10mm from Toolbox Adventure as a playable character in the main game.
 // Unlocks for 2,500 coins, or free for clearing Toolbox Adventure drawer 50. Collisions are unchanged
 // (same circle as the rolling socket), only the drawing is different. Finishes stay on the Roller;
 // auras and face looks work on both.

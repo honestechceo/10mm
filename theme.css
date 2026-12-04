@@ -293,7 +293,7 @@ header small { font-size: 9px !important; color: #5f6c7a; letter-spacing: 1px; w
 /* =====================================================================
    TROPHY CABINET
    ===================================================================== */
-#trophy { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; background: radial-gradient(80% 40% at 50% 0%, #2a2112 0%, var(--mid) 70%); color: #fff; padding: calc(env(safe-area-inset-top, 0px) + 14px) 12px calc(env(safe-area-inset-bottom, 0px) + 12px); animation: ltFadeIn .25s ease-out both; }
+#trophy { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; background: radial-gradient(80% 40% at 50% 0%, #2a2112 0%, var(--mid) 70%); color: #fff; padding: calc(var(--safe-area-inset-top,env(safe-area-inset-top, 0px)) + 14px) 12px calc(var(--safe-area-inset-bottom,env(safe-area-inset-bottom, 0px)) + 12px); animation: ltFadeIn .25s ease-out both; }
 #trophy.hidden { display: none; }
 #trophy .tch { text-align: center; }
 #trophy .tch b { display: block; font: italic 900 clamp(26px, 8vw, 36px)/1 system-ui; letter-spacing: 1px;
@@ -486,3 +486,13 @@ main #pause,main #restart {background:var(--lab-metal)!important;border-top-colo
 .overlay .panel {background:var(--lab-carbon);border-color:#929ba4;}
 .overlay .panel .skin {border-left-color:#626c76;border-right-color:#626c76;}
 @media(max-width:380px){#home .hhome{padding:8px;}#home #hPlay{letter-spacing:.5px;}main #pause,main #restart{letter-spacing:.3px;}}
+/* Lost Toolbox menus scroll up and down only: no sideways drift, no pinch zoom, no rubber-banding the page */
+#ltbox .ltcard { overflow-x: hidden !important; touch-action: pan-y !important; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+#ltbox .ltcard * { touch-action: pan-y; }
+#ltbox .ltchar { flex-wrap: wrap; }
+#ltbox .ltchar b { flex-basis: 100%; text-align: center; margin: 0 0 2px; }
+#ltbox .ltchar button.buy { border-style: dashed; }
+#ltbox .ltchar button .crp { display: flex; align-items: center; gap: 3px; color: var(--gold); }
+#ltbox .ltchar button .crp img { height: 14px; }
+#ltbox .ltlogoimg { width: min(340px, 86vw); }
+#ltbox .ltchar button.crew img { height: 64px; width: 64px; object-fit: contain; }

@@ -71,7 +71,7 @@
       }
     };
     section("THE GREAT ESCAPE", adv);
-    if (lt.length) section("TOOLBOX ADVENTURE", lt);
+    if (lt.length) section("THE TOOLBOX ADVENTURE", lt);
     plaque(list.find((a) => a.id === sel));
   }
   function open() { build(); sel = null; render(); root.classList.remove("hidden"); try { window.sfx && sfx("grab"); } catch (e) {} }

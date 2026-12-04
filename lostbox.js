@@ -1822,7 +1822,7 @@
     // a drawer opens once the one before it is cleared
     const open = (i) => tester() || i === 0 || s.done.includes(i - 1);
     const names = window.LT_LEVELS.slice(0, n).map((l) => l.name);
-    let h = '<img class="ltlogoimg" src="lt/logo.webp" alt="Where\'s My 10MM?! Toolbox Adventure"><p>Beat the boss guarding each drawer, then jump in. Tap a stop on the map to play.</p>';
+    let h = '<img class="ltlogoimg" src="lt/logo.webp" alt="The Toolbox Adventure"><p>Beat the boss guarding each drawer, then jump in. Tap a stop on the map to play.</p>';
     { const ev = window.Feature && Feature.event && Feature.event(); if (ev) h += '<div class="ltevt"><b>' + ev.name + "</b><span>" + ev.desc + "</span></div>"; }
     // ---- stage map: drawer 1 at the bottom, stops sit on the bolt path painted in map-bg (724x2172) ----
     const BOLTS = [[280,2000],[317,1924],[455,1869],[410,1811],[280,1771],[325,1713],[455,1637],[360,1559],[317,1469],[452,1401],[400,1340],[319,1241],[465,1163],[409,1104],[328,1010],[470,931],[409,870],[274,817],[323,754],[479,671],[407,590],[331,494],[474,412],[305,326],[307,237],[428,172]];

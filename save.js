@@ -36,6 +36,7 @@
     d['tenmm-score'] = String(Math.max(num(d['tenmm-score']), num(od['tenmm-score'])));
     d['tenmm-skins'] = JSON.stringify([...new Set([...list(d['tenmm-skins']), ...list(od['tenmm-skins']), 'chrome'])]);
     d['tenmm-looks-owned'] = JSON.stringify([...new Set([...list(d['tenmm-looks-owned']), ...list(od['tenmm-looks-owned'])])]);
+    d['tenmm-lt-crew'] = JSON.stringify([...new Set([...list(d['tenmm-lt-crew']), ...list(od['tenmm-lt-crew'])])]);
     // a "newer" save that has gone backwards in level progress is a wiped/fresh copy: keep the real coins
     if (num(newer.data && newer.data['tenmm-escape-best']) < num(od['tenmm-escape-best']) && num(od['tenmm-coins']) > num(d['tenmm-coins'])) d['tenmm-coins'] = od['tenmm-coins'];
     try {

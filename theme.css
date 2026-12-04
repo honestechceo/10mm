@@ -462,3 +462,6 @@ header small { font-size: 9px !important; color: #5f6c7a; letter-spacing: 1px; w
 #ltbox .ltcard * { touch-action: pan-y; }
 #ltbox .ltchar { flex-wrap: wrap; }
 #ltbox .ltchar b { flex-basis: 100%; text-align: center; margin: 0 0 2px; }
+#ltbox .ltchar button.buy { border-style: dashed; }
+#ltbox .ltchar button .crp { display: flex; align-items: center; gap: 3px; color: var(--gold); }
+#ltbox .ltchar button .crp img { height: 14px; }

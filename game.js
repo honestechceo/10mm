@@ -302,11 +302,11 @@ ngMascotSprite.src = "mascot.webp";
 const ngFrames = {male:{},female:{}};
 function ngGender(){return equippedSkin()==="chromequeen"?"female":"male";}
 function ngStarter(){return ["chrome","chromequeen"].includes(equippedSkin()) && !Object.values(equippedLooks()).some(Boolean);}
-function ngPortrait(id, motion="idle"){const gender=id==="chromequeen"?"female":"male";return (motion==="idle"||motion==="victory")?"nextgen-sprites/12point/"+gender+"/run/01.webp?v=1201b":"nextgen-sprites/sprites/"+gender+"/"+motion+"/01.webp?v=1130c";}
+function ngPortrait(id, motion="idle"){const gender=id==="chromequeen"?"female":"male";return "nextgen-sprites/sprites/"+gender+"/"+motion+"/01.webp?v=1202z";}
 function ngImageFallback(im,id){im.onerror=()=>{im.onerror=null;im.src=id==="chromequeen"?skinFile("chromequeen"):"mascot.webp";};}
 let ngMotion = "", ngMotionStart = 0, ngWasAir = false;
-for (const gender of ["male","female"]) for (const [name,count] of Object.entries({idle:gender==="male"?4:1,run:8,takeoff:gender==="male"?3:4,air:4,boost:4,fall:4,land:3,roll:12})) {
-  ngFrames[gender][name] = Array.from({length:count},(_,i) => { const im = new Image(); const path = gender+"/"+name+"/"+String(i+1).padStart(2,"0")+".webp"; if(name==="run" || name==="roll") im.onerror=()=>{im.onerror=null;const oldCount=gender==="male"?4:6;const fallbackPath=name==="roll"?gender+"/roll/"+String(i%oldCount+1).padStart(2,"0")+".webp":path;if(name==="run"){im.onerror=()=>{im.onerror=null;im.src="nextgen-sprites/sprites/"+path;};im.src="nextgen-sprites/preview/"+path;}else im.src="nextgen-sprites/sprites/"+fallbackPath;}; im.src = "nextgen-sprites/"+(["run","takeoff","air","boost","fall","land"].includes(name)?"12point":name==="roll"?"preview":"sprites")+"/"+path+"?v=1202y"; return im; });
+for (const gender of ["male","female"]) for (const [name,count] of Object.entries({idle:gender==="male"?4:1,run:8,takeoff:gender==="male"?3:4,air:4,boost:4,fall:4,land:4,roll:gender==="male"?4:6,hit:4,recover:gender==="male"?4:2,victory:4,defeat:4})) {
+  ngFrames[gender][name] = Array.from({length:count},(_,i) => { const im = new Image(); im.src="nextgen-sprites/sprites/"+gender+"/"+name+"/"+String(i+1).padStart(2,"0")+".webp?v=1202z"; return im; });
 }
 const ngBoundsCache = new WeakMap();
 function ngVisibleBounds(im) {

@@ -39,6 +39,8 @@
   const CREW = { lj: "LJ", zoe: "ZOE" };
   const CREW_LIVE = true; // false hides LJ / Zoe outside tester mode
   const crewOn = () => CREW_LIVE || tester();
+  const CREW_COST = 1000, CREW_MOVE = { lj: "PUNCH", zoe: "KICK" };
+  const crewOwned = (c) => { if (tester()) return true; try { return JSON.parse(localStorage.getItem("tenmm-lt-crew") || "[]").includes(c); } catch (e) { return false; } };
   const CREW_H = { lj: 88, zoe: 83 }; // on-screen height of the idle frame
   const CREW_FR = {};
   for (const c of Object.keys(CREW)) {
@@ -48,7 +50,7 @@
   const frSet = () => CREW_FR[ltChar()] || FR;
   function preload() {
     Object.values(FR).flat().forEach(img);
-    const cf = CREW_FR[ltChar()]; if (cf) Object.values(cf).flat().forEach(img);
+    const cf = CREW_FR[ltChar()]; if (cf) { Object.values(cf).flat().forEach(img); img(ltChar() + "-attack"); }
     "t-square t-redbox t-bench t-crate drum qblock usedblk spring pan tire jack creeper toolcart gear hoist screw nut filter magnet coin pu-speed pu-slow pu-magnet pu-spring pu-shield drawer0 drawer1 drawer2 drawer3 chest lift-l star warp warpback chest-gold pu-torque pu-air pu-pound pu-wrench pu-lucky pu-heart wrench fx-air fx-pound pu-mech mech-pickup mech-impact mech-idle1 mech-idle2 mech-walk1 mech-walk2 mech-walk3 mech-walk4 mech-jump mech-wind mech-punch mech-hit mech-break bl-ground bl-wall bl-beam bl-conveyor bl-crusher bl-slick bl-engine bl-gremlin bl-bat bl-lift".split(" ").forEach(img);
     img("tool-piston.webp");
     for (const k of ["sbolt", "rwrench", "ninja", "igun"]) for (let f = 0; f < 4; f++) img("en-" + k + f);
@@ -856,15 +858,29 @@
   // ---- action button: wrench toss / ground pound ----
   let throwCD = 0, actKey = "";
   function actBtn() {
-    const k = pow && pow.mech > 0 ? "mech" : pow && pow.wrench > 0 ? "wrench" : pow && pow.pound > 0 ? "pound" : "";
+    const k = pow && pow.mech > 0 ? "mech" : pow && pow.wrench > 0 ? "wrench" : pow && pow.pound > 0 ? "pound" : CREW[ltChar()] && !hmOn() ? "crew-" + ltChar() : "";
     if (k === actKey || !root) return;
     actKey = k;
     const b = root.querySelector(".lta"), pad = root.querySelector(".ltpad");
     pad.classList.toggle("act", !!k);
-    if (k) { b.querySelector("img").src = "lt/pu-" + k + ".webp"; b.querySelector("span").textContent = k === "wrench" ? "THROW" : k === "mech" ? "PUNCH" : "POUND"; }
+    if (k.startsWith("crew-")) { const c = k.slice(5); b.querySelector("img").src = "lt/" + c + "-attack.webp"; b.querySelector("span").textContent = CREW_MOVE[c]; }
+    else if (k) { b.querySelector("img").src = "lt/pu-" + k + ".webp"; b.querySelector("span").textContent = k === "wrench" ? "THROW" : k === "mech" ? "PUNCH" : "POUND"; }
     else key.A = false;
   }
-  let punchT = 0, punchHit = false;
+  let punchT = 0, punchHit = false, crewT = 0, crewHit = false;
+  // LJ's punch / Zoe's kick: a short hit in front. Knocks out anything you could stomp, and hits a boss when it can be stomped.
+  function crewAttack() {
+    const r = 1.35 * T, x0 = pl.face > 0 ? pl.x - 6 : pl.x - r, x1 = pl.face > 0 ? pl.x + r : pl.x + 6, y0 = pl.y - 1.8 * T, y1 = pl.y + 4;
+    let hit = false;
+    for (const o of ents) {
+      if (!o.alive || o.dead || o.k === "mechpu" || o.k === "wrench") continue;
+      if (o.x + o.w / 2 < x0 || o.x - o.w / 2 > x1 || o.y < y0 || o.y - o.h > y1) continue;
+      if (o.k === "boss") { if (o.st !== "wait" && o.st !== "dead" && (o.inv || 0) <= 0 && bossStompable(o)) { bossHit(o, true); hit = true; fx.push({ k: "spark", x: o.x - pl.face * o.w * 0.3, y: o.y - o.h / 2, t: 0.3 }); } continue; }
+      if (o.stomp || o.walker || o.fly || o.bounce) { o.dead = 0.6; o.vx = 0; gain(1); hit = true; say("stomp"); fx.push({ k: "spark", x: o.x, y: o.y - o.h / 2, t: 0.3 }); }
+    }
+    for (let cx = Math.floor(x0 / T); cx <= Math.floor(x1 / T); cx++) for (let cy = Math.floor(y0 / T); cy <= Math.floor((pl.y - 1) / T); cy++) { const ch = cell(cx, cy); if (ch === "C") { bonk(cx, cy, ch); hit = true; } }
+    if (hit) { shakeT = 0.1; haptic("heavy"); }
+  }
   function mechPunch() {
     const x0 = pl.face > 0 ? pl.x : pl.x - 1.9 * T, x1 = pl.face > 0 ? pl.x + 1.9 * T : pl.x, y0 = pl.y - 2.2 * T, y1 = pl.y + 4;
     let hit = false;
@@ -880,6 +896,7 @@
   function action() {
     if (mode !== "play" || !pow) return;
     if (pow.mech > 0) { if (punchT <= 0) { punchT = 0.34; punchHit = false; say("punch"); } return; }
+    if (actKey.startsWith("crew-")) { if (crewT <= 0) { crewT = 0.32; crewHit = false; say("punch"); haptic("light"); } return; }
     if (pow.wrench > 0 && throwCD <= 0) {
       throwCD = 0.28; say("flap"); haptic("light");
       ents.push({ k: "wrench", x: pl.x + pl.face * 20, y: pl.y - 26, vx: pl.face * 640 + pl.vx * 0.3, vy: -140, w: 30, h: 30, alive: true, life: 1.1, rot: 0, x0: 0, y0: 0 });
@@ -1300,6 +1317,7 @@
     for (const k of TIMED) if (pow[k] > 0) pow[k] = Math.max(0, pow[k] - dt);
     throwCD -= dt; if (shakeT > 0) shakeT -= dt;
     if (punchT > 0) { punchT -= dt; if (!punchHit && punchT < 0.2) { punchHit = true; if (pow.mech > 0) mechPunch(); } }
+    if (crewT > 0) { crewT -= dt; if (!crewHit && crewT < 0.24) { crewHit = true; if (CREW[ltChar()]) crewAttack(); } }
     actBtn();
     timeScale = pow.slow > 0 ? 0.5 : 1;
     for (const f of fx) { f.t -= dt; if (f.vx !== undefined) { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 900 * dt; } if (f.k === "coinpop") f.y -= 120 * dt; if (f.k === "dust") { f.x += f.dx * dt; f.dx *= 0.9; f.y -= 18 * dt; } }
@@ -1704,7 +1722,7 @@
   // character pick for the Lost Toolbox: the upright 10mm (default) or the classic rolling socket
   // iOS ignores user-scalable=no, so stop pinch-zoom gestures from shrinking and sliding the game around
   try { for (const ev of ["gesturestart", "gesturechange"]) document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }); } catch (e) {}
-  const ltChar = () => { const c = localStorage.getItem("tenmm-lt-char"); return c === "roller" || ((c === "lj" || c === "zoe") && crewOn()) ? c : c === "mechanic" && hmUnlocked() ? "mechanic" : "runner"; };
+  const ltChar = () => { const c = localStorage.getItem("tenmm-lt-char"); return c === "roller" || ((c === "lj" || c === "zoe") && crewOn() && crewOwned(c)) ? c : c === "mechanic" && hmUnlocked() ? "mechanic" : "runner"; };
   // the HONESTECH Mechanic unlocks once every main drawer has been cleared (tester mode opens him early)
   function hmUnlocked() { if (!window.LT_MECH) return false; if (tester()) return true; const s = load(); return !!s.hmUnlocked || (NLV() > 0 && [...Array(NLV()).keys()].every((i) => s.done.includes(i))); }
   function drawRoller(s) {
@@ -1759,7 +1777,8 @@
     if (mode === "warp") s = Math.max(0.05, 1 - drawerT * 1.5);
     if (ltChar() === "roller" && drawRoller(s)) return;
     const crew = CREW_FR[ltChar()], frs = crew || FR;
-    const im = img(frs[set][fi]);
+    const atk = crew && crewT > 0 && mode === "play" && pl.hitT <= 0;
+    const im = img(atk ? ltChar() + "-attack" : frs[set][fi]);
     if (!ready(im)) return;
     let w = 94 * s, h = (w * im.naturalHeight) / im.naturalWidth;
     if (crew) { // one scale per character so a crouch stays shorter than a stand
@@ -1778,7 +1797,7 @@
     const fk = w / im.naturalWidth, fname = crew ? "" : FR[set][fi];
     if (!crew) drawLooks(fname, fk, w, h, true);
     if (pow.speed > 0) { ctx.globalAlpha = 0.3; ctx.drawImage(im, -w / 2 - 14, -h, w, h); ctx.globalAlpha = 1; }
-    ctx.drawImage(im, -w / 2, -h, w, h);
+    ctx.drawImage(im, -w / 2 + (atk ? w * 0.16 : 0), -h, w, h);
     if (!crew) drawLooks(fname, fk, w, h, false);
     ctx.restore();
   }
@@ -1828,7 +1847,7 @@
     h += '<img class="ltmhero" src="lt/' + (ltChar() === "mechanic" ? "hm-idle" : CREW[ltChar()] ? ltChar() + "-idle_01" : "u-idle_01") + '.webp" alt="" style="left:' + X(cur) + "%;top:calc(" + Yp(cur) + '% - 34px)">';
     const tot = names.reduce((t, _, i) => t + ((s.stars && s.stars[i]) || []).length, 0);
     h += '</div><div class="ltchar"><b>CHARACTER</b><button data-c="runner" class="' + (ltChar() === "runner" ? "on" : "") + '"><img src="lt/u-idle_01.webp" alt="">RUNNER</button><button data-c="roller" class="' + (ltChar() === "roller" ? "on" : "") + '"><img src="' + (typeof skinSrc === "function" ? skinSrc() : "socket-chrome.webp") + '" alt="">ROLLER</button>' +
-      (crewOn() ? Object.keys(CREW).map((c) => '<button data-c="' + c + '" class="crew' + (ltChar() === c ? " on" : "") + '"><img src="lt/' + c + '-idle_01.webp" alt="">' + CREW[c] + "</button>").join("") : "") +
+      (crewOn() ? Object.keys(CREW).map((c) => '<button data-c="' + c + '" class="crew' + (ltChar() === c ? " on" : "") + (crewOwned(c) ? "" : " buy") + '"><img src="lt/' + c + '-idle_01.webp" alt="">' + (crewOwned(c) ? CREW[c] : '<span class="crp"><img src="lt/coin.webp" alt="">' + CREW_COST + "</span>") + "</button>").join("") : "") +
       '<button data-c="mechanic" class="hmc' + (ltChar() === "mechanic" ? " on" : "") + (hmUnlocked() ? "" : " lock") + '"><img src="lt/hm-idle.webp" alt="">' + (hmUnlocked() ? "MECHANIC" : "LOCKED") + "</button></div>";
     h += '<button class="ltbtn up" id="ltUp">UPGRADES</button>';
     h += "<p class=\"ltmtot\">★ " + tot + "/" + n * 5 + " stars · " + s.done.filter((i) => i < n).length + "/" + n + " drawers cleared</p>";
@@ -1862,6 +1881,21 @@
     card.querySelector("#ltUp").onclick = () => { say("grab"); upgrades(); };
     const bb = card.querySelector("#ltBuild"); if (bb) bb.onclick = () => { say("grab"); window.LTEdit.list(); };
     card.querySelectorAll(".ltchar button").forEach((b) => (b.onclick = () => {
+      const cc = b.dataset.c;
+      if (CREW[cc] && !crewOwned(cc)) {
+        const can = totalCoins >= CREW_COST;
+        show('<div class="ltlogo">' + CREW[cc] + '</div><img class="ltclr" src="lt/' + cc + '-victory.webp" alt="" style="width:120px"><p><b>' + CREW[cc] + '</b> runs and double jumps like the 10MM and has a <b>' + CREW_MOVE[cc] + '</b> button that knocks out bad guys and hits bosses you can stomp.</p><p>Unlock for <b>' + CREW_COST + ' coins</b>. You have <b>' + totalCoins + '</b>.</p>' + (can ? '<button class="ltbtn" id="ltCrewBuy">UNLOCK FOR ' + CREW_COST + ' COINS</button>' : '<p class="ltbnote">Earn coins in the drawers and the main game, or buy coins in the shop.</p>') + '<button class="ltbtn sub" id="ltBack">BACK</button>');
+        const bb = card.querySelector("#ltCrewBuy");
+        if (bb) bb.onclick = () => {
+          if (totalCoins < CREW_COST) return;
+          totalCoins -= CREW_COST;
+          let own = []; try { own = JSON.parse(localStorage.getItem("tenmm-lt-crew") || "[]"); } catch (e) {}
+          try { localStorage.setItem("tenmm-coins", totalCoins); localStorage.setItem("tenmm-lt-crew", JSON.stringify([...new Set([...own, cc])])); localStorage.setItem("tenmm-lt-char", cc); const q = document.getElementById("coinsCount"); if (q) q.textContent = totalCoins; } catch (e) {}
+          say("power"); haptic("success"); menu();
+        };
+        card.querySelector("#ltBack").onclick = menu;
+        return;
+      }
       if (b.dataset.c === "mechanic" && !hmUnlocked()) {
         say("grab");
         show('<div class="ltlogo">HONESTECH MECHANIC</div><img class="ltclr" src="lt/hm-idle.webp" alt="" style="width:110px"><p>The fighter from <b>HONESTECH Arena</b> is locked in the toolbox.</p><p>Clear all ' + NLV() + ' drawers with the 10MM to unlock him. You\'re at ' + s.done.filter((i) => i < NLV()).length + "/" + NLV() + '.</p><p class="ltbnote">He plays the same drawers with punches, kicks, an impact gun, a torque wrench, a pry bar uppercut, the air hammer drop, a sweep and a block.</p><button class="ltbtn" id="ltBack">BACK</button>');

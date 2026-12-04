@@ -3466,6 +3466,14 @@ function redeemGift() {
     toast(on ? "TESTER MODE ON: everything is open. Enter the code again to turn it off." : "TESTER MODE OFF", on);
     buzz("success"); return;
   }
+  // the crew code unlocks LJ and Zoe in the Lost Toolbox (only its fingerprint lives here)
+  if (giftCheck("crew", raw) + giftCheck("crew2", raw) === "J5LVGH8W") {
+    let own = []; try { own = JSON.parse(localStorage.getItem("tenmm-lt-crew") || "[]"); } catch (e) {}
+    localStorage.setItem("tenmm-lt-crew", JSON.stringify([...new Set([...own, "lj", "zoe"])]));
+    $("details").textContent = "Gift code accepted: LJ and Zoe are unlocked in the Lost Toolbox!";
+    toast("LJ and Zoe unlocked! Pick them under CHARACTER in the Lost Toolbox.", true);
+    sfx("win"); buzz("success"); return;
+  }
   const m = raw.match(/^(\d{1,5})-([A-Z0-9]{4})-([A-Z0-9]{4})$/);
   let used = []; try { used = JSON.parse(localStorage.getItem("tenmm-redeemed") || "[]"); } catch (e) {}
   if (!m || giftCheck(+m[1], m[2]) !== m[3] || +m[1] > 20000) { $("details").textContent = "That code doesn't look right. Check it and try again."; toast("That code doesn't look right. Check it and try again.", false); buzz("heavy"); return; }

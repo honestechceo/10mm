@@ -37,13 +37,13 @@
   };
   // LJ and Zoe: same moves as the upright 10mm, their own frames (lt/lj-*.webp, lt/zoe-*.webp)
   const CREW = { lj: "LJ", zoe: "ZOE" };
-  const CREW_LIVE = false; // true once the final LJ / Zoe frames are in; until then tester mode only
+  const CREW_LIVE = true; // false hides LJ / Zoe outside tester mode
   const crewOn = () => CREW_LIVE || tester();
-  const CREW_H = { lj: 86, zoe: 88 }; // on-screen height of the idle frame
+  const CREW_H = { lj: 88, zoe: 83 }; // on-screen height of the idle frame
   const CREW_FR = {};
   for (const c of Object.keys(CREW)) {
     CREW_FR[c] = {};
-    for (const [k, v] of Object.entries(FR)) CREW_FR[c][k] = v.map((n) => c + "-" + n.slice(2).replace("hurt", "fall").replace("victory", "idle_02"));
+    for (const [k, v] of Object.entries(FR)) CREW_FR[c][k] = v.map((n) => c + "-" + n.slice(2));
   }
   const frSet = () => CREW_FR[ltChar()] || FR;
   function preload() {

@@ -213,7 +213,7 @@
     W = grid[0].length;
     ents = []; movers = []; fx = [];
     const ext = {};
-    if (!roomRows) for (const [x, y, kw] of L.ext) ext[x + "," + y] = kw;
+    if (!roomRows) for (const [x, y, kw] of (L.ext || [])) ext[x + "," + y] = kw;
     let start = { x: 2, y: 10 };
     for (let y = 0; y < ROWS; y++) for (let x = 0; x < W; x++) {
       const ch = grid[y][x], kw = ext[x + "," + y] || {}, cx = x * T + T / 2, by = (y + 1) * T;

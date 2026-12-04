@@ -84,7 +84,7 @@
   // tool -> sound, used by the Service Bay when a step is done
   window.TOOL_SFX = { impact: "impact", ratchet: "ratchet", wrenches: "ratchet", torque: "click", mallet: "thud", cleaner: "spray", airhose: "hiss", valvetool: "hiss", prybar: "clank", tirebar: "clank", beadbreaker: "pop", wirebrush: "scrub", jack: "jack", chock: "thud", weighthammer: "clank", oil: "glug", compressor: "ratchet", lube: "glug", grease: "glug", padlube: "glug", rotor: "clank", pads: "clank", clips: "tick", filter: "ratchet" };
 
-  // ---- more soundtrack: Lost Toolbox, boss fights, Service Bay ----
+  // ---- more soundtrack: Toolbox Adventure, boss fights, Service Bay ----
   const add = {
     lostbox: { bpm: 140, chords: "C G Am F C G F G", drums: "beat", arp: true,
       lead: ["E5 _ G5 _ C6 . . _ B5 _ G5 _ E5 . . _", "D5 _ G5 _ B5 . . _ A5 _ G5 _ D5 . . _", "C5 _ E5 _ A5 . . _ G5 _ E5 _ C5 _ E5 _", "F5 _ A5 _ C6 . . . A5 . . . F5 . . .",

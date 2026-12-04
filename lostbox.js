@@ -1,4 +1,4 @@
-// Where's My 10MM?! — THE LOST TOOLBOX
+// Where's My 10MM?! — TOOLBOX ADVENTURE
 // A separate 5-level platform adventure. Nothing in the main runner changes; this file only reads
 // a few globals (coins, skins, sfx, buzz, music) and adds its own overlay on top.
 // Level layouts come from lt/levels.js (built + reachability-checked by lt-tools/levels.py + validate.py).
@@ -66,14 +66,14 @@
   const starTotal = (s) => Object.values(s.stars || {}).reduce((n, a) => n + a.length, 0);
   const store = (s) => { try { localStorage.setItem(SAVE, JSON.stringify(s)); } catch (e) {} };
   const tester = () => localStorage.getItem("tenmm-tester") === "1";
-  // Game Center: Lost Toolbox achievements and leaderboards, worked out from the save so a new phone catches up
-  // every Lost Toolbox achievement with its progress (shared by Game Center and the trophy cabinet)
+  // Game Center: Toolbox Adventure achievements and leaderboards, worked out from the save so a new phone catches up
+  // every Toolbox Adventure achievement with its progress (shared by Game Center and the trophy cabinet)
   function achList() {
     const s = load(), n = NLV(), done = s.done.filter((i) => i < n).length, stars = starTotal(s);
     const hides = window.LT_LEVELS.filter((l) => l.hidden).length, hd = (s.hideDone || []).length;
     let ex = {}; try { ex = JSON.parse(localStorage.getItem("tenmm-lt-ach") || "{}"); } catch (e) {}
     return [
-      ["lt_first_drawer", "First Drawer", "Clear your first Lost Toolbox drawer", done, 1],
+      ["lt_first_drawer", "First Drawer", "Clear your first Toolbox Adventure drawer", done, 1],
       ["lt_drawers_25", "Halfway Down", "Clear 25 drawers", done, 25],
       ["lt_drawers_50", "Bottom of the Box", "Clear every drawer", done, n || 50],
       ["lt_golden", "Golden Drawer", "Open the golden drawer", s.golden ? 1 : 0, 1],
@@ -936,7 +936,7 @@
 
   // ---------- HONESTECH Mechanic: crossover fighter from HONESTECH Arena ----------
   // His sprites, animations and attack boxes are the Arena character's own (lt-mech-data.js, built by
-  // tools/mechanic_assets.py). He keeps Lost Toolbox platforming: same physics, same body box, double
+  // tools/mechanic_assets.py). He keeps Toolbox Adventure platforming: same physics, same body box, double
   // jump and stomps all work, and adds a fighter's moveset on a D-pad + six-button pad.
   const HMD = () => window.LT_MECH;
   const HK = 0.43; // world pixels per sprite pixel: about 100px tall, two tiles
@@ -1719,7 +1719,7 @@
     } finally { ctx = keep; }
     return true;
   }
-  // character pick for the Lost Toolbox: the upright 10mm (default) or the classic rolling socket
+  // character pick for Toolbox Adventure: the upright 10mm (default) or the classic rolling socket
   // iOS ignores user-scalable=no, so stop pinch-zoom gestures from shrinking and sliding the game around
   try { for (const ev of ["gesturestart", "gesturechange"]) document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }); } catch (e) {}
   const ltChar = () => { const c = localStorage.getItem("tenmm-lt-char"); return c === "roller" || ((c === "lj" || c === "zoe") && crewOn() && crewOwned(c)) ? c : c === "mechanic" && hmUnlocked() ? "mechanic" : "runner"; };
@@ -1822,7 +1822,7 @@
     // a drawer opens once the one before it is cleared
     const open = (i) => tester() || i === 0 || s.done.includes(i - 1);
     const names = window.LT_LEVELS.slice(0, n).map((l) => l.name);
-    let h = '<img class="ltlogoimg" src="lt/logo.webp" alt="Where\'s My 10MM?! The Lost Toolbox"><p>Beat the boss guarding each drawer, then jump in. Tap a stop on the map to play.</p>';
+    let h = '<img class="ltlogoimg" src="lt/logo.webp" alt="Where\'s My 10MM?! Toolbox Adventure"><p>Beat the boss guarding each drawer, then jump in. Tap a stop on the map to play.</p>';
     { const ev = window.Feature && Feature.event && Feature.event(); if (ev) h += '<div class="ltevt"><b>' + ev.name + "</b><span>" + ev.desc + "</span></div>"; }
     // ---- stage map: drawer 1 at the bottom, stops sit on the bolt path painted in map-bg (724x2172) ----
     const BOLTS = [[280,2000],[317,1924],[455,1869],[410,1811],[280,1771],[325,1713],[455,1637],[360,1559],[317,1469],[452,1401],[400,1340],[319,1241],[465,1163],[409,1104],[328,1010],[470,931],[409,870],[274,817],[323,754],[479,671],[407,590],[331,494],[474,412],[305,326],[307,237],[428,172]];
@@ -1953,7 +1953,7 @@
       return;
     }
     const c = clearInfo, last5 = lvI === 4, fin = lvI === NLV() - 1;
-    let h = '<div class="ltlogo">' + (fin ? "ALL " + NLV() + " DRAWERS CLEARED!" : last5 ? "THE LOST TOOLBOX IS YOURS!" : "DRAWER " + (lvI + 1) + " CLEAR!") + '</div><img class="ltclr" src="lt/' + (last5 ? "golden-racer" : fin ? "u-victory" : "drawer3") + '.webp" alt=""><p>' + c.coins + (c.coins === 1 ? " coin" : " coins") + " added to your wallet" + (c.first ? "" : " (replays pay a quarter of the " + c.got + " you grabbed)") + " · " + fmtT(c.time) + "</p>";
+    let h = '<div class="ltlogo">' + (fin ? "ALL " + NLV() + " DRAWERS CLEARED!" : last5 ? "TOOLBOX ADVENTURE COMPLETE!" : "DRAWER " + (lvI + 1) + " CLEAR!") + '</div><img class="ltclr" src="lt/' + (last5 ? "golden-racer" : fin ? "u-victory" : "drawer3") + '.webp" alt=""><p>' + c.coins + (c.coins === 1 ? " coin" : " coins") + " added to your wallet" + (c.first ? "" : " (replays pay a quarter of the " + c.got + " you grabbed)") + " · " + fmtT(c.time) + "</p>";
     if (c.dbl) h += '<p class="ltbnote">DOUBLE COIN WEEKEND: drawer coins doubled!</p>';
     if (c.sc) {
       const sc = c.sc;
@@ -1961,7 +1961,7 @@
       else if (sc.newBest) h += '<p class="ltbnote">New best time! Try TIME ATTACK to earn medals.</p>';
       if (sc.mis.length) h += '<div class="ltmis res"><b>MISSIONS COMPLETE</b>' + sc.mis.map((m) => '<div class="ok"><i>✓</i><span>' + m + "</span><em>+" + MIS_PAY * (evt() === "missions" ? 2 : 1) + "</em></div>").join("") + "</div>";
     }
-    if (c.hm) h += '<div class="ltreward"><img src="lt/hm-idle.webp" alt="HONESTECH Mechanic" style="width:120px"><b>HONESTECH MECHANIC UNLOCKED!</b><span>The fighter from HONESTECH Arena joins the Lost Toolbox. Pick him under CHARACTER and replay any drawer with punches, kicks, the impact gun and more.</span></div>';
+    if (c.hm) h += '<div class="ltreward"><img src="lt/hm-idle.webp" alt="HONESTECH Mechanic" style="width:120px"><b>HONESTECH MECHANIC UNLOCKED!</b><span>The fighter from HONESTECH Arena joins Toolbox Adventure. Pick him under CHARACTER and replay any drawer with punches, kicks, the impact gun and more.</span></div>';
     if (c.golden) h += '<div class="ltreward"><img src="socket-golden10.webp" alt="Golden 10MM"><b>GOLDEN 10MM UNLOCKED!</b><span>Equip it in the Socket Shop. It\'s yours for good.</span></div>';
     else if (last5 && tester()) h += '<p class="lttest">Tester mode: the Golden 10MM is only awarded on a real run.</p>';
     if (last5) h += '<p>Part 2 is open: 5 deeper drawers with tougher bosses.</p>';
@@ -1986,7 +1986,7 @@
     const keys = [...new Set(Object.values(FR).flat())].concat(["logo", "map-bg", "t-square", "qblock", "coin", "drawer3", "map-node", "map-lock"]);
     const done = () => keys.filter((k) => ready(img(k))).length;
     if (done() >= keys.length) return then();
-    show('<img class="ltlogoimg" src="lt/logo.webp" alt="The Lost Toolbox"><div class="ltload"><i></i></div><p class="ltloadp">Opening the toolbox…</p>');
+    show('<img class="ltlogoimg" src="lt/logo.webp" alt="Toolbox Adventure"><div class="ltload"><i></i></div><p class="ltloadp">Opening the toolbox…</p>');
     const bar = card.querySelector(".ltload i"), t0 = performance.now();
     const step = () => {
       if (!open || !bar.isConnected) return;

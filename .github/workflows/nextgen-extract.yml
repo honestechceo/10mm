@@ -6,6 +6,8 @@ on:
     paths:
       - '.github/workflows/nextgen-extract.yml'
       - 'nextgen-base-animations.zip'
+      - 'toolbox-technicians.zip'
+      - 'toolbox-valley-art.zip'
 permissions:
   contents: write
 jobs:
@@ -29,11 +31,21 @@ jobs:
                   p.parent.mkdir(parents=True, exist_ok=True)
                   p.write_bytes(z.read(n))
               print('\n'.join(files))
+          for archive, folder in [('toolbox-technicians.zip','lt/technicians'),('toolbox-valley-art.zip','lt/valley-art')]:
+              root = pathlib.Path(folder).resolve()
+              with zipfile.ZipFile(archive) as z:
+                  assert z.testzip() is None
+                  for n in z.namelist():
+                      if n.endswith('/'): continue
+                      p = (root / n).resolve()
+                      assert p.is_relative_to(root)
+                      p.parent.mkdir(parents=True, exist_ok=True)
+                      p.write_bytes(z.read(n))
           PY
       - name: Commit extracted assets
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add nextgen-sprites
+          git add nextgen-sprites lt/technicians lt/valley-art
           git diff --cached --quiet || git commit -m "Extract NextGen animation assets"
           git push origin HEAD:nextgen-lab

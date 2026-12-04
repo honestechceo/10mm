@@ -46,7 +46,11 @@
   for (const c of Object.keys(CREW)) {
     CREW_FR[c] = {};
     for (const [k, v] of Object.entries(FR)) CREW_FR[c][k] = v.map((n) => c + "-" + n.slice(2));
+    // their art has one "passing" pose (run_01) and three strides: put the passing pose between strides so the legs read as a full cycle
+    CREW_FR[c].run = ["run_01", "run_02", "run_03", "run_01", "run_04", "run_03"].map((n) => c + "-" + n);
   }
+  // where the cap sits across each frame (0..1 of its width): frames are drawn so the head stays put and only arms and legs move
+  const CREW_AX = {"lj-attack": 0.626, "lj-double_jump": 0.491, "lj-fall": 0.655, "lj-hurt": 0.284, "lj-idle_01": 0.559, "lj-idle_02": 0.527, "lj-jump": 0.63, "lj-land": 0.695, "lj-run_01": 0.627, "lj-run_02": 0.628, "lj-run_03": 0.671, "lj-run_04": 0.667, "lj-victory": 0.413, "zoe-attack": 0.316, "zoe-double_jump": 0.519, "zoe-fall": 0.578, "zoe-hurt": 0.412, "zoe-idle_01": 0.585, "zoe-idle_02": 0.595, "zoe-jump": 0.601, "zoe-land": 0.665, "zoe-run_01": 0.617, "zoe-run_02": 0.681, "zoe-run_03": 0.661, "zoe-run_04": 0.658, "zoe-victory": 0.521};
   const frSet = () => CREW_FR[ltChar()] || FR;
   function preload() {
     Object.values(FR).flat().forEach(img);
@@ -875,7 +879,16 @@
     for (const o of ents) {
       if (!o.alive || o.dead || o.k === "mechpu" || o.k === "wrench") continue;
       if (o.x + o.w / 2 < x0 || o.x - o.w / 2 > x1 || o.y < y0 || o.y - o.h > y1) continue;
-      if (o.k === "boss") { if (o.st !== "wait" && o.st !== "dead" && (o.inv || 0) <= 0 && bossStompable(o)) { bossHit(o, true); hit = true; fx.push({ k: "spark", x: o.x - pl.face * o.w * 0.3, y: o.y - o.h / 2, t: 0.3 }); } continue; }
+      if (o.k === "boss") {
+        if (o.st !== "wait" && o.st !== "dead" && (o.inv || 0) <= 0 && bossStompable(o)) {
+          // a punch / kick is half a stomp: every second one counts, and it knocks you back so you can't stand inside the boss
+          o.crewHits = (o.crewHits || 0) + 1;
+          if (o.crewHits % 2 === 0) bossHit(o, true); else { o.inv = 0.3; say("stomp"); }
+          hit = true; fx.push({ k: "spark", x: o.x - pl.face * o.w * 0.3, y: o.y - o.h / 2, t: 0.3 });
+          pl.vx = -pl.face * 330; if (pl.ground) { pl.vy = -260; pl.ground = false; }
+        }
+        continue;
+      }
       if (o.stomp || o.walker || o.fly || o.bounce) { o.dead = 0.6; o.vx = 0; gain(1); hit = true; say("stomp"); fx.push({ k: "spark", x: o.x, y: o.y - o.h / 2, t: 0.3 }); }
     }
     for (let cx = Math.floor(x0 / T); cx <= Math.floor(x1 / T); cx++) for (let cy = Math.floor(y0 / T); cy <= Math.floor((pl.y - 1) / T); cy++) { const ch = cell(cx, cy); if (ch === "C") { bonk(cx, cy, ch); hit = true; } }
@@ -1778,7 +1791,7 @@
     if (ltChar() === "roller" && drawRoller(s)) return;
     const crew = CREW_FR[ltChar()], frs = crew || FR;
     const atk = crew && crewT > 0 && mode === "play" && pl.hitT <= 0;
-    const im = img(atk ? ltChar() + "-attack" : frs[set][fi]);
+    const fnm = atk ? ltChar() + "-attack" : frs[set][fi], im = img(fnm);
     if (!ready(im)) return;
     let w = 94 * s, h = (w * im.naturalHeight) / im.naturalWidth;
     if (crew) { // one scale per character so a crouch stays shorter than a stand
@@ -1797,7 +1810,7 @@
     const fk = w / im.naturalWidth, fname = crew ? "" : FR[set][fi];
     if (!crew) drawLooks(fname, fk, w, h, true);
     if (pow.speed > 0) { ctx.globalAlpha = 0.3; ctx.drawImage(im, -w / 2 - 14, -h, w, h); ctx.globalAlpha = 1; }
-    ctx.drawImage(im, -w / 2 + (atk ? w * 0.16 : 0), -h, w, h);
+    ctx.drawImage(im, crew ? 3 - (CREW_AX[fnm] || 0.5) * w : -w / 2, -h, w, h);
     if (!crew) drawLooks(fname, fk, w, h, false);
     ctx.restore();
   }

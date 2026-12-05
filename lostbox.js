@@ -1446,6 +1446,10 @@
     for (const m of movers) drawMover(m);
     for (const e of ents) if (e.alive && e.x > cam - 200 && e.x < cam + vw + 200) drawEnt(e);
     valleyHazards(true);
+    if(window.LT_LEVELS[lvI]?.valley && Math.abs((W-8)*T-cam)<vw+100){
+      const sx=(W-8)*T,sy=11*T-8;
+      ctx.save();ctx.translate(sx,sy);ctx.shadowColor="#ffcf38";ctx.shadowBlur=18;const g=ctx.createLinearGradient(-15,0,15,0);g.addColorStop(0,"#536777");g.addColorStop(.45,"#f5faff");g.addColorStop(1,"#526273");ctx.fillStyle=g;ctx.fillRect(-15,-40,30,36);ctx.shadowBlur=0;ctx.fillStyle="#18232c";ctx.beginPath();ctx.ellipse(0,-40,15,6,0,0,7);ctx.fill();ctx.strokeStyle="#dce9f2";ctx.stroke();ctx.fillStyle="#17222d";ctx.font="bold 10px sans-serif";ctx.textAlign="center";ctx.fillText("10mm",0,-15);ctx.fillStyle="#ffdc66";ctx.font="bold 12px sans-serif";ctx.fillText("REPAIR STATION",0,-60);ctx.restore();
+    }
     drawPlayer();
     for (const f of fx) drawFx(f);
     if (chase) drawChase();
@@ -2010,8 +2014,18 @@
     card.querySelector("#ltRe").onclick = () => play(lvI, run.ta);
     card.querySelector("#ltMenu").onclick = () => (window.LT_LEVELS[lvI].custom && window.LTEdit ? window.LTEdit.fromPause() : menu());
   }
+  function valleyRepair() {
+    const steps=["Identify damaged wire","Cut out damaged section","Strip wire ends","Crimp sealed repair splices","Heat seal the splices","Test continuity","Secure harness in clips"];
+    let n=0, mistakes=0;
+    const render=()=>{
+      if(n===steps.length){show('<div class="ltlogo">MISSION COMPLETE</div><p>10mm recovered · Knock sensor harness repaired · Continuity passed</p><p>Repair errors: '+mistakes+'</p><p class="ltbnote">Training mission — no wallet rewards yet.</p><button class="ltbtn" id="ltMenu">BACK TO ADVENTURE</button>');card.querySelector("#ltMenu").onclick=menu;return;}
+      const options=[n,(n+2)%steps.length,(n+4)%steps.length].sort((a,b)=>((a*3+n)%7)-((b*3+n)%7));
+      show('<div class="ltlogo">KNOCK SENSOR REPAIR</div><p>10mm socket recovered! Select the next repair operation.</p><p>STEP '+(n+1)+' / '+steps.length+' · Errors '+mistakes+'</p><div style="height:12px;background:#222;border-radius:8px;overflow:hidden"><div style="height:100%;background:#ffc62b;width:'+(100*n/steps.length)+'%"></div></div>'+options.map(i=>'<button class="ltbtn" data-repair="'+i+'">'+steps[i]+'</button>').join('')+'<p id="repairHint" aria-live="polite"></p>');
+      card.querySelectorAll("[data-repair]").forEach(b=>b.onclick=()=>{if(Number(b.dataset.repair)===n){n++;render();}else{mistakes++;card.querySelector("#repairHint").textContent="Not yet — follow the repair sequence.";b.disabled=true;}});
+    };render();
+  }
   function showClear() {
-    if (window.LT_LEVELS[lvI].valley) { show('<div class="ltlogo">VALLEY ROUTE COMPLETE</div><p>Exploration test finished. Repair station is not installed yet. No wallet rewards in this test.</p><button class="ltbtn" id="ltMenu">BACK TO ADVENTURE</button>'); card.querySelector("#ltMenu").onclick = menu; return; }
+    if (window.LT_LEVELS[lvI].valley) { valleyRepair(); return; }
     if (window.LT_LEVELS[lvI].train) {
       say("win"); haptic("success");
       show('<div class="ltlogo">TRAINING DONE!</div><img class="ltclr" src="lt/u-victory.webp" alt=""><p>You know the moves: run, jump, double jump, stomp, bonk blocks and beat the boss. Now find the real drawers!</p><p class="ltbnote">Training pays no coins.</p><button class="ltbtn" id="ltNext">PLAY DRAWER 1</button><button class="ltbtn sub" id="ltMenu">ALL DRAWERS</button>');

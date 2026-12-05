@@ -1467,6 +1467,7 @@
     const top = !isSolid(cell(x, y - 1));
     if (window.LT_LEVELS[lvI]?.valley && (ch === "#" || ch === "-")) {
       const section=Math.floor(x/80), pipe=ch==="-" && section%3===2, loom=ch==="-" && !pipe;
+      const art=img("lt/valley-"+(loom?"loom":pipe?"pipe":"casting")+".svg"); if(ready(art)){ctx.drawImage(art,X,Y,T+.5,ch==="-"?25:T+.5);return;}
       const h=ch==="-"?22:T+.5, g=ctx.createLinearGradient(X,Y,X,Y+h);
       const colors=loom?["#75818d","#252d35","#080d12"]:pipe?["#d9edf5","#738c9d","#253d4b"]:["#c9d4da","#77848d","#37434b"];
       g.addColorStop(0,colors[0]);g.addColorStop(.35,colors[1]);g.addColorStop(1,colors[2]);ctx.fillStyle=g;ctx.fillRect(X,Y,T+.5,h);

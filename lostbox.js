@@ -1451,8 +1451,13 @@
       // dimmed so nothing in the background reads as something you can touch
       const valley = window.LT_LEVELS[lvI]?.valley;
       const bh = (H + oy) * (valley ? 1 : 1.11), bw = (bgImg.naturalWidth / bgImg.naturalHeight) * bh;
-      let bx = -(cam * 0.35) % bw;
-      for (; bx < vw; bx += bw) ctx.drawImage(bgImg, bx, -oy, bw, bh);
+      if(valley){
+        const section=Math.max(0,Math.min(5,Math.floor((cam+vw/2)/(80*T))));
+        const scene=section===0?bgImg:img("lt/bg-valley-"+(section+1)+".jpg");
+        const next=section<5?img("lt/bg-valley-"+(section+2)+".jpg"):scene;
+        const paint=(im)=>{if(!ready(im))im=bgImg;const w=Math.max(vw,im.naturalWidth/im.naturalHeight*bh);const progress=Math.max(0,Math.min(1,(cam+vw/2-section*80*T)/(80*T)));ctx.drawImage(im,-(w-vw)*progress,-oy,w,bh);};
+        paint(scene);const f=Math.max(0,Math.min(1,((cam+vw/2)%(80*T)-76*T)/(4*T)));if(section<5&&f>0&&ready(next)){ctx.save();ctx.globalAlpha=f;paint(next);ctx.restore();}
+      }else{let bx = -(cam * 0.35) % bw;for (; bx < vw; bx += bw) ctx.drawImage(bgImg, bx, -oy, bw, bh);}
       if (!valley) { ctx.save(); ctx.globalCompositeOperation = "saturation"; ctx.fillStyle = inRoom ? "rgba(128,128,128,.3)" : "rgba(128,128,128,.55)"; ctx.fillRect(0, -oy, vw, H + oy); ctx.restore();
       ctx.fillStyle = inRoom ? "rgba(14,8,4,.5)" : "rgba(10,16,28,.64)"; ctx.fillRect(0, -oy, vw, H + oy); }
     }

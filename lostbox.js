@@ -1326,6 +1326,24 @@
     draw();
   }
  
+  const valleyKit=[["CUTTERS",30],["STRIPPERS",110],["WIRE",190],["SEALED SPLICES",270],["CRIMPERS",350],["HEAT GUN",420],["MULTIMETER",450]];
+  let valleyFound=new Set();
+  function valleyTools(drawOnly){
+    if(!window.LT_LEVELS[lvI]?.valley||inRoom)return;
+    for(const [name,col] of valleyKit){
+      if(valleyFound.has(name))continue;
+      const x=(col+.5)*T;let row=0;while(row<ROWS&&!isSolid(cell(col,row)))row++;if(row===ROWS)continue;
+      const y=row*T-22;
+      if(!drawOnly){if(Math.abs(pl.x-x)<32&&Math.abs(pl.y-20-y)<48)valleyFound.add(name);continue;}
+      if(x<cam-100||x>cam+VW()+100)continue;
+      ctx.save();ctx.translate(x,y+Math.sin(t*4)*3);ctx.shadowColor="#ffc735";ctx.shadowBlur=9;ctx.fillStyle="#172635";ctx.strokeStyle="#ffd35b";ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(-21,-18,42,36,7);ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle="#dce7ef";ctx.lineWidth=4;ctx.lineCap="round";
+      if(name==="MULTIMETER"){ctx.strokeRect(-9,-12,18,24);ctx.fillStyle="#9ce59b";ctx.fillRect(-6,-9,12,7);ctx.fillStyle="#ff5d43";ctx.fillRect(-3,4,6,5);}
+      else if(name==="WIRE"||name==="SEALED SPLICES"){ctx.strokeStyle="#ef7542";for(let j=-1;j<=1;j++){ctx.beginPath();ctx.moveTo(-12,j*7);ctx.lineTo(12,j*7);ctx.stroke();}}
+      else if(name==="HEAT GUN"){ctx.strokeRect(-12,-8,24,12);ctx.beginPath();ctx.moveTo(0,4);ctx.lineTo(-4,13);ctx.stroke();}
+      else {ctx.beginPath();ctx.moveTo(-10,12);ctx.lineTo(8,-12);ctx.moveTo(10,12);ctx.lineTo(-8,-12);ctx.stroke();ctx.fillStyle="#e94935";ctx.fillRect(-13,5,6,10);ctx.fillRect(7,5,6,10);}
+      ctx.fillStyle="#fff2b1";ctx.font="bold 9px sans-serif";ctx.textAlign="center";ctx.fillText(name,0,-24);ctx.restore();
+    }
+  }
   function valleyHazards(drawOnly) {
     if (!window.LT_LEVELS[lvI]?.valley || inRoom) return;
     const left=drawOnly?cam-100:pl.x-120, right=drawOnly?cam+VW()+100:pl.x+120;
@@ -1369,7 +1387,7 @@
       if (drawerT > 2.0) { mode = "clear"; finishLevel(); }
       updHud(); return;
     }
-    if (window.LT_LEVELS[lvI]?.valley && pl.x >= (W-8)*T && mode === "play") { mode="clear"; finishLevel(); return; }
+    if (window.LT_LEVELS[lvI]?.valley && valleyFound.size===valleyKit.length && pl.x >= (W-8)*T && mode === "play") { mode="clear"; finishLevel(); return; }
     pl.inv -= dt; pl.hitT -= dt; pl.landT -= dt; pl.djT -= dt;
     run.time += dt;
     if (run.ta) { const tx = "" + fmtT(run.time); if (hud.Name.textContent !== tx) hud.Name.textContent = tx; }
@@ -1378,6 +1396,7 @@
     if (pl.ground && Math.abs(pl.vx) > P.MAXV * 0.85 && mode === "play") { pl.dustT = (pl.dustT || 0) - dt; if (pl.dustT <= 0) { pl.dustT = 0.13; dust(pl.x - Math.sign(pl.vx) * 12, pl.y, 1); } }
     if (hmOn() && hm) hmStep(dt);
     stepPlayer(dt);
+    valleyTools(false);
     valleyHazards(false);
     stepEnts(dt);
     // camera: follow, but don't drift back unless the player really heads back.
@@ -1446,11 +1465,13 @@
     for (const m of movers) drawMover(m);
     for (const e of ents) if (e.alive && e.x > cam - 200 && e.x < cam + vw + 200) drawEnt(e);
     valleyHazards(true);
+    valleyTools(true);
     if(window.LT_LEVELS[lvI]?.valley && Math.abs((W-8)*T-cam)<vw+100){
       const sx=(W-8)*T,sy=11*T-8;
-      ctx.save();ctx.translate(sx,sy);ctx.shadowColor="#ffcf38";ctx.shadowBlur=18;const g=ctx.createLinearGradient(-15,0,15,0);g.addColorStop(0,"#536777");g.addColorStop(.45,"#f5faff");g.addColorStop(1,"#526273");ctx.fillStyle=g;ctx.fillRect(-15,-40,30,36);ctx.shadowBlur=0;ctx.fillStyle="#18232c";ctx.beginPath();ctx.ellipse(0,-40,15,6,0,0,7);ctx.fill();ctx.strokeStyle="#dce9f2";ctx.stroke();ctx.fillStyle="#17222d";ctx.font="bold 10px sans-serif";ctx.textAlign="center";ctx.fillText("10mm",0,-15);ctx.fillStyle="#ffdc66";ctx.font="bold 12px sans-serif";ctx.fillText("REPAIR STATION",0,-60);ctx.restore();
+      ctx.save();ctx.translate(sx,sy);ctx.shadowColor="#ffcf38";ctx.shadowBlur=18;const g=ctx.createLinearGradient(-15,0,15,0);g.addColorStop(0,"#536777");g.addColorStop(.45,"#f5faff");g.addColorStop(1,"#526273");ctx.fillStyle=g;ctx.fillRect(-15,-40,30,36);ctx.shadowBlur=0;ctx.fillStyle="#18232c";ctx.beginPath();ctx.ellipse(0,-40,15,6,0,0,7);ctx.fill();ctx.strokeStyle="#dce9f2";ctx.stroke();ctx.fillStyle="#17222d";ctx.font="bold 10px sans-serif";ctx.textAlign="center";ctx.fillText("10mm",0,-15);ctx.fillStyle="#ffdc66";ctx.font="bold 12px sans-serif";ctx.fillText(valleyFound.size===valleyKit.length?"REPAIR STATION":"TOOLS "+valleyFound.size+"/"+valleyKit.length+" — GO BACK",0,-60);ctx.restore();
     }
     drawPlayer();
+    if(window.LT_LEVELS[lvI]?.valley){ctx.save();ctx.fillStyle="#fff0a4";ctx.font="bold 12px sans-serif";ctx.textAlign="left";ctx.fillText("REPAIR KIT "+valleyFound.size+"/"+valleyKit.length,cam+12,85);ctx.restore();}
     for (const f of fx) drawFx(f);
     if (chase) drawChase();
     if (inRoom) { // pipe ceiling over the secret room (falls back to plain rock until the art loads)
@@ -1992,6 +2013,7 @@
   function pickMech() { const a = [...Array(NLV()).keys()].sort(() => Math.random() - 0.5); mechSet = new Set(a.slice(0, 3)); }
   const music = (w) => { try { window.startMusic && startMusic(w); } catch (e) {} };
   function play(i, ta) {
+    valleyFound=new Set();
     music("lostbox");
     if (mainDrawer(i)) levelInfo(i); // counted now, never in the middle of a run
     run = { hits: 0, kills: 0, stars: new Set(), time: 0, ta: !!ta && mainDrawer(i) };

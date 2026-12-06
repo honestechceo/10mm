@@ -22,7 +22,7 @@ assert len(blocks) == 2, f"expected the App target's 2 build configurations, fou
 for b in blocks:
     nb = b
     for key, val in [("PRODUCT_BUNDLE_IDENTIFIER", BUNDLE), ("MARKETING_VERSION", VERSION),
-                     ("CURRENT_PROJECT_VERSION", BUILD), ("TARGETED_DEVICE_FAMILY", "\"1,2\"")]:
+                     ("CURRENT_PROJECT_VERSION", BUILD), ("TARGETED_DEVICE_FAMILY", "1")]:
         if re.search(rf"\b{key} = ", nb):
             nb = re.sub(rf"\b{key} = [^;]*;", f"{key} = {val};", nb)
         else:

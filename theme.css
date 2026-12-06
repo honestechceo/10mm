@@ -466,3 +466,30 @@ header small { font-size: 9px !important; color: #5f6c7a; letter-spacing: 1px; w
 #ltbox .ltchar button .crp { display: flex; align-items: center; gap: 3px; color: var(--gold); }
 #ltbox .ltchar button .crp img { height: 14px; }
 #ltbox .ltlogoimg { width: min(340px, 86vw); }
+
+/* =====================================================================
+   iPad (and other big portrait screens): use the extra room
+   ===================================================================== */
+@media (min-width: 700px) and (min-height: 900px) {
+  .hhome { max-width: 560px; gap: 12px; }
+  .hhome button { font-size: 15px; }
+  #hPlay { min-height: 70px; font-size: 26px; }
+  .hhero { width: min(56vw, 460px); margin-left: calc(min(56vw, 460px) / -2); }
+  #home.home .hstage { min-height: 360px; }
+  #home.home .hstage:after { width: min(54vw, 440px); height: 60px; }
+  .htitle b { font-size: 64px; }
+  .panel { max-width: 620px; }
+  .shop { grid-template-columns: repeat(3, 1fr); max-height: 58dvh; }
+  .shop .charrow { grid-template-columns: repeat(3, 1fr); }
+  .skin img { max-width: 150px; }
+  #ltbox .ltmap { max-width: 600px; }
+  #ltbox .ltchar { max-width: 600px; }
+  #ltbox .ltlogoimg { width: 440px; }
+  #ltbox .ltcard p { max-width: 560px; font-size: 17px; }
+  #trophy .tcab, #trophy .tback, #trophy .tplaque { max-width: 640px; }
+  #trophy .tm .md.art { width: 112px; height: 114px; }
+  #trophy .tm .md.art .pr { width: 112px; height: 112px; }
+  #trophy .tm { font-size: 13px; }
+  #trophy .tm span { max-width: 140px; }
+  .dash { margin-left: 14px; margin-right: 14px; }
+}

@@ -2060,11 +2060,10 @@
     card.querySelector("#ltMenu").onclick = () => (window.LT_LEVELS[lvI].custom && window.LTEdit ? window.LTEdit.fromPause() : menu());
   }
   function valleyStory(i) {
-    const pages=[
-      ["LATE NIGHT · HONESTECH GARAGE","bg-garage.jpg","LJ and Zoe, brother and sister, are finishing a knock sensor harness repair.","LJ: Uh-oh. There goes the 10mm.","Zoe: Seriously, bro? Not again!"],
-      ["THE MISSING SOCKET","lt/bg-valley.jpg","The socket slips into the engine valley. Exhausted, the siblings fall asleep at the workbench.","Zoe: We are not putting this engine back together until we find it.","LJ: Five minutes of sleep first, sis."],
-      ["INTO THE DREAM","lt/bg-valley-2.jpg","A strange glow surrounds the engine. The siblings wake up inside a gigantic mechanical world.","LJ: Either the engine got bigger or we got smaller!","Zoe: Come on, brother. Find the socket, collect our tools and fix that harness."]
-    ];let n=0;const render=()=>{const p=pages[n];show('<div class="ltlogo">'+p[0]+'</div><img src="'+p[1]+'" alt="" style="width:100%;max-height:30vh;object-fit:cover;border-radius:12px"><p>'+p[2]+'</p><p style="color:#ffd36a">'+p[3]+'</p><p style="color:#8ee4ff">'+p[4]+'</p><p class="ltbnote">'+(n+1)+' / '+pages.length+'</p><button class="ltbtn" id="dreamNext">'+(n===pages.length-1?'ENTER THE VALLEY':'CONTINUE')+'</button><button class="ltbtn sub" id="dreamSkip">SKIP STORY</button>');card.querySelector("#dreamNext").onclick=()=>{if(++n===pages.length)play(i);else render();};card.querySelector("#dreamSkip").onclick=()=>play(i);};render();
+    const pages=["Late night at HONESTECH","Just a little more","The missing 10mm","Asleep at the workbench","Into the dream","Inside the engine","Your mission"];
+    let n=0;
+    const render=()=>{show('<div class="ltlogo">'+pages[n]+'</div><img src="lt/valley-intro-'+(n+1)+'.webp" alt="'+pages[n]+'" style="display:block;width:100%;max-height:55dvh;object-fit:contain;border-radius:8px;background:#0c0c12"><p class="ltbnote">'+(n+1)+' / '+pages.length+'</p><button class="ltbtn" id="dreamNext">'+(n===6?'LET’S GO!':'CONTINUE')+'</button><button class="ltbtn sub" id="dreamSkip">SKIP STORY</button>');card.querySelector("#dreamNext").onclick=()=>{if(++n===pages.length)play(i);else render();};card.querySelector("#dreamSkip").onclick=()=>play(i);};
+    render();
   }
   function valleyRepair() {
     const steps=["Identify damaged wire","Cut out damaged section","Strip wire ends","Crimp sealed repair splices","Heat seal the splices","Test continuity","Secure harness in clips"];

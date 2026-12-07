@@ -1438,6 +1438,7 @@
       else if (pl.x < lo) cam -= (lo - pl.x);
     }
     cam = Math.max(0, Math.min(W * T - vw, cam));
+    if(window.LT_LEVELS[lvI]?.valley)cam=Math.max(valleyChamber*80*T,Math.min(Math.min(W,(valleyChamber+1)*80)*T-vw,cam));
     stepCrumbles(dt);
     updHud();
   }

@@ -908,6 +908,7 @@
   }
   function action() {
     if (mode !== "play" || !pow) return;
+    if(valleyPorts(false))return;
     if (pow.mech > 0) { if (punchT <= 0) { punchT = 0.34; punchHit = false; say("punch"); } return; }
     if (actKey.startsWith("crew-")) { if (crewT <= 0) { crewT = 0.32; crewHit = false; say("punch"); haptic("light"); } return; }
     if (pow.wrench > 0 && throwCD <= 0) {
@@ -1327,6 +1328,15 @@
   }
  
   const valleyKit=[["CUTTERS",30],["STRIPPERS",110],["WIRE",190],["SEALED SPLICES",270],["CRIMPERS",350],["HEAT GUN",420],["MULTIMETER",450]];
+  let valleyChamber=0;
+  const valleyNames=['Engine Valley','Wiring Tunnel','Coolant Passage','Oil Gallery','Knock Sensor Chamber','Final Chamber'];
+  function valleyPorts(draw){
+    if(!window.LT_LEVELS[lvI]?.valley)return false;
+    for(const dir of [-1,1]){const dest=valleyChamber+dir;if(dest<0||dest>5)continue;const col=dir>0?(valleyChamber+1)*80-2:valleyChamber*80+1;const x=(col+.5)*T;let row=0;while(row<ROWS&&!isSolid(cell(col,row)))row++;if(row===ROWS)row=11;const y=row*T;
+      if(draw){ctx.save();ctx.translate(x,y);ctx.fillStyle='#18232d';ctx.strokeStyle='#aab9c6';ctx.lineWidth=6;ctx.beginPath();ctx.ellipse(0,-45,28,43,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.strokeStyle='#53d8ff';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(0,-45,20,34,0,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#fff';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText(valleyNames[dest],0,-99);ctx.fillText('ATTACK / ENTER',0,-85);ctx.restore();}
+      else if(Math.abs(pl.x-x)<T*2.5&&Math.abs(pl.y-y)<T*3){const target=dir>0?dest*80+2:(dest+1)*80-3;let r=0;while(r<ROWS&&!isSolid(cell(target,r)))r++;if(r===ROWS)r=11;valleyChamber=dest;pl.x=(target+.5)*T;pl.y=r*T;pl.vx=pl.vy=0;pl.on=null;cp={x:pl.x,y:pl.y};cam=Math.max(dest*80*T,Math.min((dest+1)*80*T-VW(),pl.x-VW()*.35));toast(valleyNames[dest],2);say('warp');return true;}
+    }return false;
+  }
   let valleyFound=new Set();
   let valleySeen=new Set();
   const valleyLines=[
@@ -1411,6 +1421,7 @@
     if (pl.ground && Math.abs(pl.vx) > P.MAXV * 0.85 && mode === "play") { pl.dustT = (pl.dustT || 0) - dt; if (pl.dustT <= 0) { pl.dustT = 0.13; dust(pl.x - Math.sign(pl.vx) * 12, pl.y, 1); } }
     if (hmOn() && hm) hmStep(dt);
     stepPlayer(dt);
+    if(window.LT_LEVELS[lvI]?.valley){pl.x=Math.max(valleyChamber*80*T+T/2,Math.min(Math.min(W,(valleyChamber+1)*80)*T-T/2,pl.x));}
     valleyDialogue();
     valleyTools(false);
     valleyHazards(false);
@@ -1468,11 +1479,11 @@
       const valley = window.LT_LEVELS[lvI]?.valley;
       const bh = (H + oy) * (valley ? 1 : 1.11), bw = (bgImg.naturalWidth / bgImg.naturalHeight) * bh;
       if(valley){
-        const section=Math.max(0,Math.min(5,Math.floor((cam+vw/2)/(80*T))));
+        const section=valleyChamber;
         const scene=section===0?bgImg:img("lt/bg-valley-"+(section+1)+".jpg");
         const next=section<5?img("lt/bg-valley-"+(section+2)+".jpg"):scene;
         const paint=(im)=>{if(!ready(im))im=bgImg;const w=Math.max(vw,im.naturalWidth/im.naturalHeight*bh);const progress=Math.max(0,Math.min(1,(cam+vw/2-section*80*T)/(80*T)));ctx.drawImage(im,-(w-vw)*progress,-oy,w,bh);};
-        paint(scene);const f=Math.max(0,Math.min(1,((cam+vw/2)%(80*T)-76*T)/(4*T)));if(section<5&&f>0&&ready(next)){ctx.save();ctx.globalAlpha=f;paint(next);ctx.restore();}
+        paint(scene);
       }else{let bx = -(cam * 0.35) % bw;for (; bx < vw; bx += bw) ctx.drawImage(bgImg, bx, -oy, bw, bh);}
       if (!valley) { ctx.save(); ctx.globalCompositeOperation = "saturation"; ctx.fillStyle = inRoom ? "rgba(128,128,128,.3)" : "rgba(128,128,128,.55)"; ctx.fillRect(0, -oy, vw, H + oy); ctx.restore();
       ctx.fillStyle = inRoom ? "rgba(14,8,4,.5)" : "rgba(10,16,28,.64)"; ctx.fillRect(0, -oy, vw, H + oy); }
@@ -1485,6 +1496,7 @@
     if (!window.LT_LEVELS[lvI]?.valley && !inRoom && Math.abs(startPos.x - cam - vw / 2) < vw) { ctx.globalAlpha = 0.9; fitImg(mode === "intro" ? "drawer1" : "drawer3", startPos.x - 6, startPos.y, 92); ctx.globalAlpha = 1; }
     for (const m of movers) drawMover(m);
     for (const e of ents) if (e.alive && e.x > cam - 200 && e.x < cam + vw + 200) drawEnt(e);
+    valleyPorts(true);
     valleyHazards(true);
     valleyTools(true);
     if(window.LT_LEVELS[lvI]?.valley && Math.abs((W-8)*T-cam)<vw+100){
@@ -2036,7 +2048,8 @@
   function pickMech() { const a = [...Array(NLV()).keys()].sort(() => Math.random() - 0.5); mechSet = new Set(a.slice(0, 3)); }
   const music = (w) => { try { window.startMusic && startMusic(w); } catch (e) {} };
   function play(i, ta) {
-    valleyFound=new Set(); valleySeen=new Set();
+    for(let n=2;n<=6;n++)img("lt/bg-valley-"+n+".jpg");
+    valleyChamber=0; valleyFound=new Set(); valleySeen=new Set();
     music("lostbox");
     if (mainDrawer(i)) levelInfo(i); // counted now, never in the middle of a run
     run = { hits: 0, kills: 0, stars: new Set(), time: 0, ta: !!ta && mainDrawer(i) };

@@ -271,6 +271,13 @@
     for (const e of ents) if (e.k === "star" && got.includes(e.sid)) e.ghost = 1;   // already found: shows faded, still worth nothing
     for (const e of ents) if (e.k === "gchest" && collected.has("chest" + i)) e.open = 1;
     blockKw = ext;
+    if(L.valley&&!roomRows)for(let b=0;b<6;b++)for(const off of [9,25,44,65]){
+      const col=b*80+off;if(col>=W-8)continue;let row=11;
+      while(row<ROWS&&!isSolid(cell(col,row)))row++;
+      if(row>=ROWS||isSolid(cell(col,row-1))||isSolid(cell(col,row-2)))continue;
+      const x=(col+.5)*T,y=row*T;
+      ents.push({k:"valleyFoe",kind:b,x,y,x0:x,y0:y,w:b===5?52:40,h:b===5?55:40,vx:-65,walker:1,edge:1,stomp:1,hurt:1,alive:true,ph:off*.1});
+    }
     startPos = { x: start.x * T + T / 2, y: (start.y + 1) * T };
     if (!fromCheckpoint) cp = Object.assign({}, startPos);
     spawnPlayer();
@@ -519,6 +526,13 @@
       if (!e.alive) continue;
       if (e.k === "wrench") { wrenchStep(e, hd); continue; }
       if (e.k === "hmp") { hmProjStep(e, hd); continue; }
+      if(e.k==="valleyFoe"&&!e.dead){
+        if(Math.floor(e.x0/(80*T))!==valleyChamber)continue;
+        const d=pl.x-e.x,range=Math.abs(d);
+        if(range<240&&range>24)e.vx=Math.sign(d)*(e.kind===0?135:e.kind===3?85:105);
+        else if(Math.abs(e.x-e.x0)>T*4)e.vx=Math.sign(e.x0-e.x)*65;
+        if(e.kind===3&&e.onG&&range<170&&Math.sin(t*3+e.ph)>.96)e.vy=-440;
+      }
       if (e.walker && !e.dead) {
         e.vy = Math.min(900, (e.vy || 0) + 2400 * hd);
         let nx = e.x + e.vx * hd;
@@ -1615,6 +1629,17 @@
   }
   function drawEnt(e) {
     const b = box(e);
+    if(e.k==="valleyFoe"){
+      const colors=["#aebbc7","#efb43b","#55d8a0","#75513b","#c185ff","#e1e7ef"],c=colors[e.kind];
+      ctx.save();ctx.translate(e.x,e.y-e.h/2);if(e.dead)ctx.rotate(t*8);ctx.lineWidth=3;ctx.strokeStyle="#101820";ctx.fillStyle=c;
+      const w=e.w/2,h=e.h/2;
+      for(let j of [-1,1]){ctx.beginPath();ctx.moveTo(j*9,h-5);ctx.lineTo(j*13+Math.sin(t*12)*5,h+2);ctx.lineTo(j*19,h+2);ctx.stroke();}
+      ctx.beginPath();if(e.kind===0||e.kind===5){for(let j=0;j<6;j++){let a=j*Math.PI/3;let x=Math.cos(a)*w,y=Math.sin(a)*h;j?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.closePath();}else if(e.kind===1){ctx.moveTo(-w,h);ctx.quadraticCurveTo(-w-8,-h,0,-h);ctx.quadraticCurveTo(w+8,-h,w,h);ctx.closePath();}else{ctx.ellipse(0,0,w,h,0,0,Math.PI*2);}ctx.fill();ctx.stroke();
+      ctx.fillStyle="#fff";for(let j of [-1,1]){ctx.beginPath();ctx.ellipse(j*8,-5,6,8,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#e42d35";ctx.fillRect(j*8+Math.sign(e.vx)*2-2,-7,4,6);ctx.fillStyle="#fff";}
+      ctx.strokeStyle="#18232d";ctx.beginPath();ctx.moveTo(-9,9);ctx.lineTo(9,9);ctx.stroke();
+      if(e.kind===1||e.kind===4){ctx.strokeStyle="#ffe66a";ctx.beginPath();ctx.moveTo(-w,-4);ctx.lineTo(-w-8,-13);ctx.lineTo(-w-3,-18);ctx.stroke();}
+      ctx.restore();return;
+    }
     switch (e.k) {
       case "star": { const im = img("star"); if (!ready(im)) return; const bob = Math.sin(t * 3 + e.x0) * 4, w = 34;
         ctx.save(); ctx.globalAlpha = e.ghost ? 0.35 : 1; ctx.translate(e.x, e.y - 17 + bob); ctx.rotate(Math.sin(t * 2 + e.x0) * 0.15);

@@ -23,6 +23,8 @@
   };
   const SIZE = { tire: 1.25, floorjack: 1.5, cone: 1.1, wetsign: 1.15, brakes: 1.3, oiljug: 1.05, pan: 1.3, drainpan: 1.3, nut: 0.6, bolt: 0.7, screw: 0.7, coin: 0.55, wrenches: 1.1 };
   const findable = Object.keys(NAMES);
+  // coin payout is 30% of the shared bonus formula: a perfect 90 s find pays about 55 coins (it was about 190)
+  const PAY = 0.3;
   const HINT_CUT = 0.2, HINT_WAIT = 5000; // each hint: -20% of the coin reward; then the button recharges for 5 s
   const rnd = (a, b) => a + Math.random() * (b - a);
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
@@ -172,7 +174,7 @@
       if (over) return;
       over = true; cancelAnimationFrame(raf); stopMusic(); clearInterval(hintTick);
       if (!won) targets.filter((t) => !t.done).forEach((t) => t.im.classList.add("hhint"));
-      setTimeout(() => { el.className = "hidden"; bonusResult(won, left / 1000, done, Math.max(0.2, 1 - hints * HINT_CUT), hints); }, won ? 1200 : 1600);
+      setTimeout(() => { el.className = "hidden"; bonusResult(won, left / 1000, done, PAY * Math.max(0.2, 1 - hints * HINT_CUT), hints, Math.max(0.2, 1 - hints * HINT_CUT)); }, won ? 1200 : 1600);
     }
     upd(); raf = requestAnimationFrame(loop);
   }

@@ -235,11 +235,11 @@ function runBonus(done) {
   last = performance.now();
   bonus.raf = requestAnimationFrame(tickB);
 }
-function bonusResult(won, t, done) {
+function bonusResult(won, t, done, coinMul, hints) {
   let desc,
     art = "toolbox";
   if (won) {
-    const coinsWon = 10 + Math.ceil(t) * 2,
+    const coinsWon = Math.max(5, Math.round((10 + Math.ceil(t) * 2) * (coinMul || 1))),
       pts = 1000 + Math.round(t * 100);
     totalCoins += coinsWon;
     totalScore += pts;
@@ -254,7 +254,8 @@ function bonusResult(won, t, done) {
       coinsWon +
       " coins • +" +
       pts +
-      " points.";
+      " points." +
+      (hints ? " (" + hints + " hint" + (hints > 1 ? "s" : "") + ": -" + Math.round((1 - coinMul) * 100) + "% coins)" : "");
     let doneList = [];
     try {
       doneList = JSON.parse(localStorage.getItem("tenmm-bonus-done") || "[]");

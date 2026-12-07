@@ -23,12 +23,13 @@
   };
   const SIZE = { tire: 1.25, floorjack: 1.5, cone: 1.1, wetsign: 1.15, brakes: 1.3, oiljug: 1.05, pan: 1.3, drainpan: 1.3, nut: 0.6, bolt: 0.7, screw: 0.7, coin: 0.55, wrenches: 1.1 };
   const findable = Object.keys(NAMES);
+  const HINT_CUT = 0.2, HINT_WAIT = 5000; // each hint: -20% of the coin reward; then the button recharges for 5 s
   const rnd = (a, b) => a + Math.random() * (b - a);
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
   window.runHiddenIntro = function (done) {
-    const n = level / 10, secs = Math.max(40, 70 - n * 2), finds = n < 8 ? 4 : n < 15 ? 5 : 6;
-    popup("BONUS ROUND!", "HIDDEN 10MM: the 10mm and " + (finds - 1) + " other items are hidden in this scene. Find them all in " + secs + " seconds! Drag to look around and pinch to zoom.", "START", () => runHidden(done, secs, finds), "toolbox");
+    const n = level / 10, secs = 90, finds = n < 8 ? 4 : n < 15 ? 5 : 6;
+    popup("BONUS ROUND!", "HIDDEN 10MM: the 10mm and " + (finds - 1) + " other items are hidden in this scene. Find them all in " + secs + " seconds! Drag to look around and pinch to zoom. Stuck? HINT shows you one item, but every hint takes " + HINT_CUT * 100 + "% off your coins.", "START", () => runHidden(done, secs, finds), "toolbox");
     $("eyebrow").textContent = "BONUS ROUND " + n + " OF " + MAX_LEVEL / 10;
   };
 
@@ -49,7 +50,7 @@
       if (k === "ten") d.className = "ten";
       slotsByKey[k] = d; list.append(d);
     });
-    const hb = document.createElement("button"); hb.id = "hHint"; hb.textContent = "HINT -5s"; list.append(hb);
+    const hb = document.createElement("button"); hb.id = "hHint"; hb.innerHTML = "HINT<small>-" + HINT_CUT * 100 + "% coins</small>"; list.append(hb);
     const key = themeOf(level).key, n = Math.round(level / 10);
     const bgSrc = "ho-" + ({ junkyard: "junkyard", salvage: "junkyard", partsstore: "partsstore", autoparts: "partsstore", pitlane: "pitlane" }[key] || ["garage", "garage2", "garage3"][n % 3]) + ".jpg";
     const VH = view.clientHeight, VW = view.clientWidth;
@@ -148,11 +149,19 @@
         if (found === targets.length) finish(true);
       } else { left -= 1000; sfx("miss"); buzz("light"); pop(vx, vy, "-1s"); }
     }
-    $("hHint").onclick = () => {
-      if (over) return;
+    let hints = 0, hintReady = 0, hintTick = 0;
+    const hintBtn = $("hHint");
+    function hintLabel() {
+      const w = Math.ceil((hintReady - performance.now()) / 1000);
+      if (w > 0) { hintBtn.disabled = true; hintBtn.innerHTML = "HINT<small>ready in " + w + "s</small>"; }
+      else { hintBtn.disabled = false; hintBtn.innerHTML = "HINT<small>-" + HINT_CUT * 100 + "% coins</small>"; clearInterval(hintTick); hintTick = 0; }
+    }
+    hintBtn.onclick = () => {
+      if (over || performance.now() < hintReady) return;
       const t = targets.find((x) => !x.done);
       if (!t) return;
-      left -= 5000; sfx("grab");
+      hints++; sfx("grab");
+      hintReady = performance.now() + HINT_WAIT; hintLabel(); clearInterval(hintTick); hintTick = setInterval(hintLabel, 250);
       // bring it into view and pulse it
       sc = Math.max(sc, 1.6); tx = VW / 2 - (t.x + t.w / 2) * sc; ty = VH / 2 - (t.y + t.h / 2) * sc; world.style.transition = "transform .4s"; apply();
       setTimeout(() => (world.style.transition = ""), 420);
@@ -161,9 +170,9 @@
     const loop = (now) => { if (over) return; left -= Math.min(100, now - last); last = now; if (left <= 0) { left = 0; upd(); sfx("hit"); buzz("heavy"); return finish(false); } upd(); raf = requestAnimationFrame(loop); };
     function finish(won) {
       if (over) return;
-      over = true; cancelAnimationFrame(raf); stopMusic();
+      over = true; cancelAnimationFrame(raf); stopMusic(); clearInterval(hintTick);
       if (!won) targets.filter((t) => !t.done).forEach((t) => t.im.classList.add("hhint"));
-      setTimeout(() => { el.className = "hidden"; bonusResult(won, left / 1000, done); }, won ? 1200 : 1600);
+      setTimeout(() => { el.className = "hidden"; bonusResult(won, left / 1000, done, Math.max(0.2, 1 - hints * HINT_CUT), hints); }, won ? 1200 : 1600);
     }
     upd(); raf = requestAnimationFrame(loop);
   }

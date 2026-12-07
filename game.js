@@ -3535,14 +3535,20 @@ setInterval(() => {
   watchAudio.lastT = t;
   if (audioCtx.state !== "running" && (state === "running" || state === "bonus")) audioReady();
 }, 1500);
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden) {
-    if (state === "running") $("pause").onclick();
-    stopMusic();
-    if (audioCtx && audioCtx.state === "running")
-      audioCtx.suspend().catch(() => {});
-  }
-});
+// Going to the home screen / another app: everything goes silent.
+// The old version only suspended the sound engine when it said "running"; on iPhone it can say
+// "interrupted" at that moment, so the music kept playing in the background. Now each step runs
+// on its own (one failing can't skip the rest), the music volume drops to zero first, and it also
+// runs on pagehide. Coming back rebuilds the sound engine (ui.js), so nothing has to be undone here.
+function silenceForBackground() {
+  try { if (state === "running") $("pause").onclick(); } catch (e) {}
+  try { stopMusic(); } catch (e) {}
+  try { if (musicGain && audioCtx) { musicGain.gain.cancelScheduledValues(0); musicGain.gain.value = 0; } } catch (e) {}
+  try { if (window.SFX_BUS) window.SFX_BUS.gain.value = 0; } catch (e) {}
+  try { if (audioCtx && audioCtx.state !== "closed") audioCtx.suspend().catch(() => {}); } catch (e) {}
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) silenceForBackground(); });
+window.addEventListener("pagehide", silenceForBackground);
 let settingsFrom = "menu",
   resetArmed = false;
 function showSettings() {

@@ -114,6 +114,13 @@ const THEMES = [
   { key: "salvage", name: "SALVAGE YARD", fx: "dust" },
   { key: "servicecenter", name: "SERVICE CENTER", fx: "dusk" },
   { key: "evtech", name: "EV TECH CENTER", fx: "night" },
+  // levels 401-550
+  { key: "gasstation", name: "RAINY GAS STATION", fx: "rain" },
+  { key: "towyard", name: "THE TOW YARD", fx: "dusk" },
+  { key: "diesel", name: "DIESEL SHOP" },
+  { key: "carshow", name: "CLASSIC CAR SHOW" },
+  { key: "dragstrip", name: "DRAG STRIP", fx: "night" },
+  { key: "offroad", name: "OFF-ROAD TRAIL", fx: "dust" },
 ];
 const MAX_LEVEL = THEMES.length * 25;
 const themeArt = {};
@@ -215,6 +222,15 @@ function weather(t) {
       ctx.arc(x, y, 1.5 + (i % 3), 0, 7);
       ctx.fill();
     }
+  } else if (t.fx === "rain") {
+    // slanted rain streaks over the scene
+    ctx.strokeStyle = "rgba(190,215,255,.32)"; ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    for (let i = 0; i < 60; i++) {
+      const x = (i * 71 + frames * 7.5) % (W + 60) - 30, y = ((i * 131 + frames * 13) % (ground + OFF)) - OFF;
+      ctx.moveTo(x, y); ctx.lineTo(x - 5, y + 16);
+    }
+    ctx.stroke();
   } else if (t.fx === "night") {
     const g = ctx.createRadialGradient(
       W * 0.5,
@@ -653,7 +669,7 @@ function createLevel() {
   world =
     level <= 3
       ? 1750 + level * 310
-      : 4800 + Math.min(7200, (level - 1) * 38) + Math.min(2400, Math.max(0, level - 200) * 12);
+      : 4800 + Math.min(7200, (level - 1) * 38) + Math.min(2400, Math.max(0, level - 200) * 12) + Math.min(1500, Math.max(0, level - 400) * 10);
   obstacles = [];
   powerups = [];
   coins = [];
@@ -675,7 +691,7 @@ function createLevel() {
               ? "drawer"
               : "under";
   chase = level >= 2 ? "hand" : "none";
-  let spacing = level <= 3 ? 430 : Math.max(level > 200 ? 172 : 185, 300 - level * 0.48);
+  let spacing = level <= 3 ? 430 : Math.max(level > 400 ? 166 : level > 200 ? 172 : 185, 300 - level * 0.48);
   for (
     let x = level <= 3 ? 680 : 640, i = 0;
     x < world - 450;
@@ -1453,6 +1469,13 @@ const THEME_HAZ = [
   "hubcap",
   "drum",
   "battery",
+  // levels 401-550
+  "wetsign",
+  "dolly",
+  "drum",
+  "hubcap",
+  "cone",
+  "tire",
 ];
 function themeIndex(l) {
   return Math.min(THEMES.length - 1, Math.floor((l - 1) / 25));
@@ -2621,7 +2644,7 @@ function tick(t) {
   let dt = Math.min(2.2, (t - (last || t)) / 16.67);
   last = t;
   let speed =
-    (3.25 + Math.min(2.9, level * 0.022) + Math.min(0.55, Math.max(0, level - 200) * 0.003)) *
+    (3.25 + Math.min(2.9, level * 0.022) + Math.min(0.55, Math.max(0, level - 200) * 0.003) + Math.min(0.3, Math.max(0, level - 400) * 0.002)) *
     DIFF[settings.difficulty].speed *
     (1 + runSpeedBonus) *
     (slow > 0 ? 0.68 : 1) *

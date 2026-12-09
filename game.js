@@ -45,6 +45,9 @@ const THEMES = [
   { key: "carshow", name: "CLASSIC CAR SHOW" },
   { key: "dragstrip", name: "DRAG STRIP", fx: "night" },
   { key: "offroad", name: "OFF-ROAD TRAIL", fx: "dust" },
+  // levels 551-600
+  { key: "factory", name: "CAR FACTORY" },
+  { key: "mobile", name: "MOBILE MECHANIC", fx: "dusk" },
 ];
 const MAX_LEVEL = THEMES.length * 25;
 const themeArt = {};
@@ -1198,6 +1201,9 @@ const THEME_HAZ = [
   "hubcap",
   "cone",
   "tire",
+  // levels 551-600
+  "piston",
+  "creeper",
 ];
 function themeIndex(l) {
   return Math.min(THEMES.length - 1, Math.floor((l - 1) / 25));

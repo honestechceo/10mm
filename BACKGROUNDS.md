@@ -12,6 +12,12 @@ Every 25 levels, the socket escapes to a new location:
 | 126–150 | Dealer Service | `bg-dealership.jpg` |
 | 151–175 | Pit Lane | `bg-pitlane.jpg` |
 | 176–200 | Snowy Roadside | `bg-snow.jpg` |
+| 401–425 | Rainy Gas Station | `bg-gasstation.jpg` |
+| 426–450 | The Tow Yard | `bg-towyard.jpg` |
+| 451–475 | Diesel Shop | `bg-diesel.jpg` |
+| 476–500 | Classic Car Show | `bg-carshow.jpg` |
+| 501–525 | Drag Strip | `bg-dragstrip.jpg` |
+| 526–550 | Off-Road Trail | `bg-offroad.jpg` |
 
 All 8 locations now have art. Car badges and lettering were painted out of the parking garage, dealership and snowy roadside images. If one of these files is ever missing, the game falls back to the garage art with a color tint. To swap a scene, upload a new image with the same file name.
 

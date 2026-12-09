@@ -1358,6 +1358,17 @@
     draw();
   }
  
+  // Engine Valley creature art: walk cycle, attack frame and defeat frame per set
+  const ENG_SETS = [null, "wire", "coolant", "oil", "sensor", "boss"];
+  const ENG_ANIM = {
+    bolt: { walk: [1, 2, 3, 4], atk: 6, dead: 5 },
+    nut: { walk: [3, 4, 5, 6], atk: 1, dead: 2 },
+    wire: { walk: [1, 2, 3, 4], atk: 6, dead: 5 },
+    coolant: { walk: [1, 2, 3], atk: 2, dead: 6 },
+    oil: { walk: [1, 2, 3, 4], atk: 6, dead: 5 },
+    sensor: { walk: [2, 3, 4], atk: 4, dead: 5 },
+    boss: { walk: [1, 2, 4], atk: 3, dead: 1 },
+  };
   const valleyKit=[["CUTTERS",30],["STRIPPERS",110],["WIRE",190],["SEALED SPLICES",270],["CRIMPERS",350],["HEAT GUN",420],["MULTIMETER",450]];
   let valleyChamber=0;
   const valleyNames=['Engine Valley','Wiring Tunnel','Coolant Passage','Oil Gallery','Knock Sensor Chamber','Final Chamber'];
@@ -1648,6 +1659,23 @@
     const b = box(e);
     if(e.k==="valleyShot"){ctx.save();ctx.translate(e.x,e.y);ctx.fillStyle=e.kind===2?"#55e5a1":"#d69aff";ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,10,7,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();return;}
     if(e.k==="valleyFoe"){
+      // drawn sprites (lt/engine/*): one creature per chamber; chamber 1 alternates Evil Bolt / Evil Nut
+      const set = e.kind === 0 ? ((e.ph * 10) % 2 < 1 ? "bolt" : "nut") : ENG_SETS[e.kind];
+      const A = ENG_ANIM[set], hFull = (e.kind === 5 ? 86 : 60);
+      const fr = e.dead ? A.dead : e.wind > 0 || e.flash > 0 ? A.atk : A.walk[Math.floor((t * 8 + e.ph * 7) % A.walk.length)];
+      const im = img("engine/" + set + "_" + fr), ref = img("engine/" + set + "_" + A.walk[0]);
+      if (ready(im) && ready(ref)) {
+        const k = hFull / ref.naturalHeight, w = im.naturalWidth * k, h = im.naturalHeight * k;
+        ctx.save(); ctx.translate(e.x, e.y);
+        if ((e.vx || e.aim || -1) < 0) ctx.scale(-1, 1);
+        if (e.dead) { ctx.globalAlpha = Math.max(0, Math.min(1, e.dead / 0.4)); }
+        if (e.flash > 0 || e.wind > 0) { ctx.shadowColor = e.kind === 2 ? "#a6ff3a" : "#ffdc55"; ctx.shadowBlur = 14; }
+        ctx.drawImage(im, -w / 2, -h + 2, w, h);
+        ctx.restore();
+        if (e.wind > 0) { ctx.save(); ctx.fillStyle = "#ffdc55"; ctx.font = "bold 19px sans-serif"; ctx.textAlign = "center"; ctx.fillText("!", e.x, e.y - hFull - 8); ctx.restore(); }
+        if (e.flash > 0 && e.kind === 1) { ctx.save(); ctx.translate(e.x, e.y - e.h / 2); ctx.strokeStyle = "#fff078"; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(e.aim * 35, -12); ctx.lineTo(e.aim * 65, 8); ctx.lineTo(e.aim * 105, -3); ctx.stroke(); ctx.restore(); }
+        return;
+      }
       const colors=["#aebbc7","#efb43b","#55d8a0","#75513b","#c185ff","#e1e7ef"],c=colors[e.kind];
       ctx.save();ctx.translate(e.x,e.y-e.h/2);if(e.dead)ctx.rotate(t*8);ctx.lineWidth=3;ctx.strokeStyle="#101820";ctx.fillStyle=c;
       const w=e.w/2,h=e.h/2;

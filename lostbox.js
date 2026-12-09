@@ -1366,7 +1366,7 @@
     wire: { walk: [1, 2, 3, 4], atk: 6, dead: 5 },
     coolant: { walk: [1, 2, 3, 5], atk: 2, dead: 6 },
     oil: { walk: [1, 2, 3, 4], atk: 6, dead: 5 },
-    sensor: { walk: [1, 2, 3, 4], atk: 4, dead: 5 },
+    sensor: { walk: [1, 2, 3, 4], atk: 4, dead: 6 },
     boss: { walk: [1, 2, 4], atk: 3, dead: 1 },
   };
   const valleyKit=[["CUTTERS",30],["STRIPPERS",110],["WIRE",190],["SEALED SPLICES",270],["CRIMPERS",350],["HEAT GUN",420],["MULTIMETER",450]];

@@ -512,7 +512,7 @@
   }
 
   // ---------- entities ----------
-  function stepEnts(dt) {
+  function stepEnts(dt) { valleyCalm=Math.max(0,valleyCalm-(dt));
     const hd = dt * timeScale; t += dt;
     for (const m of movers) {
       // ease back and forth over its range; one-way trip takes dist / speed seconds
@@ -533,6 +533,7 @@
       }
       if(e.k==="valleyFoe"&&!e.dead){
         if(Math.floor(e.x0/(80*T))!==valleyChamber)continue;
+        if(valleyCalm>0){if(Math.abs(e.x-e.x0)>T*2)e.vx=Math.sign(e.x0-e.x)*65;continue;} // short breather after entering a chamber
         const d=pl.x-e.x,range=Math.abs(d);
         if(range<240&&range>24)e.vx=Math.sign(d)*(e.kind===0?135:e.kind===3?85:105);
         else if(Math.abs(e.x-e.x0)>T*4)e.vx=Math.sign(e.x0-e.x)*65;
@@ -1370,13 +1371,13 @@
     boss: { walk: [1, 2, 4], atk: 3, dead: 1 },
   };
   const valleyKit=[["CUTTERS",30],["STRIPPERS",110],["WIRE",190],["SEALED SPLICES",270],["CRIMPERS",350],["HEAT GUN",420],["MULTIMETER",450]];
-  let valleyChamber=0;
+  let valleyChamber=0, valleyCalm=0;
   const valleyNames=['Engine Valley','Wiring Tunnel','Coolant Passage','Oil Gallery','Knock Sensor Chamber','Final Chamber'];
   function valleyPorts(draw){
     if(!window.LT_LEVELS[lvI]?.valley)return false;
     for(const dir of [-1,1]){const dest=valleyChamber+dir;if(dest<0||dest>5)continue;const col=dir>0?(valleyChamber+1)*80-2:valleyChamber*80+1;const x=(col+.5)*T;let row=0;while(row<ROWS&&!isSolid(cell(col,row)))row++;if(row===ROWS)row=11;const y=row*T;
       if(draw){ctx.save();ctx.translate(x,y);ctx.fillStyle='#18232d';ctx.strokeStyle='#aab9c6';ctx.lineWidth=6;ctx.beginPath();ctx.ellipse(0,-45,28,43,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.strokeStyle='#53d8ff';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(0,-45,20,34,0,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#fff';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText(valleyNames[dest],0,-99);ctx.fillText('ATTACK / ENTER',0,-85);ctx.restore();}
-      else if(Math.abs(pl.x-x)<T*2.5&&Math.abs(pl.y-y)<T*3){const target=dir>0?dest*80+2:(dest+1)*80-3;let r=0;while(r<ROWS&&!isSolid(cell(target,r)))r++;if(r===ROWS)r=11;valleyChamber=dest;ents=ents.filter(e=>e.k!=="valleyShot");pl.x=(target+.5)*T;pl.y=r*T;pl.vx=pl.vy=0;pl.on=null;cp={x:pl.x,y:pl.y};cam=Math.max(dest*80*T,Math.min((dest+1)*80*T-VW(),pl.x-VW()*.35));toast(valleyNames[dest],2);say('warp');return true;}
+      else if(Math.abs(pl.x-x)<T*2.5&&Math.abs(pl.y-y)<T*3){const target=dir>0?dest*80+2:(dest+1)*80-3;let r=0;while(r<ROWS&&!isSolid(cell(target,r)))r++;if(r===ROWS)r=11;valleyChamber=dest;valleyCalm=1.5;ents=ents.filter(e=>e.k!=="valleyShot");pl.x=(target+.5)*T;pl.y=r*T;pl.vx=pl.vy=0;pl.on=null;cp={x:pl.x,y:pl.y};cam=Math.max(dest*80*T,Math.min((dest+1)*80*T-VW(),pl.x-VW()*.35));toast(valleyNames[dest],2);say('warp');return true;}
     }return false;
   }
   let valleyFound=new Set();
@@ -1439,7 +1440,7 @@
     for (const f of fx) { f.t -= dt; if (f.vx !== undefined) { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 900 * dt; } if (f.k === "coinpop") f.y -= 120 * dt; if (f.k === "dust") { f.x += f.dx * dt; f.dx *= 0.9; f.y -= 18 * dt; } }
     fx = fx.filter((f) => f.t > 0);
     if (mode === "intro") { drawerT += dt; stepEnts(dt); if (drawerT > 1.1) { mode = "play"; pl.inv = 0.6; } updHud(); return; }
-    if (mode === "respawn") { run.time += dt; drawerT -= dt; if (drawerT <= 0) { mode = "play"; const s = pow.shield; spawnPlayer(); pow.shield = s; resetHazards(); } updHud(); return; }
+    if (mode === "respawn") { run.time += dt; drawerT -= dt; if (drawerT <= 0) { mode = "play"; valleyCalm = 1.5; const s = pow.shield; spawnPlayer(); pow.shield = s; resetHazards(); } updHud(); return; }
     if (mode === "warp") {
       drawerT += dt;
       const e = exitEnt;
@@ -1663,7 +1664,8 @@
       const set = e.kind === 0 ? ((e.ph * 10) % 2 < 1 ? "bolt" : "nut") : ENG_SETS[e.kind];
       const A = ENG_ANIM[set], hFull = (e.kind === 5 ? 86 : 60);
       const fr = e.dead ? A.dead : e.wind > 0 || e.flash > 0 ? A.atk : A.walk[Math.floor((t * 8 + e.ph * 7) % A.walk.length)];
-      const im = img("engine/" + set + "_" + fr), ref = img("engine/" + set + "_" + A.walk[0]);
+      let im = img("engine/" + set + "_" + fr); const ref = img("engine/" + set + "_" + A.walk[0]);
+      if (!ready(im)) im = ref; // frame still loading: hold the walk pose instead of flashing the old placeholder
       if (ready(im) && ready(ref)) {
         const k = hFull / ref.naturalHeight, w = im.naturalWidth * k, h = im.naturalHeight * k;
         ctx.save(); ctx.translate(e.x, e.y);
@@ -2123,7 +2125,8 @@
   const music = (w) => { try { window.startMusic && startMusic(w); } catch (e) {} };
   function play(i, ta) {
     for(let n=2;n<=6;n++)img("lt/bg-valley-"+n+".jpg");
-    valleyChamber=0; valleyFound=new Set(); valleySeen=new Set();
+    if(window.LT_LEVELS[i]?.valley)for(const set in ENG_ANIM)for(let n=1;n<=6;n++)if(set!=="boss"||n<=5)img("engine/"+set+"_"+n); // preload creature frames so none pop in mid-fight
+    valleyChamber=0; valleyCalm=3; valleyFound=new Set(); valleySeen=new Set();
     music("lostbox");
     if (mainDrawer(i)) levelInfo(i); // counted now, never in the middle of a run
     run = { hits: 0, kills: 0, stars: new Set(), time: 0, ta: !!ta && mainDrawer(i) };

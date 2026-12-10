@@ -104,10 +104,13 @@
     const local = (e) => { const r = view.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     view.onpointerdown = (e) => {
       if (e.target.id === "hHint") return;
-      e.preventDefault(); view.setPointerCapture && view.setPointerCapture(e.pointerId);
+      e.preventDefault(); try { view.setPointerCapture && view.setPointerCapture(e.pointerId); } catch (_) {}
+      // a new first finger means nothing else is down: forget any finger whose "up" iOS never delivered,
+      // otherwise one-finger drags turn into zooms and taps never register
+      if (e.isPrimary || (e.pointerType !== "touch" && pts.size)) { pts.clear(); pinch = null; }
       pts.set(e.pointerId, local(e));
       if (pts.size === 1) { moved = 0; downAt = performance.now(); }
-      if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), s: sc, mx: (a[0] + b[0]) / 2, my: (a[1] + b[1]) / 2, tx, ty }; moved = 99; }
+      if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.max(30, Math.hypot(a[0] - b[0], a[1] - b[1])), s: sc, mx: (a[0] + b[0]) / 2, my: (a[1] + b[1]) / 2, tx, ty }; moved = 99; }
     };
     view.onpointermove = (e) => {
       if (!pts.has(e.pointerId)) return;
@@ -128,7 +131,11 @@
       if (pts.size < 2) pinch = null;
       if (pts.size === 0 && moved < 10 && performance.now() - downAt < 600) tapAt(p[0], p[1]);
     };
-    view.onpointerup = up; view.onpointercancel = (e) => { pts.delete(e.pointerId); pinch = null; };
+    view.onpointerup = up;
+    const drop = (e) => { if (!pts.has(e.pointerId)) return; pts.delete(e.pointerId); if (pts.size < 2) pinch = null; };
+    view.onpointercancel = drop; view.addEventListener("lostpointercapture", drop);
+    // belt and braces: when iOS reports no fingers left on the screen, clear everything
+    view.addEventListener("touchend", (e) => { if (!e.touches.length) setTimeout(() => { if (pts.size) { pts.clear(); pinch = null; } }, 0); });
     view.addEventListener("wheel", (e) => { e.preventDefault(); const [mx, my] = local(e), wx = (mx - tx) / sc, wy = (my - ty) / sc; sc = Math.max(1, Math.min(MAXS, sc * (e.deltaY < 0 ? 1.15 : 0.87))); tx = mx - wx * sc; ty = my - wy * sc; apply(); }, { passive: false });
 
     let left = secs * 1000, last = performance.now(), over = false, raf = 0, found = 0;
@@ -140,7 +147,7 @@
       let hit = null;
       for (const t of targets) {
         if (t.done) continue;
-        const cx = t.x + t.w / 2, cy = t.y + t.h / 2, r = Math.max(minR, Math.max(t.w, t.h) * 0.55);
+        const cx = t.x + t.w / 2, cy = t.y + t.h / 2, r = Math.max(minR, Math.max(t.w, t.h) * 0.55) * (t.im.classList.contains("hhint") ? 1.4 : 1);
         if ((wx - cx) ** 2 + (wy - cy) ** 2 < r * r) { hit = t; break; }
       }
       if (hit) {
@@ -165,7 +172,7 @@
       hints++; sfx("grab");
       hintReady = performance.now() + HINT_WAIT; hintLabel(); clearInterval(hintTick); hintTick = setInterval(hintLabel, 250);
       // bring it into view and pulse it
-      sc = Math.max(sc, 1.6); tx = VW / 2 - (t.x + t.w / 2) * sc; ty = VH / 2 - (t.y + t.h / 2) * sc; world.style.transition = "transform .4s"; apply();
+      sc = Math.max(sc, 2); tx = VW / 2 - (t.x + t.w / 2) * sc; ty = VH / 2 - (t.y + t.h / 2) * sc; world.style.transition = "transform .4s"; apply();
       setTimeout(() => (world.style.transition = ""), 420);
       world.querySelectorAll(".hhint").forEach((x) => x.classList.remove("hhint")); void t.im.offsetWidth; t.im.classList.add("hhint");
     };

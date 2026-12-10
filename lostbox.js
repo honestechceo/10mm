@@ -317,7 +317,24 @@
   let hideFrom = null;
   function enterHideout(e) {
     const s = load(); s.hide = s.hide || []; if (!s.hide.includes(e.to)) { s.hide.push(e.to); store(s); }
-    hideFrom = lvI; play(e.to); toast("HIDEOUT FOUND! Beat the gang!");
+    hideFrom = lvI;
+    // remember exactly where the drawer run was, so "BACK TO DRAWER" picks up at the red toolbox instead of the start
+    hideSave = { lvI, grid, W, ents, movers, crumbles, boss, arena, blockKw, startPos, cp, chase, stash, inRoom, run, collected, coinsRun, hp, pow, back: { x: e.x + T * 1.5, y: e.y } };
+    play(e.to); toast("HIDEOUT FOUND! Beat the gang!");
+  }
+  let hideSave = null;
+  function resumeDrawer() {
+    const S = hideSave; hideSave = null; hideFrom = null;
+    play(S.lvI);
+    ({ grid, W, ents, movers, crumbles, boss, arena, blockKw, startPos, cp, chase, stash, inRoom, run, collected, coinsRun } = S);
+    hp = S.hp; pow = S.pow; fx = [];
+    hud.Coins.textContent = coinsRun;
+    const L = window.LT_LEVELS[lvI];
+    hud.Name.textContent = inRoom ? "SECRET ROOM" : "DRAWER " + (lvI + 1) + " · " + L.name;
+    pl.x = S.back.x; pl.y = S.back.y; pl.vx = 0; pl.vy = -300; pl.ground = false; pl.on = null; pl.inv = 1.5;
+    cam = Math.max(0, Math.min(W * T - VW(), pl.x - VW() * 0.35));
+    mode = "play"; last = performance.now();
+    toast("Back in Drawer " + (lvI + 1) + " - keep going!");
   }
   function leaveRoom() {
     if (!stash) return;
@@ -1969,10 +1986,10 @@
     if (window.LT_LEVELS[lvI].hidden) {
       const c = clearInfo, back = hideFrom;
       let h = '<div class="ltlogo">HIDEOUT CLEARED!</div><img class="ltclr" src="lt/en-sbolt3.webp" alt=""><p>' + window.LT_LEVELS[lvI].name + ": the gang is down!</p><p>" + c.coins + " coins" + (c.first ? " (includes the +" + HIDE_BONUS + " hideout bonus)" : "") + " added to your wallet." + (c.first ? "" : " Replays pay a quarter of the " + c.got + " you grabbed.") + "</p>";
-      h += (back != null ? '<button class="ltbtn" id="ltNext">BACK TO DRAWER ' + (back + 1) + "</button>" : "") + '<button class="ltbtn' + (back != null ? " sub" : "") + '" id="ltMenu">ALL DRAWERS</button>';
+      h += (back != null ? '<button class="ltbtn" id="ltNext">' + (hideSave && hideSave.lvI === back ? "CONTINUE DRAWER " : "BACK TO DRAWER ") + (back + 1) + "</button>" + (hideSave && hideSave.lvI === back ? '<p class="ltbnote">You pick up right where you left off, at the red toolbox.</p>' : "") : "") + '<button class="ltbtn' + (back != null ? " sub" : "") + '" id="ltMenu">ALL DRAWERS</button>';
       show(h); say("win"); haptic("success");
-      const nx = card.querySelector("#ltNext"); if (nx) nx.onclick = () => { hideFrom = null; play(back); };
-      card.querySelector("#ltMenu").onclick = () => { hideFrom = null; menu(); };
+      const nx = card.querySelector("#ltNext"); if (nx) nx.onclick = () => { if (hideSave && hideSave.lvI === back) resumeDrawer(); else { hideFrom = null; play(back); } };
+      card.querySelector("#ltMenu").onclick = () => { hideFrom = null; hideSave = null; menu(); };
       return;
     }
     const c = clearInfo, last5 = lvI === 4, fin = lvI === NLV() - 1;

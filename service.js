@@ -13,8 +13,8 @@
     wrenches: { name: "Wrenches", img: "svc-wrenches.webp", kind: "tool" },
     ratchet: { name: "Flex ratchet", img: "svc-ratchet.webp", kind: "tool" },
     funnel: { name: "Funnel", img: "svc-funnel.webp", kind: "tool" },
-    ragblue: { name: "Blue shop rag", img: "svc-rag-blue.webp", kind: "tool" },
-    ragred: { name: "Red shop rag", img: "svc-rag-red.webp", kind: "tool" },
+    ragblue: { name: "Blue rag: dipstick", img: "svc-rag-blue.webp", kind: "tool" },
+    ragred: { name: "Red rag: spills", img: "svc-rag-red.webp", kind: "tool" },
     jack: { name: "Floor jack", img: "svc-jack2.webp", kind: "tool" },
     chock: { name: "Wheel chock", img: "svc-chock.webp", kind: "tool" },
     impact: { name: "Impact gun", img: "svc-impact.webp", kind: "tool" },
@@ -179,10 +179,10 @@
     { say: "Tap the oil cap to open it", tap: [0.6, 0.41, 0.18, 0.22], scene: "scene-engine-closed.webp", next: "scene-engine-open.webp" },
     { say: "Set the funnel in the fill hole", use: "funnel", scene: "scene-engine-open.webp", after: (s) => s.showFunnel(true) },
     { say: "HOLD the oil jug to pour", pour: true, use: "oil", consume: "oil", scene: "scene-engine-open.webp" },
-    { say: "Wipe the dipstick with the blue rag", use: "ragblue", scene: "scene-engine-open.webp", after: (s) => s.dip("dip-clean.webp") },
+    { say: "Wipe the dipstick with the BLUE rag", use: "ragblue", scene: "scene-engine-open.webp", after: (s) => s.dip("dip-clean.webp") },
     { say: "Tap CHECK DIPSTICK", check: true, scene: "scene-engine-open.webp" },
     { say: "Tap the oil cap to close it", tap: [0.6, 0.41, 0.18, 0.22], scene: "scene-engine-open.webp", next: "scene-engine-closed.webp", before: (s) => s.showFunnel(false) },
-    { say: "Wipe up the spills with the red rag", use: "ragred", scene: "scene-engine-closed.webp" },
+    { say: "Wipe up the spills with the RED rag", use: "ragred", scene: "scene-engine-closed.webp" },
   ];
   // brake view: layered wheel / caliper / pads / bracket / rotor, toggled with classes on #sBrk
   const BK = (s, add, rem) => { const b = document.getElementById("sBrk"); (add || "").split(" ").filter(Boolean).forEach((c) => b.classList.add(c)); (rem || "").split(" ").filter(Boolean).forEach((c) => b.classList.remove(c)); };
@@ -329,6 +329,7 @@
         if ((st.hold || st.psi) && st.use === id) { holding = b; b.classList.add("pouring"); if (st.hold) { const h = $("sHold"); h.querySelector("span").textContent = st.holdText || "Keep holding…"; h.classList.add("on"); } return; }
         if (st.use === id && !st.pour) { busy = true; setTimeout(() => (busy = false), 360); done(st); }
         else if (b.classList.contains("used")) wrong("Already used!");
+        else if ((id === "ragblue" || id === "ragred") && (st.use === "ragblue" || st.use === "ragred")) { sfx("miss"); buzz("light"); pop(id === "ragred" ? "Red rag = spills!" : "Blue rag = dipstick!"); } // mixed-up rags: a reminder, no time lost
         else wrong(st.act ? "Tap the yellow button!" : st.tap || st.check || st.pump ? "Tap the " + (st.tap ? "oil cap" : "button") + "!" : "Wrong tool! -2s");
       };
       b.onpointerdown = press;

@@ -596,7 +596,7 @@
     if (kind === "drain" && window.runDrainIntro) return runDrainIntro(done);
     if (kind === "find") return baseBonusIntro(done);
     if (kind === "hidden" && window.runHiddenIntro) return runHiddenIntro(done);
-    if (kind === "sort") { const secs = Math.max(15, Math.round(30 - n / 3)); popup("BONUS ROUND!", "ORGANIZE THE DRAWER: drag every tool into its matching cutout in " + secs + " seconds. Sockets go in the slot with their size, so read the stamp. Wrong slots cost time.", "START", () => runOrganize(done, secs), "toolbox"); $("eyebrow").textContent = "BONUS ROUND " + n + " OF " + MAX_LEVEL / 10; return; }
+    if (kind === "sort") { const secs = Math.max(15, Math.round(30 - n / 3)); popup("BONUS ROUND!", "ORGANIZE THE DRAWER: put the socket set away in " + secs + " seconds. Drag every socket, extension and ratchet into its cutout. Shallow and deep sockets look alike, so read the stamp. Wrong slots cost time.", "START", () => runOrganize(done, secs), "toolbox"); $("eyebrow").textContent = "BONUS ROUND " + n + " OF " + MAX_LEVEL / 10; return; }
     const secs = Math.max(20, 34 - n);
     popup("BONUS ROUND!", kind === "sort" ? "SOCKET SORT: tap the sockets 8mm to 14mm in order, small to BIG or BIG to small (the top line tells you which), in " + secs + " seconds. They all look the same size, so read the stamp. Wrong taps and tools cost time." : "TOOL MATCH: flip the cards and find all 6 pairs of tools in " + secs + " seconds.", "START", () => (kind === "sort" ? runSort : runMatch)(done, secs), "toolbox");
     $("eyebrow").textContent = "BONUS ROUND " + n + " OF " + MAX_LEVEL / 10;
@@ -648,53 +648,84 @@
     });
     dr.onpointerdown = null;
   }
-  // ORGANIZE THE DRAWER: drag scattered tools into their foam cutouts (replaced Socket Sort)
+  // ORGANIZE THE DRAWER: a socket-set tray. Drag shallow sockets, deep sockets, extensions and ratchets into their foam cutouts.
   function runOrganize(done, secs) {
-    const n = level / 10, api = bonusShell("BONUS: ORGANIZE THE DRAWER", "Drag each tool into its cutout", secs, done), dr = api.dr;
-    const AR = { wrench: 0.43, ratchet: 0.44, phillips: 1.3, flathead: 1.44, prybar: 0.43, meter: 0.9, flashlight: 0.42, nut: 0.93, bolt: 0.94 };
-    const nSock = n < 15 ? 1 : n < 35 ? 2 : 3;
-    const sockSizes = [10, ...[8, 9, 11, 12, 13, 14].sort(() => Math.random() - 0.5)].slice(0, nSock);
-    const tools = Object.keys(AR).sort(() => Math.random() - 0.5).slice(0, 8 - nSock);
-    const parts = [...tools.map((t) => ({ id: t, src: "tool-" + t + ".webp", ar: AR[t] })), ...sockSizes.map((z) => ({ id: "s" + z, src: z === 10 ? "socket-find-10.webp" : "socket-decoy-" + z + ".webp", ar: 1.2, label: z + "mm" }))].sort(() => Math.random() - 0.5);
-    const W2 = dr.clientWidth, H2 = dr.clientHeight, cols = 4, rows = 2, oh = H2 * 0.46, cw = W2 / cols, ch = oh / rows;
+    const n = level / 10, api = bonusShell("BONUS: ORGANIZE THE DRAWER", "Put the socket set away", secs, done), dr = api.dr;
+    const DEEP_AR = { 8: 2.55, 9: 2.44, 10: 2.39, 11: 2.33, 12: 2.3, 13: 2.31, 14: 2.21 };
+    const shuffle = (a) => a.sort(() => Math.random() - 0.5);
+    const tier = n < 15 ? 0 : n < 35 ? 1 : 2, nSock = [3, 4, 5][tier], nExt = [1, 2, 3][tier], nRat = [1, 2, 3][tier];
+    // sockets: always a shallow and a deep of the same size, plus random others
+    const z0 = shuffle([8, 9, 10, 11, 12, 13, 14])[0];
+    const S = (z) => ({ id: "s" + z, src: z === 10 ? "socket-find-10.webp" : "socket-decoy-" + z + ".webp", ar: 1.2, label: z + "mm", sock: "s" });
+    const D = (z) => ({ id: "d" + z, src: "socket-deep-" + z + ".webp", ar: DEEP_AR[z], label: z + "mm deep", sock: "d" });
+    const socks = [S(z0), D(z0)];
+    for (const q of shuffle([...[8, 9, 10, 11, 12, 13, 14].map(S), ...[8, 9, 10, 11, 12, 13, 14].map(D)])) { if (socks.length >= nSock) break; if (!socks.some((x) => x.id === q.id)) socks.push(q); }
+    const longs = [
+      ...shuffle([["3", 3, 0.23], ["6", 6, 0.13], ["10", 10, 0.078]]).slice(0, nExt).map(([k, len, ar]) => ({ id: "e" + k, src: "tool-ext-" + k + ".webp", ar, len, label: k + '" ext', kind: "ext" })),
+      ...shuffle([["14", 6, 0.19, "1/4"], ["38", 8, 0.173, "3/8"], ["12", 11, 0.137, "1/2"]]).slice(0, nRat).map(([k, len, ar, t]) => ({ id: "r" + k, src: "tool-ratchet-" + k + ".webp", ar, len, label: t + '" ratchet', kind: "rat" })),
+    ];
+    const parts = [...shuffle(socks), ...longs];
+    const W2 = dr.clientWidth, H2 = dr.clientHeight, pad = 8, oh = H2 * 0.56, IW = W2 - pad * 2;
     const foam = document.createElement("div");
     foam.style.cssText = "position:absolute;left:4px;top:4px;width:" + (W2 - 8) + "px;height:" + (oh - 8) + "px;border-radius:10px;background:#20262d;box-shadow:inset 0 3px 10px #000;pointer-events:none";
     dr.append(foam);
-    const fit = (p, k) => { let w = cw * k, h = w * p.ar; if (h > ch * k) { h = ch * k; w = h / p.ar; } return [w, h]; };
+    // socket row on top
+    const rowH = oh * 0.42, cwS = IW / socks.length, deepH = rowH * 0.72;
+    parts.filter((p) => p.sock).forEach((p, i) => {
+      let h = p.sock === "d" ? deepH : deepH * 0.5, w = h / p.ar; if (w > cwS * 0.8) { w = cwS * 0.8; h = w * p.ar; }
+      p.w = w; p.h = h; p.sx = pad + i * cwS + (cwS - w) / 2; p.sy = pad + 4 + (deepH - h);
+      p.lx = pad + i * cwS; p.lw = cwS; p.ly = pad + deepH + 6;
+    });
+    // extensions and ratchets lie in lanes below, sized to their real length
+    const ppi = IW / 11.5, lanes = [];
+    longs.slice().sort((a, b) => b.len - a.len).forEach((p) => {
+      p.w = p.len * ppi; p.h = p.w * p.ar;
+      let L = lanes.find((l) => l.used + p.w + 10 <= IW); if (!L) { L = { used: 0, items: [] }; lanes.push(L); }
+      p.sx = pad + L.used; L.used += p.w + 14; L.items.push(p);
+    });
+    const laneTop = pad + rowH + 8, laneH = (oh - laneTop - 10) / Math.max(1, lanes.length);
+    lanes.forEach((L, k) => L.items.forEach((p) => { const extra = (IW - L.used + 14) / 2; p.sx += extra; p.sy = laneTop + k * laneH + (laneH - 14 - p.h) / 2; p.lx = p.sx; p.lw = p.w; p.ly = p.sy + p.h + 1; }));
+    const lbls = [];
     let placed = 0;
-    const loose = parts.map((_, k) => k).sort(() => Math.random() - 0.5); // tossed in the bottom half, spread out so nothing hides under another tool
+    const loose = shuffle(parts.map((_, k) => k)), lc = 3, lrows = Math.ceil(parts.length / lc), lh = (H2 - oh - 10) / lrows;
     parts.forEach((p, i) => {
-      const c = i % cols, r = Math.floor(i / cols), [w, h] = fit(p, 0.74), sx = c * cw + (cw - w) / 2, sy = r * ch + (ch - h) / 2 - (p.label ? 6 : 0);
-      p.slot = { x: sx + w / 2, y: sy + h / 2 };
+      p.slot = { x: p.sx + p.w / 2, y: p.sy + p.h / 2 };
       const sh = document.createElement("img"); sh.src = p.src; sh.draggable = false;
-      sh.style.cssText = "position:absolute;left:" + sx + "px;top:" + sy + "px;width:" + w + "px;filter:brightness(0);opacity:.55;pointer-events:none";
+      sh.style.cssText = "position:absolute;left:" + p.sx + "px;top:" + p.sy + "px;width:" + p.w + "px;filter:brightness(0);opacity:.55;pointer-events:none";
       dr.append(sh); p.shadow = sh;
-      if (p.label) { const lb = document.createElement("div"); lb.textContent = p.label; lb.style.cssText = "position:absolute;left:" + c * cw + "px;width:" + cw + "px;top:" + (sy + h + 1) + "px;text-align:center;font:900 13px system-ui;color:#ffce49;pointer-events:none"; dr.append(lb); }
-      // the loose tool, tossed in the bottom of the drawer
+      const lb = document.createElement("div"); lb.textContent = p.label;
+      lb.style.cssText = "position:absolute;left:" + p.lx + "px;width:" + p.lw + "px;top:" + p.ly + "px;text-align:center;font:900 " + (p.sock ? 11 : 10) + "px system-ui;color:#ffce49;pointer-events:none;white-space:nowrap";
+      dr.append(lb); lbls.push(lb);
+      const { w, h } = p, cell = loose.indexOf(i), cx0 = (cell % lc) * (W2 / lc), cy0 = oh + 6 + Math.floor(cell / lc) * lh;
+      const x0 = Math.max(4, Math.min(W2 - w - 4, cx0 + (W2 / lc - w) / 2 + (Math.random() - 0.5) * 30)), y0 = Math.max(oh + 4, Math.min(H2 - h - 6, cy0 + (lh - h) / 2 + (Math.random() - 0.5) * lh * 0.3));
+      const rot = p.sock ? Math.random() * 300 - 150 : Math.random() * 40 - 20;
       const im = document.createElement("img"); im.src = p.src; im.draggable = false;
-      const lc = loose[i] % cols, lr = Math.floor(loose[i] / cols), lh = (H2 - oh - 16) / 2, x0 = Math.max(4, Math.min(W2 - w - 4, lc * cw + (cw - w) / 2 + (Math.random() - 0.5) * cw * 0.4)), y0 = oh + 12 + lr * lh + Math.max(0, (lh - h) / 2 + (Math.random() - 0.5) * lh * 0.4), rot = Math.random() * 300 - 150;
-      im.style.cssText = "position:absolute;pointer-events:auto;touch-action:none;left:" + x0 + "px;top:" + y0 + "px;width:" + w + "px;transform:rotate(" + rot + "deg);filter:drop-shadow(2px 4px 3px #000c);z-index:" + (10 + i);
+      im.style.cssText = "position:absolute;pointer-events:auto;touch-action:none;left:" + x0 + "px;top:" + y0 + "px;width:" + w + "px;transform:rotate(" + rot + "deg);filter:drop-shadow(2px 4px 3px #000c);z-index:" + (p.sock ? 30 + i : 10 + i); // sockets sit on top of the long tools so nothing hides completely
       let drag = null, z = 50;
       const at = (e) => { const rr = dr.getBoundingClientRect(); return [e.clientX - rr.left, e.clientY - rr.top]; };
       im.onpointerdown = (e) => {
         e.preventDefault(); if (api.over || p.done) return;
         try { im.setPointerCapture(e.pointerId); } catch (_) {}
         const [x, y] = at(e); drag = { id: e.pointerId, dx: x - parseFloat(im.style.left), dy: y - parseFloat(im.style.top) };
-        im.style.transform = "rotate(0deg) scale(1.1)"; im.style.zIndex = ++z + 100; sfx("ok"); buzz("light");
+        im.style.transform = "rotate(0deg) scale(1.08)"; im.style.zIndex = ++z + 100; sfx("ok"); buzz("light");
       };
       im.onpointermove = (e) => { if (!drag || drag.id !== e.pointerId) return; const [x, y] = at(e); im.style.left = x - drag.dx + "px"; im.style.top = y - drag.dy + "px"; };
-      const drop = (e) => {
+      const near = (q, cx, cy) => Math.abs(cx - q.slot.x) < Math.max(24, q.w * 0.3) && Math.abs(cy - q.slot.y) < Math.max(22, q.h * 0.6);
+      const drop = () => {
         if (!drag) return; drag = null; if (api.over) return;
         const cx = parseFloat(im.style.left) + w / 2, cy = parseFloat(im.style.top) + h / 2;
-        if (Math.hypot(cx - p.slot.x, cy - p.slot.y) < Math.min(cw, ch) * 0.45) {
-          p.done = true; im.style.left = p.slot.x - w / 2 + "px"; im.style.top = p.slot.y - h / 2 + "px"; im.style.transform = "none"; im.style.zIndex = 5; im.style.pointerEvents = "none";
+        if (near(p, cx, cy)) {
+          p.done = true; im.style.left = p.sx + "px"; im.style.top = p.sy + "px"; im.style.transform = "none"; im.style.zIndex = 5; im.style.pointerEvents = "none";
           p.shadow.style.opacity = "0"; placed++; sfx("power"); buzz("light"); api.pop(cx, cy, "✓", true);
           $("bSub").textContent = placed + " of " + parts.length + " put away";
           if (placed === parts.length) { sfx("win"); buzz("success"); api.finish(true); }
           return;
         }
-        const wrongSlot = parts.find((q) => q !== p && !q.done && Math.hypot(cx - q.slot.x, cy - q.slot.y) < Math.min(cw, ch) * 0.4);
-        if (wrongSlot) { api.penalty(1000, cx, cy); api.pop(cx, cy + 34, p.label && wrongSlot.label ? "Wrong size!" : "Doesn't fit!"); im.style.left = x0 + "px"; im.style.top = y0 + "px"; }
+        const q = parts.find((r) => r !== p && !r.done && near(r, cx, cy));
+        if (q) {
+          const msg = p.sock && q.sock ? (p.sock !== q.sock ? (p.sock === "d" ? "That's a deep one!" : "That's a shallow one!") : "Wrong size!") : p.kind && p.kind === q.kind ? "Wrong size!" : "Doesn't fit!";
+          api.penalty(1000, cx, cy); api.pop(cx, cy + 34, msg); im.style.left = x0 + "px"; im.style.top = y0 + "px";
+        }
         im.style.transform = "rotate(" + rot / 3 + "deg)";
       };
       im.onpointerup = drop; im.onpointercancel = drop; im.addEventListener("lostpointercapture", drop);

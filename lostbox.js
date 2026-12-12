@@ -276,7 +276,7 @@
       while(row<ROWS&&!isSolid(cell(col,row)))row++;
       if(row>=ROWS||isSolid(cell(col,row-1))||isSolid(cell(col,row-2)))continue;
       const x=(col+.5)*T,y=row*T;
-      ents.push({k:"valleyFoe",kind:b,x,y,x0:x,y0:y,w:b===5?52:40,h:b===5?55:40,vx:-65,walker:1,edge:1,stomp:1,hurt:1,alive:true,ph:off*.1});
+      ents.push({k:"valleyFoe",hp:2,kind:b,x,y,x0:x,y0:y,w:b===5?52:40,h:b===5?55:40,vx:-65,walker:1,edge:1,stomp:1,hurt:1,alive:true,ph:off*.1});
     }
     startPos = { x: start.x * T + T / 2, y: (start.y + 1) * T };
     if (!fromCheckpoint) cp = Object.assign({}, startPos);
@@ -672,6 +672,14 @@
     const y = e.k === "pu" ? e.y - e.rise * 34 : e.y;
     return { x0: e.x - e.w / 2, x1: e.x + e.w / 2, y0: y - e.h, y1: y };
   }
+  function enemyDamage(e) {
+    if(e.k==="valleyFoe"){
+      if(e.hitUntil && performance.now()<e.hitUntil)return false;
+      e.hp=(e.hp??2)-1;
+      if(e.hp>0){e.hitUntil=performance.now()+450;e.flash=.45;e.wind=0;say("hit");impact(e.x,e.y-e.h/2,.08);return false;}
+    }
+    e.dead=.6;e.vx=0;gain(1);return true;
+  }
   function collide(e, dt) {
     const b = box(e), px0 = pl.x - PW / 2, px1 = pl.x + PW / 2, py0 = pl.y - PH, py1 = pl.y;
     if (e.k === "drop" && !e.falling) return;
@@ -696,7 +704,7 @@
     }
     // torque star: plow through anything that walks, flies or rolls (bosses just can't hurt you)
     if (pow.torque > 0) {
-      if (e.k !== "boss" && (e.stomp || e.walker || e.fly || e.bounce) && !e.dead) { e.dead = 0.6; e.vx = 0; gain(1); say("stomp"); fx.push({ k: "spark", x: e.x, y: b.y0, t: 0.35 }); impact(e.x, b.y0, 0.05); return; }
+      if (e.k !== "boss" && (e.stomp || e.walker || e.fly || e.bounce) && !e.dead) { if (!enemyDamage(e)) return; say("stomp"); fx.push({ k: "spark", x: e.x, y: b.y0, t: 0.35 }); impact(e.x, b.y0, 0.05); return; }
       if (e.k === "boss" && pl.vy > 60 && py1 - b.y0 < 30 && e.inv <= 0 && bossStompable(e)) { bossHit(e); return; }
       return;
     }
@@ -710,7 +718,7 @@
     }
     if ((e.stomp || e.bounce) && fromAbove) {
       pl.vy = -P.JUMP * (key.J ? 0.95 : 0.7); pl.jumps = 1; pl.held = key.J;
-      if (e.stomp) { e.dead = 0.6; e.vx = 0; gain(1); say("stomp"); haptic("medium"); fx.push({ k: "spark", x: e.x, y: b.y0, t: 0.35 }); impact(e.x, b.y0, 0.05); }
+      if (e.stomp) { if (!enemyDamage(e)) return; say("stomp"); haptic("medium"); fx.push({ k: "spark", x: e.x, y: b.y0, t: 0.35 }); impact(e.x, b.y0, 0.05); }
       else say("land");
       return;
     }
@@ -938,7 +946,7 @@
         }
         continue;
       }
-      if (o.stomp || o.walker || o.fly || o.bounce) { o.dead = 0.6; o.vx = 0; gain(1); hit = true; say("stomp"); fx.push({ k: "spark", x: o.x, y: o.y - o.h / 2, t: 0.3 }); }
+      if (o.stomp || o.walker || o.fly || o.bounce) { if (!enemyDamage(o)) continue; hit = true; say("stomp"); fx.push({ k: "spark", x: o.x, y: o.y - o.h / 2, t: 0.3 }); }
     }
     for (let cx = Math.floor(x0 / T); cx <= Math.floor(x1 / T); cx++) for (let cy = Math.floor(y0 / T); cy <= Math.floor((pl.y - 1) / T); cy++) { const ch = cell(cx, cy); if (ch === "C") { bonk(cx, cy, ch); hit = true; } }
     if (hit) { shakeT = 0.1; haptic("heavy"); }
@@ -950,7 +958,7 @@
       if (!o.alive || o.dead || o.k === "mechpu") continue;
       if (o.x + o.w / 2 < x0 || o.x - o.w / 2 > x1 || o.y < y0 || o.y - o.h > y1) continue;
       if (o.k === "boss") { if (o.st !== "wait" && o.st !== "dead" && (o.inv || 0) <= 0) { bossHit(o, true); hit = true; fx.push({ k: "mfx", x: o.x - pl.face * o.w * 0.3, y: o.y - o.h / 2, t: 0.35 }); } continue; }
-      if (o.stomp || o.walker || o.fly || o.bounce) { o.dead = 0.6; o.vx = 0; gain(1); hit = true; fx.push({ k: "mfx", x: o.x, y: o.y - o.h / 2, t: 0.3 }); }
+      if (o.stomp || o.walker || o.fly || o.bounce) { if (!enemyDamage(o)) continue; hit = true; fx.push({ k: "mfx", x: o.x, y: o.y - o.h / 2, t: 0.3 }); }
     }
     for (let cx = Math.floor(x0 / T); cx <= Math.floor(x1 / T); cx++) for (let cy = Math.floor(y0 / T); cy <= Math.floor((pl.y - 1) / T); cy++) { const ch = cell(cx, cy); if (ch === "C") { bonk(cx, cy, ch); hit = true; } }
     if (hit) { shakeT = 0.15; haptic("heavy"); } else say("flap");
@@ -976,7 +984,7 @@
       const b = { x0: o.x - o.w / 2, x1: o.x + o.w / 2, y0: o.y - o.h, y1: o.y };
       if (e.x < b.x0 - 10 || e.x > b.x1 + 10 || e.y < b.y0 - 10 || e.y > b.y1 + 10) continue;
       if (o.k === "boss") { if (o.st !== "wait" && o.st !== "dead" && (o.inv || 0) <= 0 && bossStompable(o)) { bossHit(o, true); e.alive = false; } continue; }
-      if (o.stomp || o.walker || o.fly || o.bounce) { o.dead = 0.6; o.vx = 0; gain(1); say("stomp"); fx.push({ k: "spark", x: o.x, y: b.y0, t: 0.35 }); e.alive = false; return; }
+      if (o.stomp || o.walker || o.fly || o.bounce) { if (enemyDamage(o)) { say("stomp"); fx.push({ k: "spark", x: o.x, y: b.y0, t: 0.35 }); } e.alive = false; return; }
     }
   }
   function poundImpact() {
@@ -987,7 +995,7 @@
       const near = Math.abs(o.x - pl.x) < 3 * T && Math.abs(o.y - pl.y) < 1.5 * T;
       if (!near) continue;
       if (o.k === "boss") { if (o.st !== "wait" && o.st !== "dead" && (o.inv || 0) <= 0 && bossStompable(o)) bossHit(o, true); continue; }
-      if (o.stomp || o.walker || o.bounce) { o.dead = 0.6; o.vx = 0; gain(1); fx.push({ k: "spark", x: o.x, y: o.y - o.h, t: 0.35 }); }
+      if (o.stomp || o.walker || o.bounce) { if (!enemyDamage(o)) continue; fx.push({ k: "spark", x: o.x, y: o.y - o.h, t: 0.35 }); }
     }
     const cy = Math.floor(pl.y / T), cx = Math.floor(pl.x / T);
     for (let x = cx - 1; x <= cx + 1; x++) for (const y of [cy, cy - 1]) { const ch = cell(x, y); if (ch === "C") bonk(x, y, ch); }
@@ -1109,7 +1117,7 @@
     }
     if (o.k === "bolt" && o.str) { o.alive = false; puff(o.x, o.y - 8, 4, "#fff"); hmSnd("4,0"); return true; } // knock bullets out of the air
     if (o.stomp || o.walker || o.fly || o.bounce) {
-      o.dead = 0.6; o.vx = 0; gain(1); hmSnd(snd || "7,1"); fx.push({ k: "hmspark", x: hx, y: hy, t: 0.18 }); impact(hx, hy, 0.05);
+      if (!enemyDamage(o)) return true; hmSnd(snd || "7,1"); fx.push({ k: "hmspark", x: hx, y: hy, t: 0.18 }); impact(hx, hy, 0.05);
       return true;
     }
     return false;
@@ -1680,7 +1688,7 @@
       // drawn sprites (lt/engine/*): one creature per chamber; chamber 1 alternates Evil Bolt / Evil Nut
       const set = e.kind === 0 ? ((e.ph * 10) % 2 < 1 ? "bolt" : "nut") : ENG_SETS[e.kind];
       const A = ENG_ANIM[set], hFull = (e.kind === 5 ? 86 : 60);
-      const fr = e.dead ? A.dead : e.wind > 0 || e.flash > 0 ? A.atk : A.walk[Math.floor((t * 8 + e.ph * 7) % A.walk.length)];
+      const fr = e.dead ? A.dead : e.hitUntil > performance.now() ? ({coolant:4,sensor:5}[set] || A.atk) : e.wind > 0 || e.flash > 0 ? A.atk : A.walk[Math.floor((t * 8 + e.ph * 7) % A.walk.length)];
       let im = img("engine/" + set + "_" + fr); const ref = img("engine/" + set + "_" + A.walk[0]);
       if (!ready(im)) im = ref; // frame still loading: hold the walk pose instead of flashing the old placeholder
       if (ready(im) && ready(ref)) {

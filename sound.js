@@ -155,8 +155,39 @@
     if(i===4||i===12){noise(t,.11,.085,1500);noise(t,.045,.035,4800);}
     if(i%2===0)noise(t,.035,.018,7500);
   };
+  // 1212-B: original location-specific motifs, shared by related environments.
+  const locationTracks = {
+    garage:[124,"Am F C G","E4 _ A4 _ C5 _ E5 _ D5 _ C5 _ A4 _ G4 _"],
+    street:[118,"C G Am F","G4 _ _ E5 _ D5 _ C5 _ _ G4 _ A4 _ _ _"],
+    junk:[132,"Em Em C B","E4 _ E4 _ G4 _ B4 _ A4 _ G4 _ E4 _ D4 _"],
+    neon:[148,"Am F Dm E","A4 _ E5 _ A5 _ E5 _ C5 _ E5 _ G5 _ E5 _"],
+    race:[164,"Em C G B","E5 _ G5 _ B5 _ E6 _ D6 _ B5 _ G5 _ E5 _"],
+    valley:[112,"Dm Bb Dm A","D4 _ _ A4 _ F4 _ D5 _ _ C5 _ A4 _ _ _"],
+    snow:[104,"C Am F G","E5 . . _ G5 _ E5 _ C5 . . _ D5 _ G4 _"]
+  };
+  const motifs=["E4 _ G4 _ A4 _ C5 _ B4 _ A4 _ G4 _ E4 _","A4 _ C5 _ E5 . . _ D5 _ C5 _ A4 _ G4 _","G4 _ B4 _ D5 _ G5 _ F5 _ D5 _ B4 _ G4 _"];
+  for(const [name,[bpm,chords,lead]] of Object.entries(locationTracks)){
+    const ch=chords.split(" "), rootNotes={Am:"A",F:"F",C:"C",G:"G",Em:"E",B:"B",Dm:"D",Bb:"Bb",A:"A",E:"E"};
+    const phrases=Array.from({length:8},(_,i)=>i%4===0?lead: i%4===3?rootNotes[ch[i%4]]+"4 . . . _ _ _ _ "+rootNotes[ch[i%4]]+"5 . . . _ _ _ _":motifs[(i+(name==="neon"?1:0))%3]);
+    SONGS["loc_"+name]={bpm,ch:[...ch,...ch],bars:phrases.map(bar),drums:name==="snow"?"soft":name==="valley"?"tense":"beat",arp:name==="neon",bass:[0,null,7,null,0,null,12,null,0,null,7,null,0,null,10,null]};
+  }
+  const groups={garage:"garage",driveway:"street",parking:"neon",junkyard:"junk",partsstore:"street",dealership:"garage",pitlane:"race",snow:"snow",engineshop:"garage",repairshop:"street",autoparts:"street",usedcars:"street",carwash:"neon",salvage:"junk",servicecenter:"garage",evtech:"neon",gasstation:"snow",towyard:"junk",diesel:"junk",carshow:"street",dragstrip:"race",offroad:"race",factory:"junk",mobile:"street"};
+  const priorStep=playStep;
+  playStep=function(song,step,t,sx){
+    const name=Object.keys(locationTracks).find(n=>SONGS["loc_"+n]===song);
+    if(!name)return priorStep(song,step,t,sx);
+    const i=step&15,b=(step>>4)%song.bars.length,r=CHORD[song.ch[b%song.ch.length]],L=song.bars[b][i];
+    if(L)note(midi(L.n),t,sx*L.len*.92,name==="neon"?"triangle":"sine",.065);
+    const bs=song.bass[i];if(bs!=null)note(midi(r[0]-12+bs),t,sx*.85,"triangle",.075);
+    if([0,6,8,14].includes(i)&&name!=="snow"){drive(midi(r[0]-12),t,sx*1.5,.045);drive(midi(r[0]-5),t,sx*1.5,.025);}
+    if(name==="neon"&&i%2===0)note(midi(r[(i/2)%3]+12),t,sx*.7,"triangle",.025);
+    if(i===0||i===8||name==="race"&&i%4===0)kick(t,.15);
+    if(i===4||i===12)noise(t,.09,.065,1600);
+    if(i%2===0)noise(t,.025,.018,7000);
+  };
   const baseStart = window.startMusic;
   window.startMusic = function (which) {
+    if(!which||which==="level")which="loc_"+(groups[themeOf(level).key]||"garage");
     baseStart(which);
     try { if (musicGain && audioCtx) { musicGain.gain.cancelScheduledValues(audioCtx.currentTime); musicGain.gain.setValueAtTime(Math.max(0.0001, 0.6 * vol("musicVol", 0.8) / 0.8), audioCtx.currentTime); } } catch (e) {}
   };

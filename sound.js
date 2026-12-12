@@ -191,6 +191,19 @@
     baseStart(which);
     try { if (musicGain && audioCtx) { musicGain.gain.cancelScheduledValues(audioCtx.currentTime); musicGain.gain.setValueAtTime(Math.max(0.0001, 0.6 * vol("musicVol", 0.8) / 0.8), audioCtx.currentTime); } } catch (e) {}
   };
+  // Recorded workshop audio; missing or undecoded assets retain synthesized fallback.
+  const recordings={impact:["air_gun",.65,.7],ratchet:["ratchet",.65,.45],click:["torque_wrench",.65,.45],hit:["rotor_impact",.6,.35],bosshit:["vise_impact",.75,.55],slam:["bench_impact",.75,.5],thud:["rotor_impact",.65,.4],hiss:["compressed_air",.55,.65],shot:["electric_impact_gun",.55,.25],land:["socket_metal",.35,.25],clank:["lug_nuts_tray",.55,.45],airhammer:["air_hammer",.65,.65],drawer:["drawer_open_close",.65,2],socketdrawer:["socket_drawer",.55,1],tiremachine:["tire_machine",.55,3],balancer:["wheel_balancer",.55,3],torquing:["torquing",.6,1],socketconcrete:["socket_concrete",.55,.5]};
+  const samples=new Map();
+  function recorded(name,volume,duration){
+    const c=ctx();if(!c)return false;
+    let entry=samples.get(name);
+    if(!entry||entry.context!==c){entry={context:c};samples.set(name,entry);fetch("audio/workshop/"+name+".m4a").then(r=>{if(!r.ok)throw Error("missing");return r.arrayBuffer()}).then(b=>c.decodeAudioData(b)).then(b=>entry.buffer=b).catch(()=>{});}
+    if(!entry.buffer)return false;
+    const src=c.createBufferSource(),g=c.createGain();src.buffer=entry.buffer;g.gain.value=volume;src.connect(g).connect(bus);
+    const len=Math.min(duration,entry.buffer.duration),t=c.currentTime;g.gain.setValueAtTime(volume,t);g.gain.setValueAtTime(volume,t+Math.max(0,len-.025));g.gain.linearRampToValueAtTime(0,t+len);src.start(t,0,len);return true;
+  }
+  for(const [key,args] of Object.entries(recordings)){const fallback=R[key]||R.ok;R[key]=()=>{if(!recorded(...args))fallback();};}
+  window.playWorkshopSound=function(key){if(!soundOn||document.hidden)return;try{audioReady();if(ctx()&&recordings[key])R[key]();}catch(e){}};
   window.applyVolumes = function () {
     try { if (bus) bus.gain.value = 1.1 * vol("sfxVol", 1); if (musicGain && audioCtx && musicTimer) musicGain.gain.setValueAtTime(Math.max(0.0001, 0.6 * vol("musicVol", 0.8) / 0.8), audioCtx.currentTime); } catch (e) {}
   };

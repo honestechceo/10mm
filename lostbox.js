@@ -564,7 +564,7 @@
               else {const speed=e.kind===2?220:320;ents.push({k:"valleyShot",kind:e.kind,x:e.x+dir*23,y:e.y-24,vx:dir*speed,vy:e.kind===2?-135:0,w:18,h:18,alive:true,life:1.7,chamber:valleyChamber});}
               e.cool=e.kind===5?1.25:2.1;
             }
-          }else if(e.cool<=0&&range<(e.kind===1?110:340)&&Math.abs(pl.y-e.y)<100){e.wind=.65;e.aim=Math.sign(d)||1;e.vx=0;}
+          }else if(e.cool<=0&&range<(e.kind===1?110:340)&&Math.abs(pl.y-e.y)<100){window.valleyEnemySound?.(e.kind,"attack");e.wind=.65;e.aim=Math.sign(d)||1;e.vx=0;}
           e.flash=Math.max(0,(e.flash||0)-hd);
         }
       }
@@ -675,7 +675,7 @@
   function enemyDamage(e) {
     if(e.k==="valleyFoe"){
       if(e.hitUntil && performance.now()<e.hitUntil)return false;
-      e.hp=(e.hp??2)-1;
+      e.hp=(e.hp??2)-1; window.valleyEnemySound?.(e.kind,e.hp>0?"hit":"defeat");
       if(e.hp>0){e.hitUntil=performance.now()+450;e.flash=.45;e.wind=0;say("hit");impact(e.x,e.y-e.h/2,.08);return false;}
     }
     e.dead=.6;e.vx=0;gain(1);return true;

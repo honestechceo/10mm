@@ -30,8 +30,8 @@
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
   window.runHiddenIntro = function (done) {
-    const n = level / 10, secs = 90, finds = n < 8 ? 4 : n < 15 ? 5 : 6;
-    popup("BONUS ROUND!", "HIDDEN 10MM: the 10mm and " + (finds - 1) + " other items are hidden in this scene. Find them all in " + secs + " seconds! Drag to look around and pinch to zoom. Stuck? HINT shows you one item, but every hint takes " + HINT_CUT * 100 + "% off your coins.", "START", () => runHidden(done, secs, finds), "toolbox");
+    const n = level / 10, secs = 100, finds = n < 8 ? 4 : n < 15 ? 5 : 6;
+    popup("BONUS ROUND!", "HIDDEN 10MM: the 10mm and " + (finds - 1) + " other items are hidden in this scene. Find them all in " + secs + " seconds! Pinch to zoom in and drag to look closer. Stuck? HINT shows you one item, but every hint takes " + HINT_CUT * 100 + "% off your coins.", "START", () => runHidden(done, secs, finds), "toolbox");
     $("eyebrow").textContent = "BONUS ROUND " + n + " OF " + MAX_LEVEL / 10;
   };
 
@@ -57,14 +57,15 @@
     const bgSrc = "ho-" + ({ junkyard: "junkyard", salvage: "junkyard", partsstore: "partsstore", autoparts: "partsstore", pitlane: "pitlane" }[key] || ["garage", "garage2", "garage3"][n % 3]) + ".jpg";
     const VH = view.clientHeight, VW = view.clientWidth;
     // the scene is the location art, full height of the view and wider than the screen
-    const H0 = VH, W0 = Math.max(VW * 1.4, H0 * 1.5);
+    const H0 = VH, W0 = VW, oldW0 = Math.max(VW * 1.4, H0 * 1.5); // scene now fits the screen: no long panning, zoom in to look closer
     world.style.cssText = "width:" + W0 + "px;height:" + H0 + "px;background:url(" + bgSrc + ") center/cover";
     const base = H0 * 0.072;
 
     // what to find
     const clutterKinds = Object.keys(ART).filter((k) => !others.includes(k));
     const items = [];
-    const cols = Math.ceil(Math.sqrt((W0 / H0) * 260)), rows = Math.ceil(260 / cols), cw = W0 / cols, ch = H0 / rows, slots = [];
+    const clutter = Math.round(Math.min(240, 170 + level / 3) * Math.min(1, (W0 / oldW0) * 1.35)), cells = clutter + 10;
+    const cols = Math.ceil(Math.sqrt((W0 / H0) * cells)), rows = Math.ceil(cells / cols), cw = W0 / cols, ch = H0 / rows, slots = [];
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) slots.push([(c + 0.5) * cw, (r + 0.5) * ch]);
     slots.sort(() => Math.random() - 0.5);
     const add = (key, src, mul) => {
@@ -81,7 +82,6 @@
     };
     const targets = want.map((k) => add(k, k === "ten" ? "socket-find-10.webp" : ART[k], k === "ten" ? 0.5 : 0.75));
     targets.forEach((t) => (t.find = true));
-    const clutter = Math.min(240, 170 + level / 3);
     for (let i = 0; i < clutter; i++) { const k = pick(clutterKinds); add(k, ART[k], k.startsWith("d") ? 0.5 : 0.75); }
     items.sort(() => Math.random() - 0.5).forEach((it, i) => (it.z = i + 1));
     // a found item must stay findable: nothing may cover its middle
@@ -94,7 +94,7 @@
     targets.forEach((t) => (t.slot = slotsByKey[t.key]));
 
     // pan + pinch zoom
-    let sc = 1, tx = -(W0 - VW) / 2, ty = 0;
+    let sc = 1, tx = 0, ty = 0;
     const MAXS = 3;
     const clamp = () => { const VW = view.clientWidth, VH = view.clientHeight; tx = Math.min(0, Math.max(VW - W0 * sc, tx)); ty = Math.min(0, Math.max(VH - H0 * sc, ty)); };
     const apply = () => { clamp(); world.style.transform = "translate(" + tx + "px," + ty + "px) scale(" + sc + ")"; };

@@ -204,6 +204,16 @@
   }
   for(const [key,args] of Object.entries(recordings)){const fallback=R[key]||R.ok;R[key]=()=>{if(!recorded(...args))fallback();};}
   window.playWorkshopSound=function(key){if(!soundOn||document.hidden)return;try{audioReady();if(ctx()&&recordings[key])R[key]();}catch(e){}};
+  window.valleyEnemySound=function(kind,event){
+    if(!soundOn||document.hidden)return;
+    try{audioReady();if(!ctx())return;
+      const dead=event==="defeat",attack=event==="attack";
+      if(kind===0||kind===5){if(!recorded(dead?"vise_impact":"rotor_impact",.55,.35)){ring(dead?180:480,dead?.55:.2,.09);nz(.12,.12,"bandpass",1700,2);} }
+      else if(kind===1){nz(dead?.45:.18,.13,"bandpass",3500,2,0,dead?500:6500);tone(90,dead?35:180,.18,"sawtooth",.05);}
+      else if(kind===2||kind===3){nz(dead?.5:.22,.13,"lowpass",kind===2?1800:600,2,0,250);for(let i=0;i<4;i++)tone(180+i*45,70,.12,"sine",.045,.004,i*.045);}
+      else {tone(attack?880:660,dead?90:440,.22,"square",.045);tone(440,dead?45:220,.18,"triangle",.06,.004,.12);}
+    }catch(e){}
+  };
   window.applyVolumes = function () {
     try { if (bus) bus.gain.value = 1.1 * vol("sfxVol", 1); if (musicGain && audioCtx && musicTimer) musicGain.gain.setValueAtTime(Math.max(0.0001, 0.6 * vol("musicVol", 0.8) / 0.8), audioCtx.currentTime); } catch (e) {}
   };

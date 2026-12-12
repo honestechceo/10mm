@@ -97,6 +97,14 @@
     window.sfx(back?"labback":b.matches(".missionCard")?"labselect":"labmenu");
     if(typeof buzz==="function") buzz("light");
   },true);
+  // 1212-A: layered mechanical transients, softer musical rewards.
+  R.jump=()=>{tone(190,620,.15,"triangle",.085);nz(.12,.065,"bandpass",850,1.4,0,3300);ring(740,.13,.025);};
+  R.flap=()=>{nz(.13,.075,"bandpass",1400,1,0,5200);tone(330,850,.12,"sine",.055);};
+  R.coin=()=>{const f=880*(.98+Math.random()*.04);ring(f,.23,.055);tone(f*1.5,f*2,.14,"sine",.045,.005,.035);};
+  R.warp=()=>{ring(180,.5,.06);nz(.45,.10,"bandpass",500,2,0,4200);tone(110,880,.42,"triangle",.075);tone(880,440,.22,"sine",.045,.008,.38);};
+  R.impact=()=>{for(let i=0;i<10;i++){let t=i*.047;nz(.026,.19,"bandpass",1000+Math.random()*600,2,t);tone(125,65,.04,"sawtooth",.055,.003,t);ring(540,.07,.025,t);}nz(.48,.045,"bandpass",2600,1);};
+  R.ratchet=()=>{for(let i=0;i<7;i++){let t=i*.042;nz(.015,.12,"bandpass",3600+Math.random()*900,5,t);ring(1250,.045,.025,t);}};
+  R.click=()=>{nz(.024,.19,"bandpass",3400,4);ring(1150,.13,.055);tone(180,90,.08,"sine",.1);};
   const labLast = Object.create(null);
   const labGap = {coin:45,hit:55,punch:55,bosshit:65,shot:45,labmenu:75,labback:75,labselect:75};
   window.sfx = function (type) {
@@ -129,6 +137,24 @@
   add.bossfast = Object.assign({}, add.boss, { bpm: 186 });
   for (const k in add) { const s = add[k]; s.bars = s.lead.map(bar); s.ch = s.chords.split(" "); SONGS[k] = s; }
 
+  // Original industrial arcade arrangement: filtered guitar-like power chords and bass.
+  const oldStep=playStep;
+  function drive(f,t,d,v){
+    const c=audioCtx,o=c.createOscillator(),g=c.createGain(),lp=c.createBiquadFilter();
+    o.type="sawtooth";o.frequency.value=f;lp.type="lowpass";lp.frequency.value=1250;lp.Q.value=.7;
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(lp).connect(g).connect(musicGain);o.start(t);o.stop(t+d+.02);
+  }
+  playStep=function(song,step,t,sx){
+    if(![SONGS.title,SONGS.level,SONGS.lostbox,SONGS.boss,SONGS.bossfast].includes(song))return oldStep(song,step,t,sx);
+    const i=step&15,b=(step>>4)%song.bars.length,r=CHORD[song.ch[b%song.ch.length]],k=musicKey,L=song.bars[b][i];
+    if(L){note(midi(L.n+k),t,sx*L.len*.92,"triangle",.045);note(midi(L.n+k-12),t,sx*L.len*.9,"sine",.025);}
+    if([0,3,6,8,11,14].includes(i)){drive(midi(r[0]-12+k),t,sx*1.7,.048);drive(midi(r[0]-5+k),t,sx*1.7,.026);}
+    const bs=song.bass[i];if(bs!=null)note(midi(r[0]-12+bs+k),t,sx*.85,"triangle",.085);
+    if([0,6,8,11].includes(i))kick(t,.19);
+    if(i===4||i===12){noise(t,.11,.085,1500);noise(t,.045,.035,4800);}
+    if(i%2===0)noise(t,.035,.018,7500);
+  };
   const baseStart = window.startMusic;
   window.startMusic = function (which) {
     baseStart(which);

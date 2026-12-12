@@ -599,7 +599,7 @@
     if (kind === "find") return baseBonusIntro(done);
     if (kind === "hidden" && window.runHiddenIntro) return runHiddenIntro(done);
     const secs = kind === "sort" ? Math.max(8, 15 - Math.floor(n / 3)) : Math.max(20, 34 - n);
-    popup("BONUS ROUND!", kind === "sort" ? "SOCKET SORT: tap the sockets from smallest to biggest (8mm up to 14mm) in " + secs + " seconds. Wrong taps cost time." : "TOOL MATCH: flip the cards and find all 6 pairs of tools in " + secs + " seconds.", "START", () => (kind === "sort" ? runSort : runMatch)(done, secs), "toolbox");
+    popup("BONUS ROUND!", kind === "sort" ? "SOCKET SORT: tap the sockets 8mm to 14mm in order, small to BIG or BIG to small (the top line tells you which), in " + secs + " seconds. They all look the same size, so read the stamp. Wrong taps and tools cost time." : "TOOL MATCH: flip the cards and find all 6 pairs of tools in " + secs + " seconds.", "START", () => (kind === "sort" ? runSort : runMatch)(done, secs), "toolbox");
     $("eyebrow").textContent = "BONUS ROUND " + n + " OF " + MAX_LEVEL / 10;
   };
   function bonusShell(title, sub, secs, onTimeout) {
@@ -620,23 +620,31 @@
     return api;
   }
   function runSort(done, secs) {
-    const api = bonusShell("BONUS: SOCKET SORT", "NEXT: tap the 8mm", secs, done), dr = api.dr;
-    const W2 = dr.clientWidth, H2 = dr.clientHeight, sizes = [8, 9, 10, 11, 12, 13, 14];
+    const down = Math.random() < 0.5, sizes = down ? [14, 13, 12, 11, 10, 9, 8] : [8, 9, 10, 11, 12, 13, 14];
+    const api = bonusShell("BONUS: SOCKET SORT", (down ? "BIG to small! " : "Small to BIG! ") + "NEXT: tap the " + sizes[0] + "mm", secs, done), dr = api.dr;
+    const W2 = dr.clientWidth, H2 = dr.clientHeight;
     const cols = 3, rows = 3, cw = W2 / cols, ch = H2 / rows, slots = [];
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) slots.push([c, r]);
     slots.sort(() => Math.random() - 0.5);
     let next = 0;
     sizes.forEach((sz, i) => {
-      const [c, r] = slots[i], w = Math.min(cw, ch / 1.2) * (0.55 + (sz - 8) * 0.04);
+      const [c, r] = slots[i], w = Math.min(cw, ch / 1.2) * 0.62; // all the same size: read the stamp, not the size
       const im = document.createElement("img");
       im.src = sz === 10 ? "socket-find-10.webp" : "socket-decoy-" + sz + ".webp";
-      im.style.cssText = "pointer-events:auto;left:" + (c * cw + (cw - w) / 2 + (Math.random() - 0.5) * cw * 0.2) + "px;top:" + (r * ch + (ch - w * 1.2) / 2 + (Math.random() - 0.5) * ch * 0.15) + "px;width:" + w + "px;transform:rotate(" + (Math.random() * 50 - 25) + "deg)";
+      im.style.cssText = "pointer-events:auto;left:" + (c * cw + (cw - w) / 2 + (Math.random() - 0.5) * cw * 0.2) + "px;top:" + (r * ch + (ch - w * 1.2) / 2 + (Math.random() - 0.5) * ch * 0.15) + "px;width:" + w + "px;transform:rotate(" + (Math.random() * 300 - 150) + "deg)";
       im.onpointerdown = (e) => {
         e.preventDefault(); if (api.over) return;
         const rr = dr.getBoundingClientRect(), x = e.clientX - rr.left, y = e.clientY - rr.top;
         if (sz === sizes[next]) { next++; sfx("power"); buzz("light"); im.style.opacity = ".25"; im.style.pointerEvents = "none"; api.pop(x, y, sz + "mm ✓", true); if (next === sizes.length) { sfx("win"); buzz("success"); api.finish(true); } else $("bSub").textContent = "NEXT: tap the " + sizes[next] + "mm"; }
         else { api.penalty(2000, x, y); api.pop(x, y + 34, "Tap " + sizes[next] + "mm next!"); }
       };
+      dr.append(im);
+    });
+    ["wrench", "nut", "bolt", "ratchet"].sort(() => Math.random() - 0.5).slice(0, 2).forEach((t, k) => {
+      const [c, r] = slots[sizes.length + k], w = Math.min(cw, ch / 1.2) * 0.8, im = document.createElement("img");
+      im.src = "tool-" + t + ".webp";
+      im.style.cssText = "pointer-events:auto;left:" + (c * cw + (cw - w) / 2) + "px;top:" + (r * ch + (ch - w) / 2) + "px;width:" + w + "px;transform:rotate(" + (Math.random() * 300 - 150) + "deg)";
+      im.onpointerdown = (e) => { e.preventDefault(); if (api.over) return; const rr = dr.getBoundingClientRect(), x = e.clientX - rr.left, y = e.clientY - rr.top; api.penalty(2000, x, y); api.pop(x, y + 34, "Not a socket!"); };
       dr.append(im);
     });
     dr.onpointerdown = null;

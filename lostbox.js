@@ -2144,7 +2144,7 @@
     for(let n=2;n<=6;n++)img("lt/bg-valley-"+n+".jpg");
     if(window.LT_LEVELS[i]?.valley)for(const set in ENG_ANIM)for(let n=1;n<=6;n++)if(set!=="boss"||n<=5)img("engine/"+set+"_"+n); // preload creature frames so none pop in mid-fight
     valleyChamber=0; valleyCalm=3; valleyFound=new Set(); valleySeen=new Set();
-    music("lostbox");
+    music(window.LT_LEVELS[i]?.valley ? "loc_valley" : "lostbox");
     if (mainDrawer(i)) levelInfo(i); // counted now, never in the middle of a run
     run = { hits: 0, kills: 0, stars: new Set(), time: 0, ta: !!ta && mainDrawer(i) };
     if (root) { root.classList.toggle("ta", run.ta); root.classList.toggle("valley-ui", !!window.LT_LEVELS[i]?.valley); }

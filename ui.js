@@ -40,8 +40,8 @@ function runBonus(done) {
   startMusic("bonus");
   const n = level / 10,
     secs = Math.max(10, 20 - n),
-    count = Math.min(46, 28 + 2 * n),
-    decoys = Math.min(14, 3 + n);
+    count = Math.min(64, 40 + 2 * n),
+    decoys = Math.min(22, 8 + n);
   const box = $("bonus"),
     dr = $("drawer");
   box.classList.remove("hidden");
@@ -49,7 +49,7 @@ function runBonus(done) {
   dr.className = "drawer";
   const W = dr.clientWidth,
     H = dr.clientHeight,
-    cols = W > H ? 6 : 4,
+    cols = W > H ? 8 : 5,
     rows = Math.ceil(count / cols),
     cw = W / cols,
     ch = H / rows,
@@ -75,7 +75,7 @@ function runBonus(done) {
         2,
         Math.min(H - h - 2, c[1] - h / 2 + bonusRand(-0.3, 0.3) * ch),
       ),
-      r = kind === "tool" ? bonusRand(-170, 170) : bonusRand(-45, 45);
+      r = bonusRand(-170, 170); // sockets spin too, so the size stamp is harder to read
     im.style.cssText =
       "left:" +
       x +

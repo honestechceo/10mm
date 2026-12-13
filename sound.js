@@ -214,6 +214,24 @@
       else {tone(attack?880:660,dead?90:440,.22,"square",.045);tone(440,dead?45:220,.18,"triangle",.06,.004,.12);}
     }catch(e){}
   };
+  // LAB 1213-A: quiet chamber ambience, crossfaded through the SFX bus.
+  let ambience=null;
+  function stopAmbience(){if(!ambience)return;const a=ambience;ambience=null;try{const t=a.c.currentTime;a.g.gain.cancelScheduledValues(t);a.g.gain.setTargetAtTime(0,t,.12);for(const n of a.nodes)n.stop(t+.7);}catch(e){}}
+  window.valleyAmbience=function(chamber){
+    if(chamber==null||!soundOn||document.hidden||!audioCtx||audioCtx.state!=="running"){stopAmbience();return;}
+    if(ambience&&ambience.chamber===chamber&&ambience.c===audioCtx)return;
+    stopAmbience();
+    try{const c=ctx();if(!c)return;const t=c.currentTime,g=c.createGain(),f=c.createBiquadFilter(),n=c.createBufferSource(),o=c.createOscillator(),og=c.createGain(),l=c.createOscillator(),lg=c.createGain();
+      const profiles=[[180,48,.025,.3],[2400,60,.018,7],[950,110,.025,2.1],[230,39,.028,.6],[720,155,.018,3],[130,33,.035,.45]];
+      const [hz,pitch,volume,rate]=profiles[chamber]||profiles[0];
+      n.buffer=nbuf;n.loop=true;f.type="lowpass";f.frequency.value=hz;f.Q.value=.7;n.connect(f).connect(g);
+      o.type=chamber===1?"triangle":"sine";o.frequency.value=pitch;og.gain.value=.16;o.connect(og).connect(g);
+      l.frequency.value=rate;lg.gain.value=hz*.23;l.connect(lg).connect(f.frequency);
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(volume,t+.65);g.connect(bus);
+      n.start();o.start();l.start();ambience={c,g,nodes:[n,o,l],chamber};
+    }catch(e){}
+  };
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)stopAmbience();});
   window.applyVolumes = function () {
     try { if (bus) bus.gain.value = 1.1 * vol("sfxVol", 1); if (musicGain && audioCtx && musicTimer) musicGain.gain.setValueAtTime(Math.max(0.0001, 0.6 * vol("musicVol", 0.8) / 0.8), audioCtx.currentTime); } catch (e) {}
   };

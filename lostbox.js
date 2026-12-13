@@ -1375,6 +1375,7 @@
   // ---------- loop ----------
   function frame(now) {
     raf = requestAnimationFrame(frame);
+    window.valleyAmbience?.(mode === 'play' && window.LT_LEVELS[lvI]?.valley && !inRoom ? valleyChamber : null);
     const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
     if (hitStop > 0 && mode === "play") { hitStop -= dt; draw(); return; }
     if (mode === "play" || mode === "respawn" || mode === "drawer" || mode === "intro" || mode === "warp") {
@@ -2253,6 +2254,7 @@
     step();
   }
   function close() {
+    window.valleyAmbience?.(null);
     open = false; cancelAnimationFrame(raf); root.classList.add("hidden"); hideCard(); grid = null;
     try { window.stopMusic && stopMusic(); } catch (e) {}
     try { window.showHome && showHome(false); } catch (e) {}

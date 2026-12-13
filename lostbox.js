@@ -1447,7 +1447,20 @@
       const y=row*T, phase=(t+b*.71+off*.13)%3, active=phase<1.25;
       if(!drawOnly){if(mode==="play"&&Math.abs(pl.x-x)<(kind==="steam"?25:30)&&pl.y>y-(kind==="steam"?105:kind==="wire"?55:12)&&pl.y<y+12){if(kind==="oil"){if(pl.ground)pl.wasSlick=true;}else if(kind==="coolant"||active)hurt({x});}continue;}
       ctx.save();ctx.translate(x,y);
-      if(kind==="oil"||kind==="coolant"){const green=kind==="coolant",g=ctx.createRadialGradient(0,-3,2,0,-3,39);g.addColorStop(0,green?"#d7ff54":"#c78b24");g.addColorStop(.5,green?"#65b920":"#593009");g.addColorStop(1,green?"#234e10":"#1b1007");ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,-3,38,8,0,0,7);ctx.fill();ctx.strokeStyle=green?"#b7f85b":"#ffcf61";ctx.beginPath();ctx.ellipse(Math.sin(t*3)*8,-4,17,2,0,0,7);ctx.stroke();for(let j=0;j<3;j++){const dy=(t*26+j*21)%60;ctx.fillStyle=green?"#8fe72b":"#b87717";ctx.beginPath();ctx.ellipse(20+j*5,dy,2,5,0,0,7);ctx.fill();}}
+      if(kind==="oil"||kind==="coolant"){
+        const coolant=kind==="coolant";
+        // Keep the spill within contiguous tiles at the same surface height.
+        const l=isSolid(cell(col-1,row))&&!isSolid(cell(col-1,row-1))?36:23;
+        const r=isSolid(cell(col+1,row))&&!isSolid(cell(col+1,row-1))?36:23;
+        const outline=()=>{ctx.beginPath();ctx.moveTo(-l,-1);ctx.bezierCurveTo(-l-1,-3,-l*.8,-5,-l*.55,-4);ctx.bezierCurveTo(-l*.32,-7,-8,-4,0,-6);ctx.bezierCurveTo(9,-7,12,-3,r*.55,-5);ctx.bezierCurveTo(r*.8,-4,r+1,-3,r,-1);ctx.bezierCurveTo(r*.65,1,r*.35,0,0,1);ctx.bezierCurveTo(-12,0,-l*.65,2,-l,-1);ctx.closePath();};
+        const g=ctx.createLinearGradient(0,-7,0,2);
+        g.addColorStop(0,coolant?"rgba(255,170,190,.85)":"#9c6021");g.addColorStop(.42,coolant?"rgba(224,55,99,.88)":"#43270e");g.addColorStop(1,coolant?"rgba(128,20,56,.95)":"#1c140d");
+        outline();ctx.fillStyle=g;ctx.fill();ctx.strokeStyle=coolant?"rgba(255,139,170,.6)":"rgba(195,125,48,.55)";ctx.lineWidth=.65;ctx.stroke();
+        ctx.save();outline();ctx.clip();
+        ctx.strokeStyle=coolant?"rgba(255,225,234,.65)":"rgba(255,204,120,.45)";ctx.lineWidth=.8;ctx.lineCap="round";
+        for(let j=0;j<3;j++){const xx=-l*.65+j*(l+r)*.24+Math.sin(t*1.3+j)*2;ctx.beginPath();ctx.moveTo(xx,-3.5+j%2);ctx.quadraticCurveTo(xx+4,-4,xx+9,-3.5+j%2);ctx.stroke();}
+        ctx.restore();
+      }
       if(kind==="wire"){for(let j=0;j<2;j++){ctx.strokeStyle="#131a22";ctx.lineWidth=11;ctx.beginPath();ctx.moveTo(j?38:-38,-3);ctx.quadraticCurveTo(j?17:-17,-42,j?8:-8,-24);ctx.stroke();ctx.strokeStyle=j?"#ef4932":"#e8bd35";ctx.lineWidth=4;ctx.stroke();}if(active){ctx.shadowColor="#38bcff";ctx.shadowBlur=14;for(let j=0;j<3;j++){ctx.strokeStyle=j===0?"#fff":"#54caff";ctx.lineWidth=j===0?2:1;ctx.beginPath();ctx.moveTo(-8,-24);for(let k=1;k<6;k++)ctx.lineTo(-8+k*3,-24+Math.sin(t*45+k*7+j)*13);ctx.lineTo(8,-24);ctx.stroke();}}}
       if(kind==="steam"){ctx.fillStyle="#52616b";ctx.fillRect(-14,-10,28,10);if(active)for(let j=0;j<8;j++){const p=(t*.8+j/8)%1;ctx.fillStyle="rgba(220,241,255,"+(.28*(1-p))+")";ctx.beginPath();ctx.ellipse(Math.sin(j*5+t*3)*p*20,-12-p*100,8+p*19,10+p*15,0,0,7);ctx.fill();}}
       ctx.restore();

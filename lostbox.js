@@ -1428,8 +1428,15 @@
       if(valleyFound.has(name))continue;
       const x=(col+.5)*T;let row=0;while(row<ROWS&&!isSolid(cell(col,row)))row++;if(row===ROWS)continue;
       const y=row*T-22;
-      if(!drawOnly){if(Math.abs(pl.x-x)<32&&Math.abs(pl.y-20-y)<48){valleyFound.add(name);toast(name+" collected · "+valleyFound.size+"/"+valleyKit.length,2.5);}continue;}
+      if(!drawOnly){if(Math.abs(pl.x-x)<32&&Math.abs(pl.y-20-y)<48){valleyFound.add(name);say("grab");haptic("light");toast(name+" collected · "+valleyFound.size+"/"+valleyKit.length,2.5);}continue;}
       if(x<cam-100||x>cam+VW()+100)continue;
+      const art=img("lt/engine/collectibles/"+name.toLowerCase().replace(/ /g,"_")+".png");
+      if(ready(art)){
+        ctx.save();ctx.translate(x,y-7+Math.sin(t*3.5+col)*3);
+        ctx.shadowColor="rgba(255,194,65,.85)";ctx.shadowBlur=8;
+        ctx.drawImage(art,-26,-26,52,52);ctx.shadowBlur=0;
+        ctx.font="bold 9px sans-serif";ctx.textAlign="center";ctx.lineWidth=3;ctx.strokeStyle="#17202a";ctx.fillStyle="#fff2b1";ctx.strokeText(name,0,-30);ctx.fillText(name,0,-30);ctx.restore();continue;
+      }
       ctx.save();ctx.translate(x,y+Math.sin(t*4)*3);ctx.shadowColor="#ffc735";ctx.shadowBlur=9;ctx.fillStyle="#172635";ctx.strokeStyle="#ffd35b";ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(-21,-18,42,36,7);ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle="#dce7ef";ctx.lineWidth=4;ctx.lineCap="round";
       if(name==="MULTIMETER"){ctx.strokeRect(-9,-12,18,24);ctx.fillStyle="#9ce59b";ctx.fillRect(-6,-9,12,7);ctx.fillStyle="#ff5d43";ctx.fillRect(-3,4,6,5);}
       else if(name==="WIRE"||name==="SEALED SPLICES"){ctx.strokeStyle="#ef7542";for(let j=-1;j<=1;j++){ctx.beginPath();ctx.moveTo(-12,j*7);ctx.lineTo(12,j*7);ctx.stroke();}}

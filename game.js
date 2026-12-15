@@ -130,6 +130,7 @@ const THEMES = [
   { key: "motoshop", name: "MOTORCYCLE GARAGE", fx: "dusk" },
   { key: "barnfind", name: "BARN FIND", fx: "dust" },
   { key: "mountain", name: "MOUNTAIN PASS", fx: "dusk" },
+  { key: "truckstop", name: "TRUCK STOP", fx: "night" },
 ];
 const MAX_LEVEL = THEMES.length * 25;
 const themeArt = {};
@@ -428,6 +429,7 @@ for (const kind of [
   "hubcap",
   "drum",
   "cone",
+  "tire",
   "battery",
 ]) {
   const im = new Image();
@@ -1479,6 +1481,7 @@ const THEME_HAZ = [
   "hubcap",
   "drum",
   "cone",
+  "tire",
   "battery",
   // levels 401-550
   "wetsign",
@@ -1496,6 +1499,7 @@ const THEME_HAZ = [
   "hubcap",
   "drum",
   "cone",
+  "tire",
 ];
 function themeIndex(l) {
   return Math.min(THEMES.length - 1, Math.floor((l - 1) / 25));

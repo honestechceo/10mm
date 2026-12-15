@@ -124,6 +124,8 @@ const THEMES = [
   // levels 551-600
   { key: "factory", name: "CAR FACTORY" },
   { key: "mobile", name: "MOBILE MECHANIC", fx: "dusk" },
+  // levels 601+
+  { key: "tireshop", name: "THE TIRE SHOP" },
 ];
 const MAX_LEVEL = THEMES.length * 25;
 const themeArt = {};
@@ -1482,6 +1484,8 @@ const THEME_HAZ = [
   // levels 551-600
   "piston",
   "creeper",
+  // levels 601+
+  "tire",
 ];
 function themeIndex(l) {
   return Math.min(THEMES.length - 1, Math.floor((l - 1) / 25));

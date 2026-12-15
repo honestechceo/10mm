@@ -171,7 +171,7 @@
     const phrases=Array.from({length:8},(_,i)=>i%4===0?lead: i%4===3?rootNotes[ch[i%4]]+"4 . . . _ _ _ _ "+rootNotes[ch[i%4]]+"5 . . . _ _ _ _":motifs[(i+(name==="neon"?1:0))%3]);
     SONGS["loc_"+name]={bpm,ch:[...ch,...ch],bars:phrases.map(bar),drums:name==="snow"?"soft":name==="valley"?"tense":"beat",arp:name==="neon",bass:[0,null,7,null,0,null,12,null,0,null,7,null,0,null,10,null]};
   }
-  const groups={garage:"garage",driveway:"street",parking:"neon",junkyard:"junk",partsstore:"street",dealership:"garage",pitlane:"race",snow:"snow",engineshop:"garage",repairshop:"street",autoparts:"street",usedcars:"street",carwash:"neon",salvage:"junk",servicecenter:"garage",evtech:"neon",gasstation:"snow",towyard:"junk",diesel:"junk",carshow:"street",dragstrip:"race",offroad:"race",factory:"junk",mobile:"street"};
+  const groups={garage:"garage",driveway:"street",parking:"neon",junkyard:"junk",partsstore:"street",dealership:"garage",pitlane:"race",snow:"snow",engineshop:"garage",repairshop:"street",autoparts:"street",usedcars:"street",carwash:"neon",salvage:"junk",servicecenter:"garage",evtech:"neon",gasstation:"snow",towyard:"junk",diesel:"junk",carshow:"street",dragstrip:"race",offroad:"race",factory:"junk",mobile:"street",tireshop:"garage",paintshop:"neon",motoshop:"street",barnfind:"valley",mountain:"snow",truckstop:"neon",dyno:"race",desert:"junk"};
   const priorStep=playStep;
   playStep=function(song,step,t,sx){
     const name=Object.keys(locationTracks).find(n=>SONGS["loc_"+n]===song);

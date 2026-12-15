@@ -5,6 +5,9 @@
 "use strict";
 (() => {
   const ITEMS = {
+    airFilter: { name: "Engine air filter", img: "svc-airfilter.webp", kind: "part" },
+    cabinFilter: { name: "Cabin air filter", img: "svc-cabinfilter.webp", kind: "part" },
+    wiperBlades: { name: "Wiper blade set", img: "svc-wipers.webp", kind: "part" },
     gloves: { name: "Mechanic gloves", img: "svc-gloves.webp", kind: "tool" },
     pan: { name: "Drain pan", img: "svc-pan.webp", kind: "tool" },
     wrenches: { name: "Wrenches", img: "svc-wrenches.webp", kind: "tool" },
@@ -41,12 +44,16 @@
     weights: { name: "Wheel weights", img: "svc-weights.webp", kind: "part" },
   };
   const JOBS = {
+    // quick maintenance jobs (from the lab): short, one part each
+    air: { name: "ENGINE AIR FILTER", short: "Air filter", needs: ["gloves", "airFilter"], secs: 20, base: 40 },
+    cabin: { name: "CABIN AIR FILTER", short: "Cabin filter", needs: ["gloves", "cabinFilter"], secs: 25, base: 50 },
+    wipers: { name: "WIPER REPLACEMENT", short: "Wiper blades", needs: ["gloves", "wiperBlades"], secs: 20, base: 40 },
     oil: { name: "OIL CHANGE", short: "Oil change", needs: ["gloves", "pan", "wrenches", "filter", "ratchet", "funnel", "oil", "ragblue", "ragred"], secs: 60 },
     brake: { name: "FRONT BRAKE JOB", short: "Brake job", needs: ["chock", "impact", "jack", "ratchet", "prybar", "compressor", "mallet", "wirebrush", "cleaner", "grease", "padlube", "torque", "rotor", "pads", "clips"], secs: 95 },
     tire: { name: "TIRE REPLACEMENT", short: "Tire job", needs: ["valvetool", "beadbreaker", "tirebar", "wirebrush", "lube", "airhose", "weighthammer", "newtire", "weights"], secs: 85 },
   };
   const tester = () => localStorage.getItem("tenmm-tester") === "1";
-  const JOB_IDS = () => ["oil", "brake", "tire"];
+  const JOB_IDS = () => ["air", "oil", "cabin", "wipers", "brake", "tire"];
 
   const load = () => { try { return JSON.parse(localStorage.getItem("tenmm-garage")) || {}; } catch (e) { return {}; } };
   const G = Object.assign({ bag: [], cart: {}, done: {} }, load());
@@ -218,13 +225,36 @@
     { say: "Stick on the inner weight", use: "weights", consume: "weights", scene: TS.bal, sayFn: (s) => "Stick on the " + s.bal.i + " oz weight (inner)", after: (s) => s.label("Stick-on weight pressed in place.") },
     { say: "Spin it again to recheck", act: "RECHECK BALANCE", scene: TS.bal, after: (s) => { s.screen(""); s.wait("Rechecking…", 1300); setTimeout(() => s.screen("OUT 0.00 oz\nIN 0.00 oz\nBALANCED ✓"), 1300); } },
   ];
+  const QUICK_STEPS = {
+    air: [
+      { say: "Put on your gloves", use: "gloves", scene: "airbox-closed.webp" },
+      { say: "Release the air box clips", act: "OPEN AIR BOX", scene: "airbox-closed.webp", next: "airbox-dirty.webp" },
+      { say: "Pull out the dirty filter", act: "REMOVE OLD FILTER", scene: "airbox-dirty.webp", next: "airbox-empty.webp" },
+      { say: "Seat the new filter in the housing", use: "airFilter", consume: "airFilter", scene: "airbox-empty.webp", next: "airbox-clean.webp" },
+      { say: "Snap the housing clips shut", act: "CLOSE AIR BOX", scene: "airbox-clean.webp", next: "airbox-closed.webp" },
+    ],
+    cabin: [
+      { say: "Put on your gloves", use: "gloves", scene: "cabin-glovebox.webp" },
+      { say: "Open the glove box and release its stops", act: "LOWER GLOVE BOX", scene: "cabin-glovebox.webp", next: "cabin-cover.webp" },
+      { say: "Unclip the filter cover", act: "OPEN FILTER COVER", scene: "cabin-cover.webp", next: "cabin-dirty.webp" },
+      { say: "Slide in the new filter, airflow arrow down", use: "cabinFilter", consume: "cabinFilter", scene: "cabin-dirty.webp", next: "cabin-clean.webp" },
+      { say: "Put the cover and glove box back", act: "REASSEMBLE", scene: "cabin-clean.webp", next: "cabin-glovebox.webp" },
+    ],
+    wipers: [
+      { say: "Put on your gloves", use: "gloves", scene: "wiper-parked.webp" },
+      { say: "Lift the wiper arms carefully", act: "LIFT ARMS", scene: "wiper-parked.webp", next: "wiper-remove.webp" },
+      { say: "Slide off the old blades", act: "REMOVE OLD BLADES", scene: "wiper-remove.webp", next: "wiper-install.webp" },
+      { say: "Click the new blades on until they lock", use: "wiperBlades", consume: "wiperBlades", scene: "wiper-install.webp" },
+      { say: "Lower the arms and test with washer fluid", act: "TEST WIPERS", scene: "wiper-install.webp", next: "wiper-finished.webp" },
+    ],
+  };
   let S = null;
   function runJob(j) {
     for (const id of JOBS[j].needs) if (!has(id)) return showGarage();
     hidePanels(); $("overlay").classList.add("hidden"); stopMusic(); state = "bonus"; startMusic("service");
     let el = $("svc");
     if (!el) { el = document.createElement("div"); el.id = "svc"; document.body.append(el); }
-    const steps = j === "oil" ? OIL_STEPS : j === "tire" ? TIRE_STEPS : BRAKE_STEPS, secs = JOBS[j].secs;
+    const steps = QUICK_STEPS[j] || (j === "oil" ? OIL_STEPS : j === "tire" ? TIRE_STEPS : BRAKE_STEPS), secs = JOBS[j].secs;
     const tools = JOBS[j].needs.slice().sort(() => Math.random() - 0.5);
     el.className = "";
     el.innerHTML = '<div class="sh"><div><b>' + JOBS[j].name + '</b><small id="sStep"></small></div><div id="sTime"></div></div><div class="bbar"><i id="sBar"></i></div>' +
@@ -359,7 +389,7 @@
         let desc;
         if (won) {
           G.done[j] = (G.done[j] || 0) + 1; save();
-          const coinsWon = (j === "oil" ? 120 : j === "tire" ? 150 : 100) + t * 3 - mistakes * 5, pts = 2000 + t * 100;
+          const coinsWon = (JOBS[j].base || (j === "oil" ? 120 : j === "tire" ? 150 : 100)) + t * (QUICK_STEPS[j] ? 1 : 3) - mistakes * 5, pts = 2000 + t * 100;
           totalCoins += Math.max(40, coinsWon); totalScore += pts;
           localStorage.setItem("tenmm-coins", totalCoins); localStorage.setItem("tenmm-score", totalScore);
           desc = JOBS[j].short + " done with " + t + "s left" + (mistakes ? " (" + mistakes + " wrong tool" + (mistakes > 1 ? "s" : "") + ")" : ", no mistakes!") + " +" + Math.max(40, coinsWon) + " coins • +" + pts + " points. " +

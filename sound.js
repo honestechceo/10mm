@@ -77,9 +77,33 @@
     pedal: () => { tone(140, 90, 0.12, "triangle", 0.12); nz(0.08, 0.05, "lowpass", 800); },
     tick: () => nz(0.02, 0.1, "bandpass", 3800, 6),
   };
+  // Premium Lab audio: short layered steel transients and original reward cues.
+  R.coin = () => { ring(880,.18,.045); tone(1320,1760,.12,"triangle",.045,.004,.025); tone(2640,2640,.12,"sine",.018,.004,.055); };
+  R.hit = () => { nz(.065,.17,"bandpass",2900,3); ring(390,.38,.065); tone(155,48,.19,"sine",.21); };
+  R.punch = () => { nz(.07,.08,"bandpass",950,1,0,2400); tone(190,58,.16,"sine",.22,.004,.035); ring(570,.18,.035,.035); };
+  R.bosshit = () => { tone(160,42,.32,"sine",.26); nz(.12,.19,"bandpass",1700,2); ring(290,.48,.065); ring(720,.22,.025,.055); };
+  R.slam = () => { tone(120,38,.38,"sine",.29); nz(.21,.19,"lowpass",850,1,0,180); ring(250,.4,.045); };
+  R.shot = () => { nz(.055,.17,"bandpass",2600,2); tone(780,210,.095,"triangle",.07); ring(1050,.18,.035,.02); };
+  R.power = () => { tone(220,880,.22,"triangle",.065); [880,1175,1760].forEach((f,i)=>tone(f,f,.19,"sine",.035,.004,.07+i*.065)); ring(660,.28,.025,.15); };
+  R.win = () => { [523.25,783.99,659.25,1046.5].forEach((f,i)=>{tone(f,f,.21,"triangle",.06,.008,i*.1);tone(f*2,f*2,.15,"sine",.018,.005,i*.1);}); [523.25,659.25,783.99,1046.5].forEach(f=>tone(f,f,.48,"sine",.025,.012,.4)); };
+  // 1212-A: layered mechanical transients, softer musical rewards.
+  R.jump=()=>{tone(190,620,.15,"triangle",.085);nz(.12,.065,"bandpass",850,1.4,0,3300);ring(740,.13,.025);};
+  R.flap=()=>{nz(.13,.075,"bandpass",1400,1,0,5200);tone(330,850,.12,"sine",.055);};
+  R.coin=()=>{const f=880*(.98+Math.random()*.04);ring(f,.23,.055);tone(f*1.5,f*2,.14,"sine",.045,.005,.035);};
+  R.warp=()=>{ring(180,.5,.06);nz(.45,.10,"bandpass",500,2,0,4200);tone(110,880,.42,"triangle",.075);tone(880,440,.22,"sine",.045,.008,.38);};
+  R.impact=()=>{for(let i=0;i<10;i++){let t=i*.047;nz(.026,.19,"bandpass",1000+Math.random()*600,2,t);tone(125,65,.04,"sawtooth",.055,.003,t);ring(540,.07,.025,t);}nz(.48,.045,"bandpass",2600,1);};
+  R.ratchet=()=>{for(let i=0;i<7;i++){let t=i*.042;nz(.015,.12,"bandpass",3600+Math.random()*900,5,t);ring(1250,.045,.025,t);}};
+  R.click=()=>{nz(.024,.19,"bandpass",3400,4);ring(1150,.13,.055);tone(180,90,.08,"sine",.1);};
+  const labLast = Object.create(null);
+  const labGap = {coin:45,hit:55,punch:55,bosshit:65,shot:45};
   window.sfx = function (type) {
-    if (!soundOn) return;
-    try { audioReady(); if (!ctx()) return; (R[type] || R.ok)(); } catch (e) {}
+    if (!soundOn || document.hidden) return;
+    try { audioReady(); if (!ctx()) return;
+      const now=performance.now(), gap=labGap[type]||0;
+      if(gap && now-(labLast[type]??-Infinity)<gap) return;
+      if(gap) labLast[type]=now;
+      (R[type] || R.ok)();
+    } catch (e) {}
   };
   // tool -> sound, used by the Service Bay when a step is done
   window.TOOL_SFX = { impact: "impact", ratchet: "ratchet", wrenches: "ratchet", torque: "click", mallet: "thud", cleaner: "spray", airhose: "hiss", valvetool: "hiss", prybar: "clank", tirebar: "clank", beadbreaker: "pop", wirebrush: "scrub", jack: "jack", chock: "thud", weighthammer: "clank", oil: "glug", compressor: "ratchet", lube: "glug", grease: "glug", padlube: "glug", rotor: "clank", pads: "clank", clips: "tick", filter: "ratchet" };
@@ -102,8 +126,57 @@
   add.bossfast = Object.assign({}, add.boss, { bpm: 186 });
   for (const k in add) { const s = add[k]; s.bars = s.lead.map(bar); s.ch = s.chords.split(" "); SONGS[k] = s; }
 
+  // Original industrial arcade arrangement: filtered guitar-like power chords and bass.
+  const oldStep=playStep;
+  function drive(f,t,d,v){
+    const c=audioCtx,o=c.createOscillator(),g=c.createGain(),lp=c.createBiquadFilter();
+    o.type="sawtooth";o.frequency.value=f;lp.type="lowpass";lp.frequency.value=1250;lp.Q.value=.7;
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(lp).connect(g).connect(musicGain);o.start(t);o.stop(t+d+.02);
+  }
+  playStep=function(song,step,t,sx){
+    if(![SONGS.title,SONGS.level,SONGS.lostbox,SONGS.boss,SONGS.bossfast].includes(song))return oldStep(song,step,t,sx);
+    const i=step&15,b=(step>>4)%song.bars.length,r=CHORD[song.ch[b%song.ch.length]],k=musicKey,L=song.bars[b][i];
+    if(L){note(midi(L.n+k),t,sx*L.len*.92,"triangle",.045);note(midi(L.n+k-12),t,sx*L.len*.9,"sine",.025);}
+    if([0,3,6,8,11,14].includes(i)){drive(midi(r[0]-12+k),t,sx*1.7,.048);drive(midi(r[0]-5+k),t,sx*1.7,.026);}
+    const bs=song.bass[i];if(bs!=null)note(midi(r[0]-12+bs+k),t,sx*.85,"triangle",.085);
+    if([0,6,8,11].includes(i))kick(t,.19);
+    if(i===4||i===12){noise(t,.11,.085,1500);noise(t,.045,.035,4800);}
+    if(i%2===0)noise(t,.035,.018,7500);
+  };
+  // 1212-B: original location-specific motifs, shared by related environments.
+  const locationTracks = {
+    garage:[124,"Am F C G","E4 _ A4 _ C5 _ E5 _ D5 _ C5 _ A4 _ G4 _"],
+    street:[118,"C G Am F","G4 _ _ E5 _ D5 _ C5 _ _ G4 _ A4 _ _ _"],
+    junk:[132,"Em Em C B","E4 _ E4 _ G4 _ B4 _ A4 _ G4 _ E4 _ D4 _"],
+    neon:[148,"Am F Dm E","A4 _ E5 _ A5 _ E5 _ C5 _ E5 _ G5 _ E5 _"],
+    race:[164,"Em C G B","E5 _ G5 _ B5 _ E6 _ D6 _ B5 _ G5 _ E5 _"],
+    valley:[112,"Dm Bb Dm A","D4 _ _ A4 _ F4 _ D5 _ _ C5 _ A4 _ _ _"],
+    snow:[104,"C Am F G","E5 . . _ G5 _ E5 _ C5 . . _ D5 _ G4 _"]
+  };
+  const motifs=["E4 _ G4 _ A4 _ C5 _ B4 _ A4 _ G4 _ E4 _","A4 _ C5 _ E5 . . _ D5 _ C5 _ A4 _ G4 _","G4 _ B4 _ D5 _ G5 _ F5 _ D5 _ B4 _ G4 _"];
+  for(const [name,[bpm,chords,lead]] of Object.entries(locationTracks)){
+    const ch=chords.split(" "), rootNotes={Am:"A",F:"F",C:"C",G:"G",Em:"E",B:"B",Dm:"D",Bb:"Bb",A:"A",E:"E"};
+    const phrases=Array.from({length:8},(_,i)=>i%4===0?lead: i%4===3?rootNotes[ch[i%4]]+"4 . . . _ _ _ _ "+rootNotes[ch[i%4]]+"5 . . . _ _ _ _":motifs[(i+(name==="neon"?1:0))%3]);
+    SONGS["loc_"+name]={bpm,ch:[...ch,...ch],bars:phrases.map(bar),drums:name==="snow"?"soft":name==="valley"?"tense":"beat",arp:name==="neon",bass:[0,null,7,null,0,null,12,null,0,null,7,null,0,null,10,null]};
+  }
+  const groups={garage:"garage",driveway:"street",parking:"neon",junkyard:"junk",partsstore:"street",dealership:"garage",pitlane:"race",snow:"snow",engineshop:"garage",repairshop:"street",autoparts:"street",usedcars:"street",carwash:"neon",salvage:"junk",servicecenter:"garage",evtech:"neon",gasstation:"snow",towyard:"junk",diesel:"junk",carshow:"street",dragstrip:"race",offroad:"race",factory:"junk",mobile:"street",tireshop:"garage",paintshop:"neon",motoshop:"street",barnfind:"valley",mountain:"snow",truckstop:"neon",dyno:"race",desert:"junk"};
+  const priorStep=playStep;
+  playStep=function(song,step,t,sx){
+    const name=Object.keys(locationTracks).find(n=>SONGS["loc_"+n]===song);
+    if(!name)return priorStep(song,step,t,sx);
+    const i=step&15,b=(step>>4)%song.bars.length,r=CHORD[song.ch[b%song.ch.length]],L=song.bars[b][i];
+    if(L)note(midi(L.n),t,sx*L.len*.92,name==="neon"?"triangle":"sine",.065);
+    const bs=song.bass[i];if(bs!=null)note(midi(r[0]-12+bs),t,sx*.85,"triangle",.075);
+    if([0,6,8,14].includes(i)&&name!=="snow"){drive(midi(r[0]-12),t,sx*1.5,.045);drive(midi(r[0]-5),t,sx*1.5,.025);}
+    if(name==="neon"&&i%2===0)note(midi(r[(i/2)%3]+12),t,sx*.7,"triangle",.025);
+    if(i===0||i===8||name==="race"&&i%4===0)kick(t,.15);
+    if(i===4||i===12)noise(t,.09,.065,1600);
+    if(i%2===0)noise(t,.025,.018,7000);
+  };
   const baseStart = window.startMusic;
   window.startMusic = function (which) {
+    if(!which||which==="level")which="loc_"+(groups[themeOf(level).key]||"garage");
     baseStart(which);
     try { if (musicGain && audioCtx) { musicGain.gain.cancelScheduledValues(audioCtx.currentTime); musicGain.gain.setValueAtTime(Math.max(0.0001, 0.6 * vol("musicVol", 0.8) / 0.8), audioCtx.currentTime); } } catch (e) {}
   };

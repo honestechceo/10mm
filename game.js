@@ -51,6 +51,7 @@ const THEMES = [
   // levels 601+
   { key: "tireshop", name: "THE TIRE SHOP" },
   { key: "paintshop", name: "PAINT & BODY SHOP" },
+  { key: "motoshop", name: "MOTORCYCLE GARAGE", fx: "dusk" },
 ];
 const MAX_LEVEL = THEMES.length * 25;
 const themeArt = {};
@@ -1210,6 +1211,7 @@ const THEME_HAZ = [
   // levels 601+
   "tire",
   "cart",
+  "hubcap",
 ];
 function themeIndex(l) {
   return Math.min(THEMES.length - 1, Math.floor((l - 1) / 25));

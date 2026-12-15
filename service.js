@@ -5,9 +5,9 @@
 "use strict";
 (() => {
   const ITEMS = {
-    airFilter: { name: "Engine air filter", img: "svc-filter.webp", kind: "part" },
-    cabinFilter: { name: "Cabin air filter", img: "svc-filter.webp", kind: "part" },
-    wiperBlades: { name: "Wiper blade set", img: "svc-ragblue.webp", kind: "part" },
+    airFilter: { name: "Engine air filter", img: "svc-airfilter.webp", kind: "part" },
+    cabinFilter: { name: "Cabin air filter", img: "svc-cabinfilter.webp", kind: "part" },
+    wiperBlades: { name: "Wiper blade set", img: "svc-wipers.webp", kind: "part" },
     gloves: { name: "Mechanic gloves", img: "svc-gloves.webp", kind: "tool" },
     pan: { name: "Drain pan", img: "svc-pan.webp", kind: "tool" },
     wrenches: { name: "Wrenches", img: "svc-wrenches.webp", kind: "tool" },

@@ -128,6 +128,7 @@ const THEMES = [
   { key: "tireshop", name: "THE TIRE SHOP" },
   { key: "paintshop", name: "PAINT & BODY SHOP" },
   { key: "motoshop", name: "MOTORCYCLE GARAGE", fx: "dusk" },
+  { key: "barnfind", name: "BARN FIND", fx: "dust" },
 ];
 const MAX_LEVEL = THEMES.length * 25;
 const themeArt = {};
@@ -1490,6 +1491,7 @@ const THEME_HAZ = [
   "tire",
   "cart",
   "hubcap",
+  "drum",
 ];
 function themeIndex(l) {
   return Math.min(THEMES.length - 1, Math.floor((l - 1) / 25));

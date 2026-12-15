@@ -21,6 +21,7 @@ Every 25 levels, the socket escapes to a new location:
 | 551–575 | Car Factory | `bg-factory.jpg` |
 | 576–600 | Mobile Mechanic | `bg-mobile.jpg` |
 | 601–625 | The Tire Shop | `bg-tireshop.jpg` |
+| 626–650 | Paint & Body Shop | `bg-paintshop.jpg` |
 
 All 8 locations now have art. Car badges and lettering were painted out of the parking garage, dealership and snowy roadside images. If one of these files is ever missing, the game falls back to the garage art with a color tint. To swap a scene, upload a new image with the same file name.
 

@@ -132,6 +132,7 @@ const THEMES = [
   { key: "mountain", name: "MOUNTAIN PASS", fx: "dusk" },
   { key: "truckstop", name: "TRUCK STOP", fx: "night" },
   { key: "dyno", name: "DYNO TUNING BAY" },
+  { key: "desert", name: "DESERT HIGHWAY", fx: "dust" },
 ];
 const MAX_LEVEL = THEMES.length * 25;
 const themeArt = {};
@@ -432,6 +433,7 @@ for (const kind of [
   "cone",
   "tire",
   "piston",
+  "hubcap",
   "battery",
 ]) {
   const im = new Image();
@@ -1485,6 +1487,7 @@ const THEME_HAZ = [
   "cone",
   "tire",
   "piston",
+  "hubcap",
   "battery",
   // levels 401-550
   "wetsign",
@@ -1504,6 +1507,7 @@ const THEME_HAZ = [
   "cone",
   "tire",
   "piston",
+  "hubcap",
 ];
 function themeIndex(l) {
   return Math.min(THEMES.length - 1, Math.floor((l - 1) / 25));

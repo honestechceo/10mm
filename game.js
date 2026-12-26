@@ -866,6 +866,17 @@ function popup(title, desc, button, callback, art) {
   state = "stopped";
   hidePanels();
   setArt(art || "hero");
+  if(ngRoadside){
+    const i=NG_ROADSIDE.findIndex(m=>m.name===ngRoadside.name);
+    const file=["fuel","jump","lockout","spare","battery","tire"][i];
+    if(file){
+      const picture=document.createElement("img");
+      picture.src=file+".webp?v=1226";
+      picture.alt=ngRoadside.name;
+      picture.style.cssText="display:block;width:min(100%,280px);height:auto;max-height:115px;object-fit:contain;margin:0 auto;border-radius:9px";
+      $("menuArt").replaceChildren(picture);
+    }
+  }
   $("menuLevels").style.display = "none";
   $("menuShop").style.display = "none";
   $("eyebrow").textContent = "LEVEL " + level + " • " + themeOf(level).name;

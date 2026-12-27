@@ -82,6 +82,7 @@ const canvas = document.getElementById("scene"),
   H = 460,
   ground = 373,
   $ = (id) => document.getElementById(id);
+window.PressArt?.bind(ctx);
 const garageScenes = [
   "garage-art-1.jpg",
   "garage-art-2.jpg",
@@ -140,6 +141,7 @@ function themeOf(l) {
   return THEMES[Math.min(THEMES.length - 1, Math.floor((l - 1) / 25))];
 }
 function loadTheme(t) {
+  if(window.PressArt)return;
   if (themeArt[t.key]) return;
   // panoramas are big: keep only the current location (and the next one) in memory
   for (const k in themeArt) if (k !== t.key && k !== themeOf(Math.min(MAX_LEVEL, level + 1)).key) { themeArt[k].src = ""; delete themeArt[k]; }
@@ -293,7 +295,7 @@ for (const [key, src] of Object.entries({
   im.onload = () => {
     if (ngBootReady && state !== "running") ngSafeRender();
   };
-  im.src = src;
+  im.src = src + (key==="bench"||key==="cart"?"?v=2":"");
   im.onerror = () => {
     if (src.endsWith(".webp") && !im.datasetFallback) {
       im.datasetFallback = "1";
@@ -398,7 +400,7 @@ for (const [key, src] of Object.entries({
   im.onload = () => {
     if (ngBootReady && state !== "running") ngSafeRender();
   };
-  im.src = src;
+  im.src = src + (src.startsWith("toolbox-")?"?v=2":"");
   heroSprites[key] = im;
 }
 const toolSprites = {};
@@ -437,7 +439,7 @@ for (const kind of [
   "battery",
 ]) {
   const im = new Image();
-  im.src = "tool-" + kind + ".webp";
+  im.src = "tool-" + kind + ".webp" + (kind==="cart"?"?v=2":"");
   im.onerror = () => {
     if (!im.datasetFallback) {
       im.datasetFallback = "1";
@@ -563,6 +565,7 @@ function ngTireRepair(){
  const [title,target]=steps[step];popup(title,"Select the appropriate component or action. Mistakes: "+mistakes,"",()=>{},"hero");$("go").style.display="none";$("eyebrow").textContent="JAV • TIRE SERVICE • "+(step+1)+"/"+steps.length;
  const board=document.createElement("div");board.id="ngTireBoard";board.style.cssText="width:min(100%,360px);margin:5px auto;background:#17252f;border:2px solid #9aabb8;border-radius:12px;padding:4px;box-sizing:border-box";
  board.innerHTML='<svg viewBox="0 0 360 128" style="width:100%;max-height:128px" aria-hidden="true"><rect x="104" y="6" width="152" height="116" rx="34" fill="#111921" stroke="#8293a0" stroke-width="3"/><rect x="137" y="9" width="86" height="110" rx="10" fill="#34424e"/><path d="M151 10v108m29-108v108m29-108v108" stroke="#111921" stroke-width="6"/><path d="M137 28l86 15m-86 13l86 15m-86 13l86 15" stroke="#111921" stroke-width="4"/><circle cx="'+(sidewall?119:181)+'" cy="64" r="9" fill="'+(step>=5&&!sidewall?'#65d48e':'#f3b84f')+'" stroke="#f9e4b2" stroke-width="2"/><path d="M'+(sidewall?119:181)+' 59v10" stroke="#17232e" stroke-width="3"/><text x="53" y="64" fill="#c7d7e3" font-size="12" text-anchor="middle">SIDEWALL</text><text x="305" y="64" fill="#c7d7e3" font-size="12" text-anchor="middle">TREAD</text></svg>';
+ if(window.PressArt)redJob(board,5,sidewall?"Damage on outer sidewall":"Damage in central tread");
  const controls=document.createElement("div");controls.style.cssText="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px";
  const choices=[["inspect","Inspect"],["tread","Tread"],["sidewall","Sidewall"],["refer","Reject unsafe repair"],["assess","Assess tread damage"],["recover","Arrange recovery"],["temporary","Verify temporary option"],["service","Simulate service"],["pressure","Pressure check"],["handoff","Customer handoff"]];
  const groups=[["inspect","service"],["tread","sidewall"],["refer","assess"],["recover","temporary"],["service","recover"],["pressure","service"],["handoff","service"]];
@@ -582,6 +585,7 @@ function ngFinalRoadsideRepair(){
  popup(titles[step],"Mistakes: "+mistakes,"",()=>{},"hero");$("go").style.display="none";$("eyebrow").textContent="JAV • VEHICLE LOCKOUT • "+(step+1)+"/4";
  const board=document.createElement("div");board.id="ngLockBoard";board.style.cssText="width:min(100%,360px);margin:5px auto;background:#17252f;border:2px solid #9aabb8;border-radius:12px;padding:8px;box-sizing:border-box";
  board.innerHTML='<svg viewBox="0 0 360 100" style="width:100%;max-height:100px" aria-hidden="true"><path d="M22 85V45L70 35L105 9H220L260 35L325 48V85Z" fill="#c18b36" stroke="#101c26" stroke-width="4"/><path d="M83 35L110 15H157V35Z M165 15H215L245 35H165Z" fill="#badce9" stroke="#263b49" stroke-width="3"/><circle cx="77" cy="83" r="15" fill="#141b22" stroke="#80909e" stroke-width="3"/><circle cx="275" cy="83" r="15" fill="#141b22" stroke="#80909e" stroke-width="3"/><rect x="155" y="45" width="50" height="34" rx="6" fill="#263746" stroke="#e8c15d" stroke-width="2"/><path d="M171 57v-5a9 9 0 0 1 18 0v5" stroke="#e8c15d" stroke-width="3" fill="none"/><rect x="168" y="57" width="24" height="15" rx="3" fill="'+(step===3?'#65d48e':'#e8c15d')+'"/></svg>';
+ if(window.PressArt)redJob(board,2,"Access verification");
  const controls=document.createElement("div");controls.style.cssText="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px";
  const glyph={circle:"●",triangle:"▲",square:"■",diamond:"◆"};
  if(step===2){const hint=document.createElement("p");hint.style.cssText="color:#ffe4a0;text-align:center;font:bold 18px system-ui;margin:4px";hint.textContent="SERVICE TOKEN "+(matched+1)+"/4: "+glyph[sequence[matched]];board.append(hint);}
@@ -602,6 +606,7 @@ function ngBatteryRepair(){
  const board=document.createElement("div");board.id="ngBatteryBoard";board.style.cssText="position:relative;width:min(100%,360px);aspect-ratio:2/1;margin:5px auto;background:#17252f;border:2px solid #9aabb8;border-radius:12px;overflow:hidden";
  const present=step!==5,negative=step<2||step>=9,positive=step<3||step>=8,hold=step<4||step>=7;
  board.innerHTML='<svg viewBox="0 0 360 180" style="width:100%;height:100%" aria-hidden="true"><rect x="66" y="32" width="228" height="133" rx="12" fill="#101921" stroke="#758b9b" stroke-width="4"/><rect x="80" y="48" width="200" height="104" rx="7" fill="#283846"/>'+(present?'<rect x="92" y="53" width="176" height="95" rx="8" fill="'+(step>=6?'#3c596b':'#4b4d52')+'" stroke="#bac9d3" stroke-width="3"/><rect x="107" y="83" width="146" height="42" rx="4" fill="#16242e"/><text x="180" y="102" fill="#f0d28b" text-anchor="middle" font-size="15" font-weight="bold">'+(step>=6?'NEW BATTERY':'OLD BATTERY')+'</text><text x="180" y="117" fill="#c4d3df" text-anchor="middle" font-size="11">12V</text><circle cx="116" cy="62" r="13" fill="#bd343c" stroke="#f6b2b2" stroke-width="2"/><circle cx="244" cy="62" r="13" fill="#101820" stroke="#a3b1bd" stroke-width="2"/><path d="M109 62h14m-7-7v14M237 62h14" stroke="white" stroke-width="2"/>':'<text x="180" y="103" fill="#a9c0cf" text-anchor="middle" font-size="16">EMPTY BATTERY TRAY</text>')+(positive?'<path d="M25 22Q65 16 116 62" stroke="#ee4952" stroke-width="8" fill="none"/>':'')+(negative?'<path d="M335 22Q295 16 244 62" stroke="#080e14" stroke-width="8" fill="none"/>':'')+(hold?'<rect x="86" y="130" width="188" height="12" rx="3" fill="#b9c5cf" stroke="#465965" stroke-width="2"/>':'')+'</svg>';
+ if(window.PressArt)redJob(board,4,!present?"Battery removed":(positive?"Positive on":"Positive off")+" • "+(negative?"Negative on":"Negative off")+" • "+(hold?"Secured":"Loose"));
  const points=[["prepare","Prepare",12,13],["positive","Positive +",32,34],["negative","Negative −",68,34],["battery",present?"Battery":"Install battery",50,57],["hold","Hold-down",50,78],["verify","Verify",88,13]];
  for(const [id,label,x,y] of points){const b=document.createElement("button");b.type="button";b.textContent=label;b.style.cssText="position:absolute;left:"+x+"%;top:"+y+"%;transform:translate(-50%,-50%);min-height:30px;padding:4px 6px;border:1px solid #e8c15d;border-radius:7px;background:#182633ed;color:white;font:bold 10px system-ui;touch-action:manipulation";b.onclick=()=>{if(ngRoadside!==mission||paid||!board.isConnected)return;if(id===target){step++;next();}else{mistakes++;$("details").textContent="Incorrect component. Try again. Mistakes: "+mistakes;}};board.append(b);}
  $("details").insertAdjacentElement("afterend",board);const exit=$("menuExtra");exit.style.display="";exit.textContent="HEADQUARTERS";exit.onclick=()=>{clear();ngRoadsideExit();showMenu();};return;}
@@ -620,6 +625,7 @@ function ngSpareRepair(){
  board=document.createElement("div");board.dataset.ngRepair="1";board.style.cssText="position:relative;width:min(100%,360px);aspect-ratio:2/1;margin:5px auto;background:#17252f;border:2px solid #9aabb8;border-radius:12px;overflow:hidden";
  const raised=step>=5&&step<=7,removed=step===6,spare=step>=7,y=raised?12:0;
  board.innerHTML='<svg viewBox="0 0 360 180" style="width:100%;height:100%" aria-hidden="true"><rect y="146" width="360" height="34" fill="#46515a"/><g transform="translate(0,-'+y+')"><path d="M20 112V66L65 53L95 22H218L257 53L303 64V112Z" fill="#397f85" stroke="#101c26" stroke-width="4"/><path d="M78 53L103 29H153V53Z M161 29H213L241 53H161Z" fill="#badce9" stroke="#263b49" stroke-width="3"/><circle cx="78" cy="113" r="32" fill="#141b22" stroke="#80909e" stroke-width="3"/><circle cx="78" cy="113" r="17" fill="#b8c6cf"/>'+(removed?'<circle cx="246" cy="113" r="17" fill="#aab9c5" stroke="#344550" stroke-width="4"/>':'<ellipse cx="246" cy="'+(spare?113:118)+'" rx="32" ry="'+(spare?32:27)+'" fill="#141b22" stroke="#80909e" stroke-width="3"/><circle cx="246" cy="113" r="18" fill="#b8c6cf"/>')+'<circle cx="246" cy="113" r="6" fill="#475866"/><path d="M246 101v4m11 5l-4 2m0 10l-4-4m-12 4l4-4m-7-8l4 2" stroke="#28333d" stroke-width="4"/></g>'+(step>=2?'<path d="M34 146h23v-19Z M98 146h23l-23-19Z" fill="#e6b64b" stroke="#573e1a" stroke-width="2"/>':'')+(step>=4?'<path d="M160 146h55m-49-3l43-'+(raised?40:28)+'m-43 0l43 '+(raised?40:28)+'m-48-'+(raised?40:28)+'h54" stroke="#c7d3dc" stroke-width="5" fill="none"/>':'')+(step<7?'<circle cx="326" cy="117" r="25" fill="#151c23" stroke="#aab8c4" stroke-width="3"/><circle cx="326" cy="117" r="12" fill="#aab8c4"/>':'')+'</svg>';
+ if(window.PressArt)redJob(board,3,(raised?"Raised":"Lowered")+" • "+(removed?"Wheel off":spare?"Spare mounted":"Flat mounted"));
  const points=[["secure","Secure",15,12],["chock","Chocks",21,82],["lug","Lug nuts",68,49],["point","Lift point",49,59],["jack","Jack",51,84],["wheel","Wheel",68,71],["spare","Spare",90,65]];
  for(const [id,label,x,y] of points){const b=document.createElement("button");b.type="button";b.textContent=label;b.style.cssText="position:absolute;left:"+x+"%;top:"+y+"%;transform:translate(-50%,-50%);min-height:30px;padding:4px 5px;border:1px solid #e8c15d;border-radius:7px;background:#182633ed;color:white;font:bold 10px system-ui;touch-action:manipulation";b.onclick=()=>{if(ngRoadside!==mission||paid||!b.isConnected)return;if(id===target){step++;next()}else{mistakes++;$("details").textContent="Incorrect component. Mistakes: "+mistakes;}};board.append(b);}
  $("details").insertAdjacentElement("afterend",board);const exit=$("menuExtra");exit.style.display="";exit.textContent="HEADQUARTERS";exit.onclick=()=>{clear();$("go").style.display="";ngRoadsideExit();showMenu();};}
@@ -634,6 +640,7 @@ function ngJumpRepair(){
  const [title,target]=steps[step];popup(title,"Tap the correct component. Mistakes: "+mistakes,"",()=>{},"hero");$("go").style.display="none";$("eyebrow").textContent="JAV • JUMP START • "+(step+1)+"/"+steps.length;
  const board=document.createElement("div");board.id="ngJumpBoard";board.style.cssText="position:relative;width:min(100%,360px);aspect-ratio:2/1;margin:5px auto;background:#17252f;border:2px solid #9aabb8;border-radius:12px;overflow:hidden";
  board.innerHTML='<svg viewBox="0 0 360 180" style="width:100%;height:100%" aria-hidden="true"><rect x="20" y="48" width="150" height="105" rx="9" fill="#333f4c" stroke="#b6c6d2" stroke-width="3"/><rect x="25" y="60" width="140" height="14" fill="#667785"/><rect x="39" y="32" width="27" height="24" rx="4" fill="#ce3940"/><rect x="126" y="32" width="27" height="24" rx="4" fill="#161b22"/><path d="M45 44h15m-7-7v14M132 44h15" stroke="white" stroke-width="3"/><rect x="45" y="90" width="100" height="34" rx="4" fill="#18242f"/><text x="95" y="112" fill="#e9d39b" text-anchor="middle" font-size="16" font-weight="bold">12V BATTERY</text><rect x="230" y="65" width="105" height="88" rx="12" fill="#a52832" stroke="#d0d8df" stroke-width="3"/><rect x="250" y="78" width="65" height="23" rx="3" fill="#101b23"/><text x="282" y="94" fill="#9be9b1" text-anchor="middle" font-size="13">'+(step===4?'ON':'OFF')+'</text><circle cx="282" cy="124" r="13" fill="#263745" stroke="#e8c15d" stroke-width="2"/><path d="M282 115v9m-5-6a7 7 0 1 0 10 0" stroke="white" fill="none" stroke-width="2"/><rect x="181" y="37" width="32" height="25" rx="5" fill="#aab8c2" stroke="#394b58" stroke-width="3"/><path d="M187 49h20m-16 5h12m-8 5h4" stroke="#24343f" stroke-width="2"/>'+(step>=2&&step<=6?'<path d="M240 72Q190 5 52 43" fill="none" stroke="#f04b51" stroke-width="5"/>':'')+(step>=3&&step<=5?'<path d="M326 72Q310 12 197 49" fill="none" stroke="#101318" stroke-width="6"/>':'')+'</svg>';
+ if(window.PressArt)redJob(board,1,step>=3&&step<=5?"Both leads attached":step>=2&&step<=6?"Positive lead attached":"Leads disconnected");
  const points=[["positive","Positive",14,24],["negative","Negative",39,24],["ground","Ground",55,27],["inspect","Inspect",27,61],["power","Power",78,69]];
  for(const [id,label,x,y] of points){const b=document.createElement("button");b.type="button";b.textContent=label;b.style.cssText="position:absolute;left:"+x+"%;top:"+y+"%;transform:translate(-50%,-50%);min-height:32px;padding:4px 6px;border:1px solid #e8c15d;border-radius:7px;background:#182633e8;color:white;font:bold 10px system-ui;touch-action:manipulation";b.onclick=()=>{if(ngRoadside!==mission||paid||!board.isConnected)return;if(id===target){step++;next();}else{mistakes++;$("details").textContent="Incorrect component. Try again. Mistakes: "+mistakes;}};board.append(b);}
  $("details").insertAdjacentElement("afterend",board);const exit=$("menuExtra");exit.style.display="";exit.textContent="HEADQUARTERS";exit.onclick=()=>{cleanup();ngRoadsideExit();showMenu();};return;}
@@ -650,6 +657,7 @@ function ngFuelRepair(){
  function next(){if(ngRoadside!==mission||paid)return;clear();if(step<steps.length){const [title,target]=steps[step];popup(title,"Tap the correct component. Mistakes: "+mistakes,"",()=>{},"hero");$("go").style.display="none";$("eyebrow").textContent="JAV • FUEL DELIVERY • "+(step+1)+"/"+steps.length;
  const board=document.createElement("div");board.id="ngFuelBoard";board.style.cssText="position:relative;width:min(100%,360px);aspect-ratio:2/1;margin:5px auto;background:#17252f;border:2px solid #9aabb8;border-radius:12px;overflow:hidden";
  board.innerHTML='<svg viewBox="0 0 360 180" style="width:100%;height:100%" aria-hidden="true"><rect y="145" width="360" height="35" fill="#47545e"/><path d="M8 120V65L55 48L85 23H180L210 53L225 64V120Z" fill="#a83040" stroke="#101c26" stroke-width="4"/><path d="M66 48L90 29H132V48Z M139 29H175L197 48H139Z" fill="#badce9" stroke="#263b49" stroke-width="3"/><circle cx="50" cy="120" r="25" fill="#141b22" stroke="#80909e" stroke-width="3"/><circle cx="50" cy="120" r="12" fill="#b8c6cf"/><circle cx="185" cy="120" r="25" fill="#141b22" stroke="#80909e" stroke-width="3"/><circle cx="185" cy="120" r="12" fill="#b8c6cf"/><rect x="170" y="65" width="31" height="27" rx="5" fill="'+(step>=4&&step<6?'#101820':'#c25159')+'" stroke="#e4c6c8" stroke-width="2"/><circle cx="185" cy="78" r="7" fill="#222c35"/><rect x="238" y="84" width="47" height="55" rx="5" fill="#c93139" stroke="#f4a5a5" stroke-width="2"/><path d="M247 84V72H270V84 M275 84l12-13" stroke="#f4a5a5" stroke-width="5" fill="none"/><text x="261" y="118" text-anchor="middle" fill="white" font-size="11">GAS</text><rect x="300" y="84" width="47" height="55" rx="5" fill="#d5ae43" stroke="#f7df91" stroke-width="2"/><path d="M309 84V72H332V84" stroke="#f7df91" stroke-width="5" fill="none"/><text x="323" y="118" text-anchor="middle" fill="#18242e" font-size="10">DIESEL</text>'+(step>=5?'<rect x="15" y="155" width="330" height="10" rx="5" fill="#65d48e"/>':'')+'</svg>';
+ if(window.PressArt)redJob(board,0,"Fuel delivery");
  const points=[["secure","Secure",13,12],["spec","Fuel spec",41,12],["cap","Fuel cap",52,44],["gas","Gasoline",72,64],["diesel","Diesel",90,64],["fill","Deliver fuel",72,87],["verify","Verify",88,12]];
  for(const [id,label,x,y] of points){const b=document.createElement("button");b.type="button";b.textContent=label;b.style.cssText="position:absolute;left:"+x+"%;top:"+y+"%;transform:translate(-50%,-50%);min-height:30px;padding:4px 5px;border:1px solid #e8c15d;border-radius:7px;background:#182633ed;color:white;font:bold 10px system-ui;touch-action:manipulation";b.onclick=()=>{if(ngRoadside!==mission||paid||!board.isConnected)return;if(id===target){step++;next();}else{mistakes++;$("details").textContent="Incorrect action. Try again. Mistakes: "+mistakes;}};board.append(b);}
  $("details").insertAdjacentElement("afterend",board);const exit=$("menuExtra");exit.style.display="";exit.textContent="HEADQUARTERS";exit.onclick=()=>{clear();ngRoadsideExit();showMenu();};return;}
@@ -662,9 +670,10 @@ function ngFuelRepair(){
 }
 function ngRoadsideExit(){if(ngRoadside){level=ngRoadside.previous;ngRoadside=null;document.querySelectorAll("[data-ng-repair],#ngArrivalPanel,#ngJumpBoard,#ngBatteryBoard,#ngFuelBoard,#ngTireBoard,#ngLockBoard").forEach(el=>el.remove());$("go").style.display="";ngHideEquipmentHUD();}}
 function ngRoadsideStatus(){if(!ngRoadside)return;const count=coins.filter(c=>c.equipment&&c.taken).length;$("tip").textContent=ngRoadside.name+" | Equipment "+count+"/"+ngRoadside.kit.length;ngEquipmentHUD();}
-function ngEquipmentHUD(){let hud=document.getElementById("ngEquipmentHUD");if(!ngRoadside||state!=="running"){if(hud)hud.hidden=true;return;}if(!hud){hud=document.createElement("div");hud.id="ngEquipmentHUD";hud.style.cssText="display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:4px;pointer-events:none;max-width:100%;box-sizing:border-box";$("tip").insertAdjacentElement("afterend",hud);}hud.hidden=false;hud.style.display="flex";hud.replaceChildren();for(const name of ngRoadside.kit){const done=coins.some(c=>c.equipment===name&&c.taken);const chip=document.createElement("span");chip.style.cssText="display:inline-flex;align-items:center;gap:3px;border:1px solid "+(done?"#70df9b":"#a3aebb")+";background:"+(done?"#164b32":"#192632")+";color:#fff;border-radius:5px;padding:2px 4px;font:bold 10px system-ui";const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg"),p=document.createElementNS(ns,"path");svg.setAttribute("viewBox","0 0 56 56");svg.setAttribute("width","19");svg.setAttribute("height","19");p.setAttribute("d",NG_EQUIPMENT_ART[name]||"");p.setAttribute("fill","none");p.setAttribute("stroke",done?"#8af5ad":"#ffe4a0");p.setAttribute("stroke-width","4");p.setAttribute("stroke-linejoin","round");svg.append(p);chip.append(svg,document.createTextNode((done?"✓ ":"")+name));hud.append(chip);}if(ngRoadside.kit.every(name=>coins.some(c=>c.equipment===name&&c.taken)))$("tip").textContent="KIT COMPLETE • REACH CUSTOMER";}
+function ngEquipmentHUD(){let hud=document.getElementById("ngEquipmentHUD");if(!ngRoadside||state!=="running"){if(hud)hud.hidden=true;return;}if(!hud){hud=document.createElement("div");hud.id="ngEquipmentHUD";hud.style.cssText="display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:4px;pointer-events:none;max-width:100%;box-sizing:border-box";$("tip").insertAdjacentElement("afterend",hud);}hud.hidden=false;hud.style.display="flex";hud.replaceChildren();for(const name of ngRoadside.kit){const done=coins.some(c=>c.equipment===name&&c.taken);const chip=document.createElement("span");chip.style.cssText="display:inline-flex;align-items:center;gap:3px;border:1px solid "+(done?"#70df9b":"#a3aebb")+";background:"+(done?"#164b32":"#192632")+";color:#fff;border-radius:5px;padding:2px 4px;font:bold 10px system-ui";const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg"),p=document.createElementNS(ns,"path");svg.setAttribute("viewBox","0 0 56 56");svg.setAttribute("width","19");svg.setAttribute("height","19");p.setAttribute("d",NG_EQUIPMENT_ART[name]||"");p.setAttribute("fill","none");p.setAttribute("stroke",done?"#8af5ad":"#ffe4a0");p.setAttribute("stroke-width","4");p.setAttribute("stroke-linejoin","round");svg.append(p);chip.append(window.PressArt?kitIcon(name):svg,document.createTextNode((done?"✓ ":"")+name));hud.append(chip);}if(ngRoadside.kit.every(name=>coins.some(c=>c.equipment===name&&c.taken)))$("tip").textContent="KIT COMPLETE • REACH CUSTOMER";}
 function ngHideEquipmentHUD(){const hud=document.getElementById("ngEquipmentHUD");if(hud){hud.hidden=true;hud.style.display="none";}}
 function createLevel() {
+  window.RedlineGame?.reset();
   loadTheme(themeOf(level));
   if (level > 1) loadTheme(themeOf(Math.min(MAX_LEVEL, level + 1)));
   flakes = [];
@@ -770,6 +779,19 @@ function createLevel() {
             ? "land on the tool cart"
             : "roll under the " + destinations[(level - 1) % 4].toLowerCase());
   if (window.FX) FX.levelBuilt();
+  if(ngRoadside && window.PressArt){
+    const equipment=coins.filter(c=>c.equipment);
+    for(const p of powerups){
+      if(!equipment.some(c=>Math.abs(c.x-p.x)<125))continue;
+      const origin=p.x;
+      for(let offset=40;offset<world;offset+=40){
+        const spot=[origin+offset,origin-offset].find(x=>x>250&&x<world-320&&
+          equipment.every(c=>Math.abs(x-c.x)>=125)&&
+          powerups.every(other=>other===p||Math.abs(x-other.x)>=100));
+        if(spot!==undefined){p.x=spot;break}
+      }
+    }
+  }
 }
 function start() {
   continued = false;
@@ -855,7 +877,7 @@ function ngCustomerArrival(){
  popup(missing.length?"EQUIPMENT MISSING":"CUSTOMER REACHED",missing.length?"Collect every required item before starting service.":"All required equipment collected. Ready to begin "+mission.name.toLowerCase()+".",missing.length?"RETRY ROUTE":"BEGIN REPAIR",()=>{if(ngRoadside!==mission)return;document.getElementById("ngArrivalPanel")?.remove();if(missing.length){start.retry=true;start();}else repairs[mission.name]();},"win");
  $("eyebrow").textContent="JAV • "+mission.name.toUpperCase();
  const panel=document.createElement("div");panel.id="ngArrivalPanel";panel.style.cssText="display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:6px auto;max-width:100%;pointer-events:none";
- for(const name of mission.kit){const done=!missing.includes(name),chip=document.createElement("span");chip.style.cssText="display:inline-flex;align-items:center;gap:4px;padding:4px 6px;border-radius:6px;border:1px solid "+(done?"#72dc9a":"#ff8b84")+";background:"+(done?"#174b34":"#59272b")+";color:white;font:bold 11px system-ui";const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg"),p=document.createElementNS(ns,"path");svg.setAttribute("viewBox","0 0 56 56");svg.setAttribute("width","22");svg.setAttribute("height","22");p.setAttribute("d",NG_EQUIPMENT_ART[name]||"");p.setAttribute("fill","none");p.setAttribute("stroke","#ffe4a0");p.setAttribute("stroke-width","4");svg.append(p);chip.append(svg,document.createTextNode((done?"✓ ":"✕ ")+name));panel.append(chip);}
+ for(const name of mission.kit){const done=!missing.includes(name),chip=document.createElement("span");chip.style.cssText="display:inline-flex;align-items:center;gap:4px;padding:4px 6px;border-radius:6px;border:1px solid "+(done?"#72dc9a":"#ff8b84")+";background:"+(done?"#174b34":"#59272b")+";color:white;font:bold 11px system-ui";const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg"),p=document.createElementNS(ns,"path");svg.setAttribute("viewBox","0 0 56 56");svg.setAttribute("width","22");svg.setAttribute("height","22");p.setAttribute("d",NG_EQUIPMENT_ART[name]||"");p.setAttribute("fill","none");p.setAttribute("stroke","#ffe4a0");p.setAttribute("stroke-width","4");svg.append(p);chip.append(window.PressArt?kitIcon(name):svg,document.createTextNode((done?"✓ ":"✕ ")+name));panel.append(chip);}
  $("details").insertAdjacentElement("afterend",panel);
  const extra=$("menuExtra");extra.style.display="";extra.textContent="HEADQUARTERS";extra.onclick=()=>{panel.remove();ngRoadsideExit();showMenu();};
 }
@@ -1841,6 +1863,15 @@ function powerIcon(t, x, y) {
 }
 function ngRoadsideVehicle(x){
  const n=NG_ROADSIDE.findIndex(m=>m.name===ngRoadside.name),flat=n===3||n===5,hood=n===1||n===4;
+ if(window.PressArt){
+  const width=330,height=PressArt.height('customers',n,width);
+  if(height){
+   ctx.save();ctx.fillStyle='rgba(0,0,0,.42)';ctx.beginPath();ctx.ellipse(x+120,ground,158,8,0,0,7);ctx.fill();ctx.restore();
+   PressArt.cell(ctx,['customers',n],x-45,ground-height+2,width,height);
+   label(ngRoadside.name.toUpperCase()+" • CUSTOMER",x+120,ground-height-27);
+   return
+  }
+ }
  ctx.save();ctx.translate(x-20,ground);const colors=["#b92d3e","#307cb1","#e1a43c","#387f78","#8b5ca9","#c16c39"];
  ctx.fillStyle="#17212b";ctx.beginPath();ctx.ellipse(140,1,142,9,0,0,Math.PI*2);ctx.fill();
  const body=ctx.createLinearGradient(0,-105,0,-15);body.addColorStop(0,"#e5edf4");body.addColorStop(.27,colors[n]||colors[0]);body.addColorStop(1,"#263344");
@@ -1871,6 +1902,13 @@ function destination(x) {
     return;
   }
   let type = (level - 1) % 4;
+  if(type===2&&window.PressArt){
+    const i=Math.floor((level-1)/4)%8,id=i<6?'fleet':'customers',n=i<6?i:(i-6)*2;
+    const h=PressArt.height(id,n,360);
+    if(PressArt.cell(ctx,[id,n],x-60,ground-h+2,360,h)){
+      label("ROLL UNDER",x+120,ground-h-26);return;
+    }
+  }
   if (type === 1 || type === 2 || type === 3) {
     const im =
       finishSprites[
@@ -2319,14 +2357,19 @@ window.labAtmosphere = (() => {
     g.restore();
   };
 })();
+const sunsetRoute = new Image();
+sunsetRoute.src="roadside.webp";
 function ngDrawRoadsideBackground(){
- const mode=NG_ROADSIDE.findIndex(m=>m.name===ngRoadside.name),top=-Math.max(OFF,275),h=ground-top;
- const dusk=mode===1||mode===4,sky=ctx.createLinearGradient(0,top,0,ground);
- sky.addColorStop(0,dusk?"#263958":"#397fb8");sky.addColorStop(1,dusk?"#e9a06c":"#c4e9f4");ctx.fillStyle=sky;ctx.fillRect(0,top,W,H-top);
- ctx.fillStyle=dusk?"#465268":"#719b91";ctx.beginPath();ctx.moveTo(0,ground-65);for(let x=-100;x<W+150;x+=50)ctx.lineTo(x,ground-120-35*Math.sin((x+scroll*.07)/110));ctx.lineTo(W,ground);ctx.lineTo(0,ground);ctx.fill();
- const urban=mode===2||mode===4,spacing=urban?130:105,offset=(scroll*.24)%spacing;
- for(let i=-1;i<Math.ceil(W/spacing)+2;i++){const x=i*spacing-offset;ctx.save();ctx.translate(x,ground-45);if(urban){const bh=85+((i+Math.floor(scroll*.24/spacing)+10000)%3)*28;ctx.fillStyle="#344b60";ctx.strokeStyle="#213244";ctx.lineWidth=3;ctx.fillRect(0,-bh,100,bh);ctx.strokeRect(0,-bh,100,bh);ctx.fillStyle=dusk?"#ffcf7c":"#a6d6e8";for(let y=-bh+12;y<-10;y+=22)for(let j=12;j<90;j+=24)ctx.fillRect(j,y,13,12);}else{ctx.fillStyle="#654c37";ctx.fillRect(40,-45,10,45);ctx.fillStyle="#285b4b";ctx.strokeStyle="#183e35";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(45,-115);ctx.lineTo(8,-30);ctx.lineTo(82,-30);ctx.closePath();ctx.fill();ctx.stroke();}ctx.restore();}
- ctx.fillStyle="#71816a";ctx.fillRect(0,ground-45,W,45);ctx.fillStyle="#9da6a8";ctx.fillRect(0,ground-12,W,12);ctx.fillStyle="#343d49";ctx.fillRect(0,ground,W,H-ground+30);ctx.fillStyle="#e5e9eb";ctx.fillRect(0,ground+4,W,3);ctx.fillStyle="#eac15b";for(let x=-(scroll*.8)%120;x<W;x+=120)ctx.fillRect(x,ground+27,66,4);
+ const top=-Math.max(OFF,275),h=(ground-top)/.81,w=Math.ceil(h*1.5);
+ if(!sunsetRoute.naturalWidth){return}
+ const shift=scroll*.21+w*.24, first=Math.floor(shift/w);
+ for(let i=first;i<=first+Math.ceil(W/w);i++){
+   ctx.save();
+   ctx.translate(Math.round(i*w-shift)+(i%2?w:0),top);
+   if(i%2)ctx.scale(-1,1);
+   ctx.drawImage(sunsetRoute,0,0,w,h);
+   ctx.restore();
+ }
 }
 function drawGarageBackground() {
   if(ngRoadside){ngDrawRoadsideBackground();return;}
@@ -2467,14 +2510,35 @@ function drawEscapeTrail() {
   ctx.restore();
 }
 const NG_EQUIPMENT_ART={"Fuel container":"M12 16h27v30H12z M18 16V8h15v8 M39 19l8-8 5 5-13 13 M18 24l15 15 M33 24L18 39","Jump pack":"M9 15h38v30H9z M18 15V9h20v6 M30 20l-10 13h9l-4 9 13-15H28","Gloves":"M14 44V26l-6-9 5-4 8 10V9h5v13V6h5v16V9h5v15l5-9 5 3-4 20-8 6z","Multimeter":"M14 5h28v45H14z M19 10h18v12H19z M28 28a7 7 0 1 0 0 14a7 7 0 1 0 0-14 M28 35l4-5","Lockout kit":"M8 17h40v30H8z M20 17V9h16v8 M8 30h40 M24 27h8v7h-8z","Jack":"M5 45h46 M10 42l32-29 M14 13l32 29 M8 13h40 M28 8v5 M28 27h23","Chocks":"M5 43h22V19z M30 43h21V19z","Lug wrench":"M9 9l38 38 M47 9L9 47 M5 5l8 8 M43 43l8 8 M43 13l8-8 M5 51l8-8","Torque wrench":"M12 44l27-27 M7 39l10 10 M39 5a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M39 10v8","Pressure gauge":"M28 5a17 17 0 1 0 0 34a17 17 0 1 0 0-34 M28 22l9-8 M28 39v12","Battery":"M6 17h44v30H6z M12 17V9h9v8 M35 17V9h9v8 M12 30h12 M18 24v12 M33 30h11","Ratchet":"M12 46l24-25 M36 5a10 10 0 1 0 0 20a10 10 0 1 0 0-20 M32 11h8v8h-8z","Sockets":"M7 21h12v26H7z M22 13h12v34H22z M37 5h12v42H37z M7 26h12 M22 18h12 M37 10h12","Plug kit":"M7 15h42v34H7z M7 15l6-8h30l6 8 M16 25h24 M16 33h24 M16 41h24","Pliers":"M12 48l14-25 M44 48L30 23 M26 23L15 7l9 2 4 10 4-10 9-2-11 16 M28 22v5","Inflator":"M8 18h33v29H8z M14 18V9h21v9 M41 28q12 0 12 14v7 M17 26h15v12H17z"};
+
 const ngEquipmentPaths={};
-function ngDrawEquipment(name,x,y){ctx.save();ctx.translate(x,y);const g=ctx.createRadialGradient(-7,-9,2,0,0,23);g.addColorStop(0,"#b33b38");g.addColorStop(1,"#481019");ctx.fillStyle=g;ctx.strokeStyle="#ffd36c";ctx.lineWidth=2;ctx.shadowColor="#ffcb56";ctx.shadowBlur=8;ctx.beginPath();ctx.arc(0,0,22,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.save();ctx.translate(-15,-15);ctx.scale(30/56,30/56);ctx.strokeStyle="#fff0c8";ctx.lineWidth=4;ctx.lineCap="round";ctx.lineJoin="round";if(NG_EQUIPMENT_ART[name]&&typeof Path2D!=="undefined"){const p=ngEquipmentPaths[name]||(ngEquipmentPaths[name]=new Path2D(NG_EQUIPMENT_ART[name]));ctx.stroke(p);}ctx.restore();ctx.fillStyle="#111820";ctx.fillRect(-34,24,68,12);ctx.fillStyle="#fff";ctx.font="bold 9px sans-serif";ctx.textAlign="center";ctx.fillText(name,0,33,66);ctx.restore();}
+function kitIndex(name){return Object.keys(NG_EQUIPMENT_ART).indexOf(name)}
+function kitIcon(name){
+ const canvas=document.createElement('canvas');
+ canvas.width=canvas.height=72;
+ canvas.style.cssText='width:23px;height:23px;display:block;flex:none';
+ const draw=()=>PressArt.cell(canvas.getContext('2d'),['rescue',kitIndex(name)],0,0,72,72);
+ if(!draw())window.addEventListener('load',draw,{once:true});
+ return canvas;
+}
+
+function ngDrawEquipment(name,x,y){
+ if(window.PressArt){
+  ctx.save();ctx.translate(x,y);
+  ctx.shadowColor='#ffbf29';ctx.shadowBlur=12;
+  ctx.fillStyle='#082427';ctx.strokeStyle='#ffca45';ctx.lineWidth=3;
+  ctx.beginPath();ctx.arc(0,0,34,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.shadowBlur=0;
+  PressArt.cell(ctx,['rescue',kitIndex(name)],-29,-29,58,58);
+  ctx.restore();label(name.toUpperCase(),x,y-64);return;
+ }
+ctx.save();ctx.translate(x,y);const g=ctx.createRadialGradient(-7,-9,2,0,0,23);g.addColorStop(0,"#b33b38");g.addColorStop(1,"#481019");ctx.fillStyle=g;ctx.strokeStyle="#ffd36c";ctx.lineWidth=2;ctx.shadowColor="#ffcb56";ctx.shadowBlur=8;ctx.beginPath();ctx.arc(0,0,22,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.save();ctx.translate(-15,-15);ctx.scale(30/56,30/56);ctx.strokeStyle="#fff0c8";ctx.lineWidth=4;ctx.lineCap="round";ctx.lineJoin="round";if(NG_EQUIPMENT_ART[name]&&typeof Path2D!=="undefined"){const p=ngEquipmentPaths[name]||(ngEquipmentPaths[name]=new Path2D(NG_EQUIPMENT_ART[name]));ctx.stroke(p);}ctx.restore();ctx.fillStyle="#111820";ctx.fillRect(-34,24,68,12);ctx.fillStyle="#fff";ctx.font="bold 9px sans-serif";ctx.textAlign="center";ctx.fillText(name,0,33,66);ctx.restore();}
 function render() {
   // mirror levels flip the whole scene left-to-right
   ctx.setTransform(window.mirrorOn ? -1 : 1, 0, 0, 1, window.mirrorOn ? W : 0, 0);
   ctx.clearRect(0, 0, W, CH);
   ctx.translate(0, OFF);
-  drawGarageBackground();
+  if (!window.RedlineGame?.bay()) {drawGarageBackground();window.RedlineGame?.printScene();}
   for (const o of obstacles) {
     let x = o.x - scroll;
     if (x < -110 || x > W + 120) continue;
@@ -2505,6 +2569,7 @@ function render() {
     if (cx < -30 || cx > W + 30) continue;
     const cy = c.y + Math.sin(frames * 0.09 + c.x) * 2;
     if(c.equipment){ngDrawEquipment(c.equipment,cx,cy);continue;}
+    if(window.RedlineGame){RedlineGame.token(cx,cy);continue;}
     if (coinSprite.complete && coinSprite.naturalWidth) {
       const sq = Math.abs(Math.cos(frames * 0.06 + c.x * 0.01));
       ctx.drawImage(
@@ -2577,8 +2642,8 @@ function render() {
       ctx.save();
       ctx.globalAlpha = 0.98;
       if (chase === "hand") {
-        ctx.drawImage(im, hx - 128, hy - 6, 215, 108);
-        if (chasePulse > 0.55) {
+        if(window.PressArt)ctx.drawImage(im,hx-44,hy-6,136,108);else ctx.drawImage(im, hx - 128, hy - 6, 215, 108);
+        if (!window.PressArt && chasePulse > 0.55) {
           ctx.save();
           ctx.translate(hx + 75, hy + 48);
           ctx.rotate(-0.55 * chasePulse);
@@ -2647,7 +2712,7 @@ function render() {
     ctx.restore();
   }
   // the upright Runner (runner.js) or the rolling socket; both use the same hitbox
-  if (!(window.Runner && Runner.active() && Runner.draw(ctx))) {
+  if (!(window.Runner && Runner.active() && Runner.draw(ctx)) && !window.RedlineGame?.run()) {
     ctx.save();
     ctx.translate(player.x, player.y);
     if (!ngStarter()) ctx.rotate(Math.sin(player.angle) * 0.22);
@@ -2673,6 +2738,7 @@ function render() {
     ctx.restore();
   }
   if (window.FX) FX.drawOver();
+  window.RedlineGame?.draw();
 
   ctx.fillStyle = "#ffcb43";
   ctx.fillRect(
@@ -2783,11 +2849,11 @@ function tick(t) {
       if(c.equipment){sfx("power");ngRoadsideStatus();continue;}
       runCoins++;
       if (window.FX) runCoins += FX.coinBonus();
-      runScore += 100;
+      const earned=window.RedlineGame?.coin()||100;runScore += earned;
       sfx("power");
       $("coinsCount").textContent = totalCoins + runCoins;
       $("scoreCount").textContent = totalScore + runScore;
-      $("tip").textContent = "+100 POINTS! 10MM COIN!";
+      $("tip").textContent = "+"+earned+" POINTS! 10MM COIN!";
     }
   }
   for (const p of powerups) {
@@ -2936,12 +3002,13 @@ function tick(t) {
     $("scoreCount").textContent = totalScore;
     $("distance").textContent = "100%";
     const equipmentReward = ngEquipmentReward(level);
+    if(level===MAX_LEVEL) localStorage.setItem("tenmm-finale","1");
     best = Math.max(best, Math.min(MAX_LEVEL, level + 1));
     localStorage.setItem("tenmm-escape-best", best);
     localStorage.setItem("tenmm-escape-current", Math.min(MAX_LEVEL, level + 1));
     render();
     popup(
-      "ESCAPED!",
+      level===MAX_LEVEL ? "THE GREAT ESCAPE!" : "ESCAPED!",
       "You " +
         (goalMode === "drawer"
           ? "jumped into the open drawer"
@@ -2959,7 +3026,7 @@ function tick(t) {
         (runCoins === 1 ? "" : "s") +
         " • +" +
         (runScore + 500) +
-        " points." + equipmentReward,
+        " points." + (window.RedlineGame?.summary()||"") + equipmentReward,
       level % 10 === 0
         ? "BONUS ROUND!"
         : level === MAX_LEVEL
@@ -2967,7 +3034,8 @@ function tick(t) {
           : "NEXT LEVEL",
       () => {
         const go = () => {
-          level = level === MAX_LEVEL ? 1 : level + 1;
+          if(level===MAX_LEVEL){showFinale();return;}
+          level++;
           start();
         };
         if (level % 10 === 0) bonusIntro(go);
@@ -3031,10 +3099,10 @@ function showStory() {
     showTutorial();
   };
   const scenes = [
-    ["glove", "A mechanic reaches for the 10mm socket…"],
-    ["hero", "…but this socket has other plans. It rolls away!"],
-    ["danger", "Tools, a magnet and a grabbing glove stand in its way."],
-    ["toolbox", "Can the 10mm vanish into the garage before it gets caught?"],
+    ["glove", "Last job of the night. LJ reaches for his trusty 10mm."],
+    ["hero", "“I quit!” Ten knots his scarf, kicks the drawer open and bolts."],
+    ["danger", "Zoe hits the retrieval switch. The whole shop wakes up."],
+    ["toolbox", "Beat the claw to the hiding spot. Nobody puts Ten back in the box."],
   ];
   let index = 0;
   function next() {
@@ -3045,6 +3113,7 @@ function showStory() {
       return;
     }
     setArt(scenes[index][0]);
+    $("menuArt").dataset.scene=index;
     $("eyebrow").textContent = "THE STORY • " + (index + 1) + "/4";
     $("message").textContent = "THE GREAT ESCAPE";
     $("details").textContent = scenes[index][1];
@@ -3066,8 +3135,8 @@ function showTutorial() {
   $("eyebrow").textContent = "HOW TO PLAY";
   $("message").textContent = "LEARN THE ESCAPE";
   $("details").textContent =
-    "Tap JUMP (or anywhere on the garage). Tap once to jump, again to double jump. A quick third tap unlocks Flappy-style flying until you land. Avoid the overhead magnet. Collect glowing power-ups, avoid tools, and reach the hiding place. The first three levels are shorter and easier.";
-  $("go").textContent = "START LEVEL 1";
+    "Tap to jump. Tap twice to jump higher, or three times fast to fly. " + (window.classicEdition ? "Collect coins for 100 points each. " : "Chain coins within 2 seconds to score up to 5×. ") + "Dodge the tools and hit the hiding spot!";
+  $("go").textContent = "START LEVEL " + level;
   $("go").onclick = () => {
     tutorialSeen = true;
     localStorage.setItem("tenmm-tutorial", "yes");
@@ -3166,6 +3235,7 @@ const ICON = {
     "</svg>",
 };
 function setArt(x) {
+  delete $("menuArt").dataset.scene; $("menuArt").dataset.kind=x;
   const runner = window.Runner && Runner.active(), skinSrc = () => (runner ? (x === "win" ? "lt/u-victory.webp" : "lt/u-idle_01.webp") : ngStarter() ? ngPortrait(equippedSkin(), x === "win" ? "victory" : "idle") : skinArt());
   const el = $("menuArt"),
     img = (src, st) =>
@@ -3178,7 +3248,7 @@ function setArt(x) {
     h =
       img("chaser-magnet.webp", "width:110px") +
       img(skinSrc(), "width:130px;margin-top:-6px;transform:rotate(-14deg)");
-  else if (x === "toolbox") h = img("toolbox-open.webp", "width:170px");
+  else if (x === "toolbox") h = img("toolbox-open.webp?v=2", "width:170px");
   else if (x === "danger")
     h =
       '<div style="display:flex;align-items:center;justify-content:center;gap:10px">' +
@@ -3190,7 +3260,7 @@ function setArt(x) {
     h =
       '<div style="display:flex;align-items:center;justify-content:center;gap:6px">' +
       img(
-        "tool-" + x.slice(5) + ".webp",
+        "tool-" + x.slice(5) + ".webp" + (x.slice(5)==="cart"?"?v=2":""),
         "width:" +
           ([
             "tool:meter",
@@ -3918,6 +3988,7 @@ async function showOlderSaves() {
 }
 function resetProgress() {
   for (const k of [
+    "tenmm-finale",
     "tenmm-escape-current",
     "tenmm-escape-best",
     "tenmm-coins",
@@ -4548,10 +4619,17 @@ window.addEventListener("orientationchange", () => setTimeout(fitCanvas, 250));
 ngBootReady=true;
 applyLayout();
 createLevel();
-showMenu.intro = true;
+showMenu.intro = false;
 if (document.readyState === "loading")
   document.addEventListener("DOMContentLoaded", () => showMenu());
 else showMenu();
 fitCanvas();
 requestAnimationFrame(fitCanvas);
 try { applySkin(); } catch (e) {}
+function redJob(board,n,status){
+ board.classList.add("jobBoard");
+ board.querySelector('svg')?.remove();
+ const banner=document.createElement("div");banner.className="serviceStrip";
+ banner.style.backgroundPosition=(n%2)*100+"% "+Math.floor(n/2)*50+"%";
+ const label=document.createElement("b");label.textContent=status;banner.append(label);board.prepend(banner);
+}

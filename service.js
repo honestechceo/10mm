@@ -157,7 +157,7 @@
     if (tester()) { for (const j of JOB_IDS()) for (const id of JOBS[j].needs) if (!has(id)) addItem(id); }
     for (const j of JOB_IDS()) {
       const job = JOBS[j], card = document.createElement("div");
-      card.className = "gjob";
+      card.className = "gjob";card.dataset.job=j;
       card.innerHTML = "<b>" + job.name + "</b><span>" + (G.done[j] ? "Done " + G.done[j] + "× • " : "") + job.secs + " seconds on the clock</span><div class='gitems'>" +
         job.needs.map((id) => '<i class="' + (has(id) ? "got" : "") + '"><img src="' + ITEMS[id].img + '" alt=""><em>' + ITEMS[id].name + "</em></i>").join("") + "</div>";
       const b = document.createElement("button");
@@ -243,6 +243,31 @@
     cabin:[{say:"Open the glove box and release its stops",act:"LOWER GLOVE BOX",scene:"cabin-glovebox.webp",next:"cabin-cover.webp"},{say:"Release the filter cover",act:"OPEN FILTER COVER",scene:"cabin-cover.webp",next:"cabin-dirty.webp"},{say:"Remove the dirty filter",act:"REMOVE OLD FILTER",scene:"cabin-dirty.webp"},{say:"Install the new filter following the airflow arrow",use:"cabinFilter",consume:"cabinFilter",scene:"cabin-dirty.webp",next:"cabin-clean.webp"},{say:"Refit the cover and glove box",act:"REASSEMBLE",scene:"cabin-clean.webp",next:"cabin-glovebox.webp"}],
     wipers:[{say:"Lift the wiper arms carefully",act:"LIFT ARMS",scene:"wiper-parked.webp",next:"wiper-remove.webp"},{say:"Release the old blades",act:"REMOVE OLD BLADES",scene:"wiper-remove.webp"},{say:"Fit the new blades until locked",use:"wiperBlades",consume:"wiperBlades",scene:"wiper-install.webp"},{say:"Lower the arms and test with washer fluid",act:"TEST WIPERS",scene:"wiper-install.webp",next:"wiper-finished.webp"}]
   };
+  const panels=new Map();
+  function registerPanels(name,files,cols,rows){
+    const sheet=new Image();
+    sheet.src='service-'+name+'.webp';
+    files.forEach((file,i)=>panels.set(file,{sheet,i,cols,rows,name}));
+  }
+  if(window.PressArt){
+    registerPanels('tire',Object.values(TS),3,3);
+    registerPanels('brake',Array.from({length:11},(_,i)=>BP(i+1)),3,4);
+    registerPanels('routine','airbox-closed airbox-dirty airbox-empty airbox-clean cabin-glovebox cabin-cover cabin-dirty cabin-clean wiper-parked wiper-remove wiper-install wiper-finished'.split(' ').map(s=>s+'.webp'),3,4);
+  }
+  function servicePanel(el,src){
+    const panel=panels.get(src);
+    el.dataset.scene=src;
+    if(!panel){el.src=src;return}
+    const {sheet,i,cols,rows,name}=panel;
+    const draw=()=>{
+      if(el.dataset.scene!==src||!sheet.naturalWidth)return;
+      const w=sheet.naturalWidth/cols,h=sheet.naturalHeight/rows;
+      const cv=document.createElement('canvas');cv.width=540;cv.height=360;
+      cv.getContext('2d').drawImage(sheet,(i%cols)*w+6,Math.floor(i/cols)*h+6,w-12,h-12,0,0,540,360);
+      el.src=cv.toDataURL('image/webp',.94);el.classList.add('printed')
+    };
+    if(sheet.naturalWidth)draw();else{el.src=src;sheet.addEventListener('load',draw,{once:true})}
+  }
   function runJob(j) {
     const consumed=[];
     for (const id of JOBS[j].needs) if (!has(id)) return showGarage();
@@ -255,8 +280,19 @@
     el.innerHTML = '<div class="sh"><div><b>' + JOBS[j].name + '</b><small id="sStep"></small></div><div id="sTime"></div></div><div class="bbar"><i id="sBar"></i></div>' +
       '<div class="sscene" id="sScene"><img id="sImg" alt=""><div id="sBrk"><i class="hub"></i><img class="rotor" src="brk-rotor.webp" alt=""><img class="bracket" src="brk-bracket.webp" alt=""><img class="clips" src="brk-clips.webp" alt=""><img class="pads" src="brk-pads.webp" alt=""><img class="caliper" src="brk-caliper.webp" alt=""><img class="wheel" src="brk-wheel.webp" alt=""></div><img id="sCar" class="scar" alt=""><img id="sJack" class="sjack" src="tool-floorjack.webp" alt=""><img id="sPan" class="span" src="svc-pan.webp" alt=""><img id="sFunnel" class="sfunnel" src="svc-funnel.webp" alt=""><img id="sDip" class="sdip" alt=""><div id="sTap" class="stap"></div><div id="sLabel" class="slabel"></div><div id="sMeter" class="smeter"><i></i><span>MAX</span><span>MIN</span></div><button id="sAct" class="sact"></button><div id="sWait" class="swait"><span></span><i></i></div><div id="sScreen" class="sscreen"></div><div id="sPsi" class="spsi"><b>0</b><small>PSI</small></div><div id="sHold" class="swait"><span></span><i></i></div></div>' +
       '<div class="stray"><div class="sl">TOOL BAG</div><div class="srow" id="sBag"></div><div class="sl">TOOL CART</div><div class="srow" id="sCartRow"></div></div>';
+    if(j==="oil"){
+      const cap=document.createElement("img");
+      if(window.PressArt){
+        $("sScene").classList.add("redOil");
+        $("sPan").src="oil-drain.svg";
+        $("sPan").insertAdjacentHTML("afterend",'<div id="oilFlow"></div>');
+        const motor=new Image();motor.src="motor.webp";
+      }
+      cap.src=window.PressArt?"oil-lid.svg":"scene-engine-closed.webp";cap.id="oilCapLayer";cap.alt="";
+      $("sImg").after(cap);
+    }
     // the brake job zooms in on a blue sedan with its wheel off, so start with that same sedan
-    const carSrc = j === "oil" ? "car-" + (1 + (level % 7)) + ".webp" : "car-7.webp";
+    const carSrc = j === "oil" ? "car-" + (1 + (level % 7)) + ".webp" : window.PressArt ? "car-4.webp" : "car-7.webp";
     $("sCar").src = carSrc;
     $("sScene").classList.toggle("floor", j === "tire");
     for (const id of tools) {
@@ -286,13 +322,24 @@
         const k = Math.min(box.width / nw, box.height / nh), iw = nw * k, ih = nh * k, ox = (box.width - iw) / 2, oy = (box.height - ih) / 2;
         // the balancer's monitor sits at these fractions of the picture
         Object.assign(sc.style, { left: ox + iw * 0.195 + "px", top: oy + ih * 0.25 + "px", width: iw * 0.24 + "px", height: ih * 0.18 + "px" });
+        if(window.PressArt)Object.assign(sc.style,{left:'12%',top:'19%',width:'34%',height:'26%',fontSize:'clamp(8px,2.25vw,13px)'});
         sc.textContent = t; sc.classList.toggle("on", !!t); sc.classList.toggle("ok", t.includes("✓")); },
       wait: (t, ms) => { busy = true; const w = $("sWait"); w.querySelector("span").textContent = t; w.classList.add("on"); w.querySelector("i").style.transition = "none"; w.querySelector("i").style.transform = "scaleX(0)"; void w.offsetWidth; w.querySelector("i").style.transition = "transform " + ms + "ms linear"; w.querySelector("i").style.transform = "scaleX(1)"; setTimeout(() => { w.classList.remove("on"); busy = false; }, ms); },
     };
     function setScene(src) {
       const isCar = src === "car", isBrk = src === "brk";
       $("sScene").classList.toggle("carview", isCar); $("sScene").classList.toggle("brkview", isBrk);
-      if (!isCar && !isBrk) $("sImg").src = src;
+      if(j==="oil"){
+        const closed=src==="scene-engine-closed.webp";
+        $("sScene").classList.toggle("capped",closed);
+        if(closed)src="scene-engine-open.webp";
+        const draining=src==="scene-draining.webp";
+        if(window.PressArt){
+          $("sScene").classList.toggle("draining",draining);
+          src=src==="scene-engine-open.webp"?"motor.webp":"sump.webp";
+        }else if(draining)S.showPan(false);
+      }
+      if (!isCar && !isBrk) servicePanel($("sImg"),src);
     }
     function nextStep() {
       i++;
@@ -306,14 +353,14 @@
       if (st.scene !== TS.bal) S.screen("");
       const tap = $("sTap"), act = $("sAct"), meter = $("sMeter");
       tap.className = "stap"; act.className = "sact"; meter.classList.toggle("on", !!st.pour);
-      if (st.tap) { const [x, y, w, h] = st.tap; Object.assign(tap.style, { left: x * 100 + "%", top: y * 100 + "%", width: w * 100 + "%", height: h * 100 + "%" }); tap.className = "stap on"; }
+      if (st.tap) { const [x, y, w, h] = window.PressArt && j==="oil"?[.60,.365,.18,.26]:st.tap; Object.assign(tap.style, { left: x * 100 + "%", top: y * 100 + "%", width: w * 100 + "%", height: h * 100 + "%" }); tap.className = "stap on"; }
       if (st.check) { act.textContent = "CHECK DIPSTICK"; act.className = "sact on"; }
       if (st.pump) { pumps = 0; act.textContent = "PUMP BRAKE PEDAL"; act.className = "sact on"; }
       if (st.act) { act.textContent = st.act; act.className = "sact on"; }
       $("sDip").classList.toggle("on", !!st.check);
     }
     function done(st) {
-      if (st.consume) { consumed.push({id:st.consume,source:consumePart(st.consume)}); const b = el.querySelector('.stool[data-id="' + st.consume + '"]'); if (b) b.classList.add("used"); }
+      if (st.consume && !consumed.some(item=>item.id===st.consume)) { consumed.push({id:st.consume,source:consumePart(st.consume)}); const b = el.querySelector('.stool[data-id="' + st.consume + '"]'); if (b) b.classList.add("used"); }
       sfx((window.TOOL_SFX && TOOL_SFX[st.use]) || (st.pump ? "pedal" : "ok")); if (st.use && window.TOOL_SFX && TOOL_SFX[st.use]) setTimeout(() => sfx("ok"), 380); buzz("light"); pop("✓", true);
       if (st.next) setScene(st.next);
       if (st.after) st.after(S);

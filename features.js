@@ -533,9 +533,13 @@
     box.innerHTML = "";
     for (const u of UPG) {
       const lv = upLvl(u.id), card = document.createElement("div");
-      card.className = "upg";
+      card.className = "upg";card.dataset.upgrade=u.id;
       card.innerHTML = "<b>" + u.name + "</b><span>" + u.desc + (lv ? " • now " + u.val[lv] : "") + "</span><em>" + "■".repeat(lv) + "<i>" + "■".repeat(u.max - lv) + "</i></em>";
       const b = document.createElement("button");
+      if(window.PressArt){
+        const meter=card.querySelector("em");meter.textContent="Tier "+lv+" / "+u.max;
+        meter.style.setProperty("--filled",(100*lv/u.max)+"%");
+      }
       if (lv >= u.max) { b.textContent = "MAXED"; b.disabled = true; b.className = "no"; }
       else {
         const c = u.cost[lv];

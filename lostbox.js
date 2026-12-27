@@ -52,7 +52,7 @@
   // where the cap sits across each frame (0..1 of its width): frames are drawn so the head stays put and only arms and legs move
   const CREW_AX = {"lj-run_05": 0.624, "zoe-run_05": 0.614, "lj-attack": 0.626, "lj-double_jump": 0.491, "lj-fall": 0.655, "lj-hurt": 0.284, "lj-idle_01": 0.559, "lj-idle_02": 0.527, "lj-jump": 0.63, "lj-land": 0.695, "lj-run_01": 0.627, "lj-run_02": 0.628, "lj-run_03": 0.671, "lj-run_04": 0.667, "lj-victory": 0.413, "zoe-attack": 0.316, "zoe-double_jump": 0.519, "zoe-fall": 0.578, "zoe-hurt": 0.412, "zoe-idle_01": 0.585, "zoe-idle_02": 0.595, "zoe-jump": 0.601, "zoe-land": 0.665, "zoe-run_01": 0.617, "zoe-run_02": 0.681, "zoe-run_03": 0.661, "zoe-run_04": 0.658, "zoe-victory": 0.521};
   const frSet = () => CREW_FR[ltChar()] || FR;
-  function preload() {
+  function preload() { if(window.PressArt)img("secret.webp");
     Object.values(FR).flat().forEach(img);
     const cf = CREW_FR[ltChar()]; if (cf) { Object.values(cf).flat().forEach(img); img(ltChar() + "-attack"); }
     "t-square t-redbox t-bench t-crate drum qblock usedblk spring pan tire jack creeper toolcart gear hoist screw nut filter magnet coin pu-speed pu-slow pu-magnet pu-spring pu-shield drawer0 drawer1 drawer2 drawer3 chest lift-l star warp warpback chest-gold pu-torque pu-air pu-pound pu-wrench pu-lucky pu-heart wrench fx-air fx-pound pu-mech mech-pickup mech-impact mech-idle1 mech-idle2 mech-walk1 mech-walk2 mech-walk3 mech-walk4 mech-jump mech-wind mech-punch mech-hit mech-break bl-ground bl-wall bl-beam bl-conveyor bl-crusher bl-slick bl-engine bl-gremlin bl-bat bl-lift".split(" ").forEach(img);
@@ -118,7 +118,7 @@
       '<button class="hmP" data-k="P" aria-label="Punch"><b>PUNCH</b></button><button class="hmK" data-k="K" aria-label="Kick"><b>KICK</b></button><button class="hmJ" data-k="J" aria-label="Jump"><b>JUMP</b></button></div></div></div>' +
       '<div class="ltcard hidden" id="ltCard"></div>';
     document.body.append(root);
-    cv = root.querySelector("#ltc"); ctx = cv.getContext("2d"); card = root.querySelector("#ltCard");
+    cv = root.querySelector("#ltc"); ctx = cv.getContext("2d"); window.PressArt?.bind(ctx); card = root.querySelector("#ltCard");
     ["Hp", "Name", "Coins", "Stars", "Pow", "Msg"].forEach((k) => (hud[k] = root.querySelector("#lt" + k)));
     root.querySelector("#ltPause").onclick = () => pauseMenu();
     // Touch: every finger is tracked by where it is right now, so sliding a thumb from ◀ to ▶
@@ -283,7 +283,7 @@
     spawnPlayer();
     tipsSeen = new Set();
     hud.Name.textContent = roomRows ? "SECRET ROOM" : L.train ? "TRAINING DRAWER" : L.valley ? L.name : L.custom ? "CUSTOM · " + (L.name || "MY LEVEL") : L.hidden ? "HIDEOUT · " + L.name : "DRAWER " + (i + 1) + " · " + L.name;
-    bgImg = img(roomRows ? "room-bg" : BG[L.bg] || "bg-garage.jpg");
+    bgImg = img(roomRows ? (window.PressArt ? "secret.webp" : "room-bg") : BG[L.bg] || "bg-garage.jpg");
     BL = L.bg === "backlot" && !roomRows;
     inRoom = !!roomRows; starHud(); bagHud();
     timeScale = 1; chase = null; t = 0;
@@ -345,6 +345,7 @@
   }
   function leaveRoom() {
     if (!stash) return;
+    if(window.PressArt){msgT=0;hud.Msg.classList.remove("on");}
     const keep = { hp, pow }, S = stash; stash = null;
     ({ grid, W, ents, movers, crumbles, boss, arena, blockKw, startPos, cp, chase } = S);
     inRoom = false;
@@ -1563,10 +1564,12 @@
     ctx.setTransform(scale * zoom, 0, 0, scale * zoom, 0, 0);
     ctx.translate(0, oy);
     // background panorama with parallax
-    if (ready(bgImg)) {
+    if(!inRoom && window.PressArt?.toolbox(ctx,window.LT_LEVELS[lvI]?.valley?"valley":window.LT_LEVELS[lvI]?.bg,cam,-oy,vw,H+oy,valleyChamber)){
+      ctx.fillStyle="rgba(0,25,28,.32)";ctx.fillRect(0,-oy,vw,H+oy);
+    } else if (ready(bgImg)) {
       // the panorama's own floor line (~76% down) sits behind our ground (row 11), and it's
       // dimmed so nothing in the background reads as something you can touch
-      const valley = window.LT_LEVELS[lvI]?.valley;
+      const valley = !inRoom && window.LT_LEVELS[lvI]?.valley;
       const bh = (H + oy) * (valley ? 1 : 1.11), bw = (bgImg.naturalWidth / bgImg.naturalHeight) * bh;
       if(valley){
         const section=valleyChamber;
@@ -1575,7 +1578,7 @@
         const paint=(im)=>{if(!ready(im))im=bgImg;const w=Math.max(vw,im.naturalWidth/im.naturalHeight*bh);const progress=Math.max(0,Math.min(1,(cam+vw/2-section*80*T)/(80*T)));ctx.drawImage(im,-(w-vw)*progress,-oy,w,bh);};
         paint(scene);
       }else{let bx = -(cam * 0.35) % bw;for (; bx < vw; bx += bw) ctx.drawImage(bgImg, bx, -oy, bw, bh);}
-      if (!valley) { ctx.save(); ctx.globalCompositeOperation = "saturation"; ctx.fillStyle = inRoom ? "rgba(128,128,128,.3)" : "rgba(128,128,128,.55)"; ctx.fillRect(0, -oy, vw, H + oy); ctx.restore();
+      if (window.PressArt && inRoom){ctx.fillStyle="rgba(1,25,27,.32)";ctx.fillRect(0,-oy,vw,H+oy)} else if (!valley) { ctx.save(); ctx.globalCompositeOperation = "saturation"; ctx.fillStyle = inRoom ? "rgba(128,128,128,.3)" : "rgba(128,128,128,.55)"; ctx.fillRect(0, -oy, vw, H + oy); ctx.restore();
       ctx.fillStyle = inRoom ? "rgba(14,8,4,.5)" : "rgba(10,16,28,.64)"; ctx.fillRect(0, -oy, vw, H + oy); }
     }
     if(window.labAtmosphere && !inRoom && !window.LT_LEVELS[lvI]?.valley) window.labAtmosphere(ctx,vw,-oy,H*.72,cam,bgImg?.src||"",t);
@@ -1613,6 +1616,19 @@
     if (ch === "." || ch === "H") return;
     const X = x * T, Y = y * T, b = fx.find((f) => f.k === "bump" && f.cx === x && f.cy === y), dy = b ? -8 * Math.sin((b.t / 0.15) * Math.PI) : 0;
     const top = !isSolid(cell(x, y - 1));
+    if(window.PressArt&&(ch==="#"||ch==="-")){
+      const bar=ch==="-",h=bar?20:T+.5;
+      ctx.save();ctx.translate(X,Y);ctx.fillStyle="#081619";ctx.fillRect(0,0,T+.6,h);
+      ctx.fillStyle=bar?"#ef351e":top?"#217c75":"#12433e";ctx.fillRect(2,3,T-4,h-6);
+      if(top||bar){
+        ctx.fillStyle="#ffedbf";ctx.fillRect(0,1,T,3);
+        ctx.fillStyle="#081619";ctx.fillRect(0,11,T,3);
+        for(let i=5;i<T-2;i+=15){ctx.beginPath();ctx.moveTo(i,4);ctx.lineTo(i+7,4);ctx.lineTo(i+2,11);ctx.lineTo(i-5,11);ctx.fill()}
+      }
+      if(!bar){ctx.fillStyle="#081619";ctx.fillRect(5,18,T-10,T-23);ctx.fillStyle="#1a5853";ctx.fillRect(7,20,T-14,T-27);
+        for(const u of [10,T-10]){ctx.fillStyle="#ffedbf";ctx.beginPath();ctx.arc(u,24,1.7,0,7);ctx.fill()}}
+      ctx.restore();return;
+    }
     if (window.LT_LEVELS[lvI]?.valley && (ch === "#" || ch === "-")) {
       const section=Math.floor(x/80), pipe=ch==="-" && section%3===2, loom=ch==="-" && !pipe;
       const art=img("lt/valley-"+(loom?"loom":pipe?"pipe":"casting")+".svg"); if(ready(art)){
@@ -2123,7 +2139,21 @@
     const TI = window.LT_LEVELS.findIndex((l) => l.train);
     if (TI >= 0) h += '<button class="ltbtn" id="ltTrain">TRAINING DRAWER' + (s.trained ? " ✓" : "") + "</button>";
     h += '<button class="ltbtn sub" id="ltHow">HOW TO PLAY</button><button class="ltbtn sub" id="ltQuit">BACK TO GARAGE</button>';
+    if(window.PressArt){
+     h=h.replace(/<img class="ltlogoimg"[^>]*>/,'<button id="boxExit">‹ GARAGE</button><div class="boxMark"><strong>TOOLBOX</strong><em>ADVENTURE</em></div><button id="nextDrawer">PLAY DRAWER '+(cur+1)+' <span>➜</span></button>');
+    }
     show(h);
+    if(window.PressArt){
+     card.querySelector("#boxExit").onclick=close;
+     card.querySelector("#nextDrawer").onclick=()=>card.querySelector(".ltnode.cur").click();
+     const map=card.querySelector(".ltmap");
+     const nodes=map.querySelectorAll(".ltnode");
+     map.querySelectorAll(".ltmpart").forEach((part,j)=>{const idx=[5,10,15,20,30,40][j];if(nodes[idx])map.insertBefore(part,nodes[idx])});
+     map.querySelectorAll(".ltnode").forEach((b,i)=>{
+       const a=document.createElement("div");a.className="routeIcon";a.style.backgroundImage="url(fiends.webp)";const f=[4,6,5,11,13,8,9,10,7,12,0,2,3,14,15][i%15];a.style.backgroundPosition=(f%4*100/3)+"% "+(Math.floor(f/4)*100/3)+"%";b.prepend(a);
+       b.querySelector("i").textContent=String(i+1).padStart(2,"0");
+     });
+    }
     const vb = card.querySelector("#ltValley"); if (vb) vb.onclick = () => { let i = window.LT_LEVELS.findIndex(l => l.valley); if (i < 0) { i = window.LT_LEVELS.length; window.LT_LEVELS.push({"name":"VALLEY PLATE RUN","bg":"valley","music":"garage","custom":true,"valley":true,"rows":["................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................","................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................","................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................","................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................",".......................................................o..o..o..................................................o..o............................................................................o..o............................................................................o..o............................................................................o..o............................................................................o..o............................................","..............................o..o....................---------................................................------..........................................................................------..........................................................................------..........................................................................------..........................................................................------...........................................",".............................-------....o..o..o..o...........................................................................o..o..o..o......................................................................o..o..o..o......................................................................o..o..o..o......................................................................o..o..o..o......................................................................o..o..o..o.........................","...................o..o..o.............-------------............o..o..o.............................o..o..o.................-----------..........o..o..o............................o..o..o.................-----------..........o..o..o............................o..o..o.................-----------..........o..o..o............................o..o..o.................-----------..........o..o..o............................o..o..o.................-----------..........o..o..o........","..................----------.............o.....................-----------.........................---------....................................---------..........................---------....................................---------..........................---------....................................---------..........................---------....................................---------..........................---------....................................---------.......","...............o.....................########........o........................................o.....##...#####..o..........................o#######...........................o.....##...#####..o..........................o#######...........................o.....##...#####..o..........................o#######...........................o.....##...#####..o..........................o#######...........................o.....##...#####..o..........................o#######.............","..@...o......########.......o.....o..########.....##########.o.............o.........o....############...###############.o..........###############...#####..o.......o....############...###############.o..........###############...#####..o.......o....############...###############.o..........###############...#####..o.......o....############...###############.o..........###############...#####..o.......o....############...###############.o..........###############...####X..o..","#####################....####################.....################....################################...#######################....###############...################################...#######################....###############...################################...#######################....###############...################################...#######################....###############...################################...#######################....###############...##########","#####################....####################.....################....################################...#######################....###############...################################...#######################....###############...################################...#######################....###############...################################...#######################....###############...################################...#######################....###############...##########"],"ext":[],"tips":[]}); } valleyStory(i); };
     const tb = card.querySelector("#ltTrain"); if (tb) tb.onclick = () => { say("grab"); play(TI); };
     card.querySelectorAll(".ltnode").forEach((b) => (b.onclick = () => { if (b.disabled) return;
@@ -2231,7 +2261,7 @@
       return;
     }
     const c = clearInfo, last5 = lvI === 4, fin = lvI === NLV() - 1;
-    let h = '<div class="ltlogo">' + (fin ? "ALL " + NLV() + " DRAWERS CLEARED!" : last5 ? "TOOLBOX ADVENTURE COMPLETE!" : "DRAWER " + (lvI + 1) + " CLEAR!") + '</div><img class="ltclr" src="lt/' + (last5 ? "golden-racer" : fin ? "u-victory" : "drawer3") + '.webp" alt=""><p>' + c.coins + (c.coins === 1 ? " coin" : " coins") + " added to your wallet" + (c.first ? "" : " (replays pay a quarter of the " + c.got + " you grabbed)") + " · " + fmtT(c.time) + "</p>";
+    let h = '<div class="ltlogo">' + (fin ? "ALL " + NLV() + " DRAWERS CLEARED!" : last5 ? "TOOLBOX ADVENTURE COMPLETE!" : "DRAWER " + (lvI + 1) + " CLEAR!") + '</div><img class="ltclr" src="lt/' + (last5 ? "golden-racer" : fin ? "u-victory" : window.PressArt ? "drawer1" : "drawer3") + '.webp" alt=""><p>' + c.coins + (c.coins === 1 ? " coin" : " coins") + " added to your wallet" + (c.first ? "" : " (replays pay a quarter of the " + c.got + " you grabbed)") + " · " + fmtT(c.time) + "</p>";
     h += labRewardPanel(c); if (c.dbl) h += '<p class="ltbnote">DOUBLE COIN WEEKEND: drawer coins doubled!</p>';
     if (c.sc) {
       const sc = c.sc;

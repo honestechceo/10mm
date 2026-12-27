@@ -370,7 +370,7 @@ function showHome(intro) {
     h.onpointerdown = null;
     h.className = "home";
     startMusic("title");
-    if (window.Feature) Feature.giftCheck();
+    if (window.Feature) { Feature.giftCheck(); if(!window.classicEdition)$("gift").classList.add("hidden"); }
   };
   if (!intro) {
     toHome();

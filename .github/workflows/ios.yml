@@ -26,6 +26,9 @@ concurrency:
   cancel-in-progress: true
 env:
   APP_VERSION: "1.5.3"
+  # Apple closes a version to new TestFlight builds once it is approved. 1.5.3 is live, so pushes to main
+  # only run a check build; changes reach players by live update. Set to "true" again after bumping APP_VERSION.
+  UPLOAD_ON_PUSH: "false"
   BUNDLE_ID: com.honestech.wheresmy10mm
 jobs:
   build:
@@ -76,7 +79,7 @@ jobs:
         run: |
           up=false
           if [ -n "$APPLE_TEAM_ID" ] && [ -n "$ASC_KEY_ID" ] && [ -n "$ASC_ISSUER_ID" ] && [ -n "$ASC_KEY_P8" ]; then
-            if [ "${{ github.event_name }}" = "push" ] || { [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.upload }}" = "true" ]; }; then up=true; fi
+            if { [ "${{ github.event_name }}" = "push" ] && [ "$UPLOAD_ON_PUSH" = "true" ]; } || { [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.upload }}" = "true" ]; }; then up=true; fi
           elif [ "${{ github.event_name }}" != "pull_request" ]; then
             echo "::notice::Apple secrets aren't added yet, so this run only checks that the app builds."
           fi

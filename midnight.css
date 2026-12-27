@@ -49,3 +49,5 @@
 @media(prefers-reduced-motion:reduce){#runnerIcon{animation:none}}
 #ngDeptGrid .partIcon:not(:has(>*)){mask-image:radial-gradient(ellipse 60% 38% at 98% 102%,transparent 65%,black 88%)}
 @media(orientation:landscape){#midnight .brand{height:21%}#midnight .hero{overflow:hidden}#midnight .pit,#midnight .station{height:100%}}
+
+#classicTip{display:flex;align-items:center;gap:10px;margin:8px auto 0;max-width:520px;width:100%;box-sizing:border-box;padding:8px 8px 8px 14px;border:2px solid #f0c24a;border-radius:14px;background:linear-gradient(135deg,#d8342b,#7d1414);box-shadow:0 4px 0 #2a0606;text-align:left;z-index:2}#classicTip span{flex:1;display:flex;flex-direction:column;gap:2px}#classicTip b{font-size:15px;letter-spacing:1px}#classicTip small{font-weight:700;font-size:12px;opacity:.9}#midnight #classicTip button{height:36px;padding:0 14px;border-radius:10px;background:#f0c24a;color:#3a1200;text-shadow:none;border:0}#midnight #classicTip button[data-x]{padding:0 10px;background:#0004;color:#fff}

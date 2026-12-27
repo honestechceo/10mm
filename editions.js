@@ -1,12 +1,20 @@
 (()=>{
- const classic=window.classicEdition=localStorage.getItem('tenmm-presentation')==='classic';
+ const classic=window.classicEdition=localStorage.getItem('tenmm-presentation')!=='redline';
  document.documentElement.classList.add(classic?'classic':'red');
  if(classic) document.querySelector('link[href="redline.css"]').disabled=true;
  window.addEventListener('DOMContentLoaded',()=>{
   const b=document.createElement('button');b.id='swapMode';b.type='button';
-  b.textContent=classic?'PLAY REDLINE':'PLAY CLASSIC';
+  b.textContent=classic?'CLASSIC MODE':'NORMAL MODE';
   b.onclick=()=>{localStorage.setItem('tenmm-presentation',classic?'redline':'classic');location.reload()};
   (classic?document.querySelector('#midnight .gauges'):document.querySelector('#cover .topline')).prepend(b);
+  if(classic&&!localStorage.getItem('tenmm-classic-tip')){
+   localStorage.setItem('tenmm-classic-tip','1');
+   const tip=document.createElement('div');tip.id='classicTip';
+   tip.innerHTML='<span><b>NEW: CLASSIC MODE</b><small>Try the retro comic look</small></span><button type="button" data-try>TRY IT</button><button type="button" data-x aria-label="Close">✕</button>';
+   tip.querySelector('[data-try]').onclick=()=>{localStorage.setItem('tenmm-presentation','redline');location.reload()};
+   tip.querySelector('[data-x]').onclick=()=>tip.remove();
+   const g=document.querySelector('#midnight .gauges');if(g)g.after(tip);
+  }
   if(!classic){
    const name=document.querySelector('#cover .topline b');if(name)name.remove();
    document.querySelector('#cover .print i').textContent='REDLINE';

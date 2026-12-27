@@ -246,13 +246,56 @@
   const panels=new Map();
   function registerPanels(name,files,cols,rows){
     const sheet=new Image();
-    sheet.src='service-'+name+'.webp';
+    sheet.src=name==='brake'?'brake-bay.webp':'service-'+name+'.webp';
     files.forEach((file,i)=>panels.set(file,{sheet,i,cols,rows,name}));
   }
   if(window.PressArt){
     registerPanels('tire',Object.values(TS),3,3);
     registerPanels('brake',Array.from({length:11},(_,i)=>BP(i+1)),3,4);
-    registerPanels('routine','airbox-closed airbox-dirty airbox-empty airbox-clean cabin-glovebox cabin-cover cabin-dirty cabin-clean wiper-parked wiper-remove wiper-install wiper-finished'.split(' ').map(s=>s+'.webp'),3,4);
+    registerPanels('routine','airbox-closed airbox-dirty airbox-empty airbox-clean cabin-glovebox cabin-cover cabin-dirty cabin-clean'.split(' ').map(s=>s+'.webp'),3,4);
+  }
+  function windshield(el,src){
+    const stage=src.slice(6,-5),parked=['parked','finished'].includes(stage),free=stage==='install',host=el.parentElement;
+    host.dataset.wiper=stage;el.src='windshield.webp';el.classList.add('printed');
+    let layer=host.querySelector('.wiperArt');
+    if(!layer){layer=document.createElementNS('http://www.w3.org/2000/svg','svg');layer.setAttribute('viewBox','0 0 540 360');layer.classList.add('wiperArt');el.after(layer)}
+    const blade=(x,y,k=1)=>`<g transform="translate(${x} ${y}) rotate(-10) scale(${k})" stroke="#030f18" stroke-linejoin="round" stroke-width="5">
+    <path d="M-202 18 Q0 -20 202 18 L202 34 Q0 5 -202 34Z" fill="#04151e"/>
+    <path d="M-202 12 Q0 -24 202 12 L202 23 Q0 -9 -202 23Z" fill="#587580"/>
+    <path d="M-192 14 Q0 -18 192 14" fill="none" stroke="#fff1c0" stroke-width="3"/>
+    <path d="M-38 12L-32 -17H28L38 12Z" fill="#12252d"/>
+    <rect x="-23" y="-13" width="47" height="19" rx="4" fill="#a3b6af"/>
+    <rect x="-9" y="-9" width="18" height="11" fill="#ef4229" stroke-width="2"/></g>`;
+    const arm=(x,y,a,k=1)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${k})" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M0 0H277Q301 0 301 15Q301 30 277 30H262" stroke="#04151c" stroke-width="22" fill="none"/>
+    <path d="M0 0H280Q301 0 301 15Q301 30 277 30H262" stroke="#82979b" stroke-width="12" fill="none"/>
+    <path d="M4 -4H281Q297 -4 300 9" stroke="#ffedc4" stroke-width="4" fill="none"/>
+    <path d="M0 -19L118 -11V11L0 19Z" fill="#25404c" stroke="#07141b" stroke-width="6"/>
+    <path d="M5 -13L109 -7" stroke="#ffeaba" stroke-width="5"/>
+    <circle r="24" fill="#152734" stroke="#020e14" stroke-width="6"/><circle r="15" fill="#718b8f" stroke="#fbe9b7" stroke-width="3"/><circle r="8" fill="#071321"/></g>`;
+    const marker=(x,y)=>`<path transform="translate(${x} ${y})" d="M-8 0H8V27H22L0 52L-22 27H-8Z" stroke="#08191c" stroke-width="4" fill="#ffc936"/>`;
+    layer.innerHTML=parked?[46,294].map(x=>blade(x+126,263,.51)+arm(x,288,-14,.43)).join(''):blade(free?249:293,free?72:155)+arm(43,318,-36)+(free?marker(254,102):stage==='remove'?marker(290,71):'');
+  }
+  const runnerArt=new Image();if(window.PressArt)runnerArt.src='sprint.webp';
+  const hubViews={1:[[244,150,47,44]],2:[[273,150,48,44]],3:[[272,150,48,44]],4:[[280,149,62,56,'behind'],[157,178,40,42,'loose']],6:[[267,155,68,60]],7:[[235,161,49,51,'new']],8:[[226,161,46,50,'new']],9:[[234,161,41,47,'new']]};
+  function drawBoltCircle(g,[cx,cy,rx,ry,state]){
+    g.save();g.scale(540/364,360/242);g.translate(cx-3,cy-3);
+    if(state==='behind'){g.beginPath();g.rect(-100,-100,200,200);g.moveTo(-31,29);g.arc(-111,29,80,0,Math.PI*2);g.clip('evenodd')}
+    g.scale(rx/50,ry/50);
+    function metal(colors){const f=g.createLinearGradient(-30,-40,28,40);colors.forEach((v,k)=>f.addColorStop(k/(colors.length-1),v));return f}
+    function disc(x,y,r,color,line=1.8){g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();if(line){g.lineWidth=line;g.strokeStyle='#080f16';g.stroke()}}
+    const silver=['#15303d','#ffefc7','#78858a','#ffedb7','#253840'];
+    disc(0,0,50,metal(state==='new'||state==='loose'?silver:['#692e19','#ffbf52','#ac4b1f','#ef9938','#53221b']),2.5);
+    g.strokeStyle='#fff1be';g.lineWidth=1.4;g.beginPath();g.arc(0,0,47,3.2,5.9);g.stroke();
+    g.fillStyle='#10151855';for(let y=-45;y<=45;y+=3)for(let x=-45;x<=45;x+=3)if(x*x+y*y<2100)g.fillRect(x+(y%2),y,1,1);
+    disc(0,0,22,metal(silver));disc(0,0,18,metal(['#020811','#091722','#432713']));
+    for(let lug=0;lug<5;lug++){
+      const a=lug*2*Math.PI/5-Math.PI/2,x=35*Math.cos(a),y=35*Math.sin(a);
+      disc(x+1,y+2,8,'#071019',0);if(state==='loose'){disc(x,y,7.4,'#02080c');continue}
+      disc(x,y,8,'#344047');const cap=g.createLinearGradient(x-3,y-8,x+3,y+5);
+      ['#fff9dd','#fff3ca','#5a7176','#12202c'].forEach((v,j)=>cap.addColorStop(j/3,v));disc(x-1,y-2,7,cap,1.3);disc(x-3,y-5,1.8,'#fffce1',0)
+    }
+    g.restore()
   }
   function servicePanel(el,src){
     const panel=panels.get(src);
@@ -264,6 +307,13 @@
       const w=sheet.naturalWidth/cols,h=sheet.naturalHeight/rows;
       const cv=document.createElement('canvas');cv.width=540;cv.height=360;
       cv.getContext('2d').drawImage(sheet,(i%cols)*w+6,Math.floor(i/cols)*h+6,w-12,h-12,0,0,540,360);
+      if(name==="brake"){
+        const g=cv.getContext("2d");
+        for(const hub of hubViews[i]||[])drawBoltCircle(g,hub);
+        if(!runnerArt.naturalWidth){runnerArt.addEventListener("load",draw,{once:true});return}
+        const frame=[1,0,0,0,0,3,0,1,0,0,2][i],side=[202,164,160,156,148,144,168,166,175,160,207][i],feet=[461,459,444,375][frame];
+        g.drawImage(runnerArt,frame%3*512,Math.floor(frame/3)*512,512,512,-5,332-side*feet/512,side,side)
+      }
       el.src=cv.toDataURL('image/webp',.94);el.classList.add('printed')
     };
     if(sheet.naturalWidth)draw();else{el.src=src;sheet.addEventListener('load',draw,{once:true})}
@@ -339,7 +389,7 @@
           src=src==="scene-engine-open.webp"?"motor.webp":"sump.webp";
         }else if(draining)S.showPan(false);
       }
-      if (!isCar && !isBrk) servicePanel($("sImg"),src);
+      if (!isCar && !isBrk) servicePanel($("sImg"),window.PressArt&&j==='wipers'&&i===3&&src==='wiper-install.webp'?'wiper-locked.webp':src);
     }
     function nextStep() {
       i++;

@@ -125,15 +125,91 @@
    }
    g.putImageData(pixels,0,0);inked.set(im,{src:im.src,tile});return tile
  }
+ // One rendered silhouette per asset and display scale. Keep Classic's fitted layers intact.
+ const stickers=new Map();
+ function cosmetic(path){
+   if(!path)return '';
+   if(path.startsWith('data:'))return typeof heroComp!=='undefined' && heroComp?.url===path ? 'outfit-'+heroComp.key : '';
+   const file=path.split(/[?#]/)[0].split('/').pop();
+   if(/^socket-(find-|decoy-|deep-|shallow-)/.test(file))return '';
+   return /^(socket|aura|look)-.+\.webp$/i.test(file)?file:'';
+ }
+ function sticker(im,key,shop){
+   const id=(shop?'card:':'play:')+key;
+   if(stickers.has(id))return stickers.get(id);
+   const ink=shop?6:4, rim=4, pad=ink+rim+2;
+   const scale=shop?Math.min(280/im.naturalWidth,138/im.naturalHeight):262/im.naturalWidth;
+   const w=Math.round(scale*im.naturalWidth),h=Math.round(scale*im.naturalHeight);
+   const tile=document.createElement('canvas'),W=tile.width=w+2*pad,H=tile.height=h+2*pad;
+   const g=tile.getContext('2d',{willReadFrequently:true});
+   g.imageSmoothingQuality='high';g.drawImage(im,pad,pad,w,h);
+   const pixels=g.getImageData(0,0,W,H),d=pixels.data;
+   // Two-pass distance from the alpha silhouette, with diagonal neighbours.
+   const dist=new Float32Array(W*H).fill(1000),diag=Math.SQRT2;
+   for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){
+     const p=y*W+x;
+     dist[p]=d[p*4+3]>=100?0:Math.min(dist[p-1]+1,dist[p-W]+1,dist[p-W-1]+diag,dist[p-W+1]+diag);
+   }
+   for(let y=H-2;y>0;y--)for(let x=W-2;x>0;x--){
+     const p=y*W+x,i=p*4;
+     const r=dist[p]=Math.min(dist[p],dist[p+1]+1,dist[p+W]+1,dist[p+W-1]+diag,dist[p+W+1]+diag);
+     if(r>0 && r<=ink+rim+0.5){
+       const cream=r>ink;
+       // Composite the border behind the original edge, including translucent aura pixels.
+       const a=d[i+3]/255,b=(1-a)*Math.min(1,ink+rim+1-r);
+       d[i]=(a*d[i]+b*(cream?243:0))/(a+b);
+       d[i+1]=(a*d[i+1]+b*(cream?233:0))/(a+b);
+       d[i+2]=(a*d[i+2]+b*(cream?210:0))/(a+b);
+       d[i+3]=255*(a+b);
+     }else if(!r && d[i+3]>240 && key.startsWith('socket-') && (x+2*y)%8<2 && y%6<2){
+       const l=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];
+       if(l<105 && y>pad+h*.35)for(let j=i;j<i+3;j++)d[j]*=.89;
+     }
+   }
+   g.putImageData(pixels,0,0);
+   const entry={tile,w,h,pad};
+   stickers.set(id,entry);
+   return entry;
+ }
+ // Don't rasterize the entire catalog when the shop opens.
+ const nearShop='IntersectionObserver' in window ? new IntersectionObserver(entries=>{
+   for(const {target,isIntersecting} of entries)if(isIntersecting){
+     nearShop.unobserve(target);
+     const key=cosmetic(target.getAttribute('src'));
+     if(key)renderSticker(target,key);
+   }
+ },{rootMargin:'400px'}) : null;
+ function dressCard(el,key){
+   if(el.closest('#shop') && nearShop){
+     el.classList.add('printed','skinSticker');
+     nearShop.observe(el);return;
+   }
+   renderSticker(el,key);
+ }
+ function renderSticker(el,key){
+   el.classList.add('printed','skinSticker');
+   function ready(){
+     if(!el.isConnected||!el.naturalWidth||cosmetic(el.getAttribute('src'))!==key)return;
+     const frame=sticker(el,key,true);
+     frame.url ||= frame.tile.toDataURL('image/png');
+     el.style.content='url("'+frame.url+'")';
+   }
+   if(el.complete)ready();else el.addEventListener('load',ready,{once:true});
+ }
  function bind(c){
   if(c.redlineBound)return;c.redlineBound=true;
   const original=c.drawImage.bind(c);
   c.drawImage=function(im,...args){
     if(args.length===4&&im instanceof HTMLImageElement){
       let hit=cache.get(im);
-      if(!hit||hit.path!==im.getAttribute('src')){hit={path:im.getAttribute('src'),ref:lookup(im)};cache.set(im,hit)}
+      if(!hit||hit.path!==im.getAttribute('src')){hit={path:im.getAttribute('src'),ref:lookup(im),skin:cosmetic(im.getAttribute("src"))};cache.set(im,hit)}
+      if(hit.skin && im.complete && im.naturalWidth){
+        const {tile,w,h,pad}=sticker(im,hit.skin,false);
+        const [x,y,width,height]=args,dx=pad*width/w,dy=pad*height/h;
+        return original(tile,x-dx,y-dy,width+2*dx,height+2*dy);
+      }
       if(cell(c,hit.ref,...args))return;
-      if(/^(socket-|look-|aura-|data:image)/.test(hit.path)&&im.naturalWidth)return original(inkFinish(im),...args);
+      if(/^data:image/.test(hit.path)&&im.naturalWidth)return original(inkFinish(im),...args);
     }
     return original(im,...args)
   }
@@ -188,7 +264,24 @@
   }
   if(pic.naturalWidth)draw();else pic.addEventListener('load',draw,{once:true});
  }
+ const batchAssets=new Map();
+ for(let z=8;z<=14;z++){
+   batchAssets.set(z===10?'socket-find-10.webp':'socket-decoy-'+z+'.webp','socket-shallow-'+z+'.webp');
+   batchAssets.set('socket-deep-'+z+'.webp','socket-deep-'+z+'.webp');
+ }
+ for(const file of ['tool-ext-3','tool-ext-6','tool-ext-10','tool-ratchet-14','tool-ratchet-38','tool-ratchet-12'])batchAssets.set(file+'.webp',file+'.webp');
+ for(const file of ['logo','hm-idle','map-boss','t-square'])batchAssets.set('lt/'+file+'.webp','lt-'+file+'.webp');
+ PressArt.asset=src=>batchAssets.has(src)?'redline-art/'+batchAssets.get(src):src;
  function decorate(el){
+   if(el.tagName==='IMG'){
+     const key=cosmetic(el.getAttribute('src'));
+     if(key){dressCard(el,key);return}
+     const src=PressArt.asset(el.getAttribute('src'));
+     if(src?.startsWith('redline-art/')){
+       if(el.getAttribute('src')!==src)el.src=src;
+       el.classList.add('printed');return
+     }
+   }
   if(el.matches('.partIcon')){
     const id=el.closest('[data-product]')?.dataset.product;
     paint(el,id in items?['kit',items[id]]:['chest',id==='floorJack'?4:5])
@@ -200,5 +293,27 @@
     }else if(el.closest('.ltbcard,#ltCard,#ngDept,#menuArt,#shop,#bonus,#gift,#ltBag,#svc #sJack,#svc #sCar,#svc .stray,#svc .sflash'))paint(el,lookup(el));
   }
  }
- new MutationObserver(records=>{for(const r of records)for(const el of r.addedNodes)if(el.nodeType===1){decorate(el);el.querySelectorAll('img,.partIcon').forEach(decorate)}}).observe(document.body,{childList:true,subtree:true});
+ new MutationObserver(records=>{
+   for(const r of records){
+     if(r.type==='attributes'){
+       const el=r.target;
+       if(el.tagName!=='IMG')continue;
+       if(el.classList.contains('skinSticker')){
+         nearShop?.unobserve(el);
+         el.style.removeProperty('content');
+         el.classList.remove('skinSticker','printed');
+       }
+       const key=cosmetic(el.getAttribute('src'));
+       if(key)dressCard(el,key);
+       continue;
+     }
+     for(const el of r.removedNodes)if(el.nodeType===1 && nearShop){
+       nearShop.unobserve(el);
+       el.querySelectorAll('.skinSticker').forEach(im=>nearShop.unobserve(im));
+     }
+     for(const el of r.addedNodes)if(el.nodeType===1){
+       decorate(el);el.querySelectorAll('img,.partIcon').forEach(decorate);
+     }
+   }
+ }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
 })();

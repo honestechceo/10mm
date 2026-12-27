@@ -170,3 +170,17 @@ html.red #ngDept #ngDeptGrid.ngDispatchCompact .ngRoadsidePreview .ngMissionEmbl
 .red #svc #sScene.carview{background:linear-gradient(#00151baa,#00151b80),url(bay.webp) center 70%/cover}
 .red #svc #sScene.carview #sCar{filter:drop-shadow(0 3px 2px #001b1f)!important}
 .red #svc .sh small{line-height:1.16}
+.red #ltbox #ltCard .batchLogo{display:block;width:clamp(150px,23vh,240px);margin:-9px auto 9px}
+.red #ltbox #ltCard .ltlogoimg{object-position:center!important;object-fit:contain!important;background:none!important}
+.red #ltbox #ltCard .ltmap .ltnode .bd img[alt=boss]{width:32px!important;height:33px!important;max-height:33px!important;object-fit:contain}
+.red .wiperArt{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(2px 4px 1px #001c2166)}
+.red #svc #sScene[data-wiper=parked]:has(#sImg.printed) #sAct{top:8%;bottom:auto}
+.red #svc #sScene[data-wiper] #sImg{object-fit:fill}
+.red #svc #sScene:has(#sImg[data-scene^=brkp]) #sAct{top:3%;bottom:auto}
+.red #svc #sScene:is([data-wiper=remove],[data-wiper=install],[data-wiper=locked]) #sImg{transform:scale(1.91);transform-origin:98% 70%}
+.red img.skinSticker{filter:none!important;object-fit:contain!important;mix-blend-mode:normal!important;opacity:1!important}
+.red #overlay #shop .skin{border:2px solid #091919!important;border-top:5px solid var(--rc,#359d92)!important;background:#103436!important;box-shadow:3px 3px #071a1b!important;color:#f3e9d2!important}
+.red #overlay #shop .skin.eq{outline:2px solid #ffd24d;outline-offset:-3px}
+.red #overlay #shop .skin>div,.red #overlay #shop .skin small,.red #overlay #shop .skin .lslot{color:#f3e9d2!important;text-shadow:none!important}
+.red #overlay #shop .lvhead{background:#f3e9d2!important;color:#102526!important;text-shadow:none!important;padding:6px 3px;box-sizing:border-box}
+.red #overlay #shop .lvhead.legendhead{background:#102526!important;color:#ffcd51!important;border-bottom:3px solid #ffc438;letter-spacing:1px}

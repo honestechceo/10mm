@@ -4,7 +4,78 @@ const load=file=>{const im=new Image();im.src=file;return im},scene=load('bay.we
 let streak=0,record=0,until=0,pop=0,elapsed=0;
 const stamp=document.createElement('span');stamp.id='chain';document.querySelector('main header').append(stamp);
 const cream='#ffedbf',ink='#091817',red='#f43721';
+// Hailuo frames: anticipation, snap, hold, release. Mirror to chase from behind.
+const jaws=Array.from({length:25},(_,i)=>load('redline-art/claw/'+i+'.webp'));
+function drawClaw(c,x,y,index,size){
+ const sprite=jaws[index];
+ if(!sprite?.naturalWidth)return;
+ c.save();c.translate(x,y);c.rotate(-.8);c.scale(-size,size);
+ // Continue the hydraulic line offscreen from the cropped end of the hose.
+ c.lineCap='round';
+ for(const [color,w] of [[ink,37],[cream,26],[ink,16]]){
+   c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.moveTo(218,-261);c.lineTo(590,-644);c.stroke();
+ }
+ c.drawImage(sprite,-296,-276,608,512);c.restore();
+}
+let strike=null;
+const clamp01=n=>Math.max(0,Math.min(1,n));
+function protectedFromClaw(){return shield>0||boost>0||window.FX?.ghost()}
+function planClaw(){
+ strike=null;
+ if(ngRoadside||level%3!==2||!obstacles.length)return;
+ const at=obstacles[Math.floor(obstacles.length*.49)].x;
+ obstacles=obstacles.filter(o=>Math.abs(o.x-at)>Math.min(455,220+level*1.5));
+ chase='none';strike={at,age:-1,done:false,hit:false};
+}
+function updateClaw(dt,speed){
+ if(!strike||strike.done)return false;
+ const q=strike;
+ if(q.age<0){
+  const lead=Math.min(640,Math.max(180,dt>0?speed*64/dt:180));
+  if(scroll+player.x<q.at-lead||frames<65)return false;
+  if(!jaws.every(im=>im.naturalWidth)||scroll>world-700){strike=null;return false}
+  q.age=0;sfx('grab');
+ }
+ q.age+=dt;
+ if(q.age>=64&&!q.resolved){
+  q.resolved=true;
+  if(player.y>ground-player.r-36&&!protectedFromClaw()){
+   q.hit=true;sfx('hit');buzz('heavy');stopMusic();render();q.done=true;
+   crash('CLAWED!','Jump on the cue to dodge the claw. A shield or speed boost also keeps you safe.','TRY AGAIN',null,'claw');
+   return true;
+  }
+  q.blocked=player.y>ground-player.r-36;
+  sfx(q.blocked?'power':'ok');
+ }
+ if(q.age>=92)q.done=true;
+ return false;
+}
+function showClaw(){
+ const q=strike;
+ if(!q||q.age<0||q.done)return;
+ const t=q.age,reach=clamp01((t-48)/15),away=clamp01((t-69)/22);
+ const x=-158+128*clamp01(t/22)+88*reach*reach-250*away;
+ const frame=t<53?Math.floor(4*clamp01(t/48)):t<64?4+Math.floor((t-53)*10/11):Math.min(24,14+Math.floor(Math.max(0,t-70)*.6));
+ ctx.save();
+ drawClaw(ctx,x,ground-62,frame,.54);
+ const go=t>=40,msg=q.resolved?(q.hit?'CAUGHT!':q.blocked?'BLOCKED!':'MISSED!'):go?'JUMP!':'CLAW!';
+ ctx.translate(player.x+106,ground-170);
+ if(window.mirrorOn)ctx.scale(-1,1);
+ ctx.rotate(-.075);
+ ctx.font='29px Race,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+ const width=ctx.measureText(msg).width+30;
+ ctx.fillStyle=ink;ctx.fillRect(-width/2-3,-22,width+6,47);
+ ctx.fillStyle=q.resolved&&!q.hit?'#4fd5bd':go?red:cream;
+ ctx.fillRect(-width/2,-19,width,38);
+ ctx.fillStyle=go&&!q.resolved?cream:ink;ctx.fillText(msg,0,1);
+ if(go&&!q.resolved){
+  ctx.strokeStyle=cream;ctx.lineWidth=5;ctx.beginPath();
+  for(let i=0;i<3;i++){ctx.moveTo(-72,-10+i*10);ctx.lineTo(-91,-16+i*16)}ctx.stroke()
+ }
+ ctx.restore();
+}
 window.RedlineGame={
+ planClaw,updateClaw,showClaw,clawPortrait(c){drawClaw(c,100,85,14,.4)},
  reset(){this.last=0;streak=record=until=pop=elapsed=0;stamp.textContent='CHAIN ×1'},
  coin(){
   streak=elapsed<=until?streak+1:1;until=elapsed+120;record=Math.max(record,streak);pop=36;
@@ -88,7 +159,7 @@ const panel=(id,title,rows)=>{
 const face=document.createElement('div');face.id='cover';
 face.innerHTML='<div class="topline"><b>HONESTECH</b><span id="wallet"></span><button id="giftBtn" data-run="giftNow">DAILY GIFT</button><button data-run="options" aria-label="Options">☰</button></div><div class="print"><div class="mast">Where’s my<br><strong>10mm?!</strong></div><i>REDLINE</i></div><div class="launch"><button data-run="hPlay"><span id="road"></span><b id="fire"></b><em>➜</em></button></div><div class="rail"><button data-run="races">Race</button><button data-run="hLost">Toolbox</button><button data-run="depot">Pit stop</button><button data-run="dispatch">Dispatch</button></div>';
 d.append(face);
-panel('races','Pick a race',[["Classic","classicMode","Original art and scoring · keep your progress"],['World tour','hLevels','32 locations / 800 levels'],['Daily challenge','hDaily','One new twist every day'],['Endless','hEndless','Unlock after level 25'],['Trophies','hTrophy','Your collection'],...(localStorage.getItem("tenmm-finale")?[["Finale","finish","Replay the ending"]]:[])]);
+panel('races','Pick a race',[["Normal mode","classicMode","Original look and scoring · keep your progress"],['World tour','hLevels','32 locations / 800 levels'],['Daily challenge','hDaily','One new twist every day'],['Endless','hEndless','Unlock after level 25'],['Trophies','hTrophy','Your collection'],...(localStorage.getItem("tenmm-finale")?[["Finale","finish","Replay the ending"]]:[])]);
 panel('depot','Pit stop',[['Garage','hGarage','Choose your socket'],['Style shop','hShop','Skins, faces and auras'],['Upgrades','hUpg','Tune your run'],['Service bay','hService','Get to work'],['Tools','tools','Build your kit'],['Parts','parts','Stock up']]);
 panel('options','Backstage',[['Settings','hSettings','Difficulty, sound and save'],['How to play','hHow','Jump, fly and chain coins'],['Radio','hRadio','Pick your soundtrack'],['Share','hShare','Challenge a friend'],...(window.GC?.on?[['Game Center','hGC','Leaderboard']]:[])]);
 function update(){

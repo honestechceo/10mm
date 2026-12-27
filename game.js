@@ -309,7 +309,7 @@ for (const [key, src] of Object.entries({
   im.onload = () => {
     if (ngBootReady && state !== "running") ngSafeRender();
   };
-  im.src = "finish-engine.webp";
+  im.src = window.PressArt ? "redline-art/finish-engine.webp?v=2" : "finish-engine.webp";
   finishSprites.engine = im;
 }
 const powerSprites = {};
@@ -735,6 +735,7 @@ function createLevel() {
       ph: rnd(i + 7) * 6,
     });
   }
+  window.RedlineGame?.planClaw();
   for (let x = level <= 3 ? 720 : 800, i = 0; x < world - 480; x += 950, i++) {
     powerups.push({
       x,
@@ -2633,6 +2634,7 @@ function render() {
     ctx.stroke();
     powerIcon(p.type, px, p.y);
   }
+  window.RedlineGame?.showClaw();
   if (chase === "hand") {
     const im = chase === "hand" ? chaserSprites.glove : chaserSprites[chase];
     let chasePulse = handReach().p;
@@ -2920,6 +2922,7 @@ function tick(t) {
       $("tip").textContent = "Shield blocked the magnet!";
     }
   }
+  if(window.RedlineGame?.updateClaw(dt,speed))return;
   if (chase === "hand" && frames > 140 && scroll < world - 450) {
     const grab = handReach(),
       reach = grab.p;
@@ -3243,6 +3246,7 @@ function setArt(x) {
   let h;
   if (x === "hero") h = img(skinSrc());
   else if (x === "win") h = ICON.win + img(skinSrc(), "width:170px");
+  else if(x==="claw")h='<canvas id="clawPic" width="240" height="170"></canvas>';
   else if (x === "glove") h = img("chaser-glove.webp", "width:200px");
   else if (x === "magnet")
     h =
@@ -3287,6 +3291,7 @@ function setArt(x) {
     return;
   }
   el.innerHTML = h;
+  if(x==="claw")window.RedlineGame?.clawPortrait($("clawPic").getContext("2d"));
   for(const im of el.querySelectorAll("img")) if(im.getAttribute("src").startsWith("nextgen-sprites/")) ngImageFallback(im,equippedSkin());
 }
 function hidePanels() {
@@ -4212,6 +4217,8 @@ function composeHero(done) {
   const key = lookKey(), eq = equippedLooks(), ids = Object.keys(LOOK_SLOTS).map((s) => eq[s]).filter((id) => id && lookImgs[id]);
   if (!ids.length) { heroComp = { key, url: "" }; return done && done(); }
   const base = new Image();
+  // Start the base load before checking complete so uncached Redline outfits get a load listener.
+  if (window.PressArt) base.src = skinFile(equippedSkin());
   const all = [base, ...ids.map((id) => (id === "lashes" ? lashFit : lookImgs[id]))];
   const go = () => {
     if (!all.every((im) => im.complete)) return;
@@ -4240,7 +4247,7 @@ function composeHero(done) {
     done && done();
   };
   for (const im of all) if (!im.complete) im.addEventListener("load", go, { once: true }), im.addEventListener("error", go, { once: true });
-  base.src = skinFile(equippedSkin());
+  if (!window.PressArt) base.src = skinFile(equippedSkin());
   go();
 }
 function skinArt() { return skinSrc(); }
@@ -4309,6 +4316,7 @@ function tagRarity(card, it) {
   // everything in the shop can simply be bought, so COMMON/RARE/EPIC labels meant nothing.
   // Only seasonal finishes get a tag, because those really are limited-time.
   const [c, t] = rarityOf(it);
+  if(window.PressArt) card.classList.add("r-"+c);
   if (c !== "limited") return;
   card.classList.add("r-" + c);
   const r = document.createElement("i"); r.className = "rar"; r.textContent = t;

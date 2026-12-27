@@ -24,8 +24,15 @@
 
   // ---------- art ----------
   const IMG = {};
+  const redlineJumpScale = {
+    "lj-j8_rise":1, "lj-j8_rise2":1.05, "lj-j8_top":1.10,
+    "lj-j8_fall":1.08, "lj-j8_crouch":1.05, "lj-j8_land":1.09,
+    "zoe-j8_rise":1, "zoe-j8_rise2":1.08, "zoe-j8_top":1.10,
+    "zoe-j8_fall":1.07, "zoe-j8_crouch":1.10, "zoe-j8_land":1.10
+  };
+  const redlineAnchors = window.PressArt ? {"lj-run8_1":0.548,"lj-run8_2":0.57,"lj-run8_3":0.57,"lj-run8_4":0.546,"lj-run8_5":0.589,"lj-run8_6":0.577,"lj-run8_7":0.602,"lj-run8_8":0.607,"lj-j8_crouch":0.413,"lj-j8_rise":0.434,"lj-j8_rise2":0.413,"lj-j8_top":0.396,"lj-j8_fall":0.399,"lj-j8_land":0.428,"zoe-run8_1":0.622,"zoe-run8_2":0.537,"zoe-run8_3":0.564,"zoe-run8_4":0.636,"zoe-run8_5":0.595,"zoe-run8_6":0.541,"zoe-run8_7":0.65,"zoe-run8_8":0.636,"zoe-j8_crouch":0.438,"zoe-j8_rise":0.377,"zoe-j8_rise2":0.428,"zoe-j8_top":0.444,"zoe-j8_fall":0.45,"zoe-j8_land":0.438,"lj-attack":0.566,"zoe-attack":0.357,"lj-idle_01":0.559,"lj-idle_02":0.527,"zoe-idle_01":0.585,"zoe-idle_02":0.595,"lj-hurt":0.551,"lj-victory":0.46,"zoe-hurt":0.503,"zoe-victory":0.546} : {};
   const img = (k) => {
-    if (!IMG[k]) { const im = new Image(); im.src = k.includes(".") ? k : "lt/" + k + ".webp"; IMG[k] = im; }
+    if (!IMG[k]) { const im = new Image(); const path=Object.hasOwn(redlineAnchors,k) ? "redline-art/crew/pose-"+k+".webp" : k.includes(".") ? k : "lt/" + k + ".webp"; im.src=window.PressArt?.asset(path)||path; IMG[k] = im; }
     return IMG[k];
   };
   const ready = (im) => im && im.complete && im.naturalWidth > 0;
@@ -56,6 +63,7 @@
   }
   // where the cap sits across each frame (0..1 of its width): frames are drawn so the head stays put and only arms and legs move
   const CREW_AX = {"lj-run8_1": 0.548, "lj-run8_2": 0.57, "lj-run8_3": 0.57, "lj-run8_4": 0.546, "lj-run8_5": 0.589, "lj-run8_6": 0.577, "lj-run8_7": 0.602, "lj-run8_8": 0.607, "lj-j8_crouch": 0.413, "lj-j8_rise": 0.434, "lj-j8_rise2": 0.413, "lj-j8_top": 0.396, "lj-j8_fall": 0.399, "lj-j8_land": 0.428, "zoe-run8_1": 0.622, "zoe-run8_2": 0.537, "zoe-run8_3": 0.564, "zoe-run8_4": 0.636, "zoe-run8_5": 0.595, "zoe-run8_6": 0.541, "zoe-run8_7": 0.65, "zoe-run8_8": 0.636, "zoe-j8_crouch": 0.438, "zoe-j8_rise": 0.377, "zoe-j8_rise2": 0.428, "zoe-j8_top": 0.444, "zoe-j8_fall": 0.45, "zoe-j8_land": 0.438, "lj-run_05": 0.624, "zoe-run_05": 0.614, "lj-attack": 0.566, "lj-double_jump": 0.491, "lj-fall": 0.655, "lj-hurt": 0.551, "lj-idle_01": 0.559, "lj-idle_02": 0.527, "lj-jump": 0.63, "lj-land": 0.695, "lj-run_01": 0.627, "lj-run_02": 0.628, "lj-run_03": 0.671, "lj-run_04": 0.667, "lj-victory": 0.46, "zoe-attack": 0.357, "zoe-double_jump": 0.519, "zoe-fall": 0.578, "zoe-hurt": 0.503, "zoe-idle_01": 0.585, "zoe-idle_02": 0.595, "zoe-jump": 0.601, "zoe-land": 0.665, "zoe-run_01": 0.617, "zoe-run_02": 0.681, "zoe-run_03": 0.661, "zoe-run_04": 0.658, "zoe-victory": 0.546};
+  Object.assign(CREW_AX,redlineAnchors);
   const frSet = () => CREW_FR[ltChar()] || FR;
   function preload() { if(window.PressArt)img("secret.webp");
     Object.values(FR).flat().forEach(img);
@@ -1622,6 +1630,15 @@
     const X = x * T, Y = y * T, b = fx.find((f) => f.k === "bump" && f.cx === x && f.cy === y), dy = b ? -8 * Math.sin((b.t / 0.15) * Math.PI) : 0;
     const top = !isSolid(cell(x, y - 1));
     if(window.PressArt&&(ch==="#"||ch==="-")){
+      if(ch==="#"){
+        const plate=img("t-square");
+        if(ready(plate)){
+          const sy=top?0:22;
+          ctx.drawImage(plate,0,sy,128,128-sy,X,Y,T+.5,T+.5);
+          if(!top){ctx.fillStyle="rgba(0,28,30,.59)";ctx.fillRect(X,Y,T+.5,T+.5)}
+          return
+        }
+      }
       const bar=ch==="-",h=bar?20:T+.5;
       ctx.save();ctx.translate(X,Y);ctx.fillStyle="#081619";ctx.fillRect(0,0,T+.6,h);
       ctx.fillStyle=bar?"#ef351e":top?"#217c75":"#12433e";ctx.fillRect(2,3,T-4,h-6);
@@ -2051,13 +2068,22 @@
     const fnm = atk ? ltChar() + "-attack" : frs[set][fi], im = img(fnm);
     if (!ready(im)) return;
     let w = 94 * s, h = (w * im.naturalHeight) / im.naturalWidth;
-    if (crew) { // one scale per character so a crouch stays shorter than a stand
+    // Preserve bent knees while compensating for the jump camera pulling back.
+
+    const customPose = Object.hasOwn(redlineAnchors,fnm);
+    if(customPose){
+      const jumpScale = redlineJumpScale[fnm];
+      const k = (jumpScale || 1) * CREW_H[ltChar()] * s / (ltChar()==="lj" ? 243 : 228);
+      w = im.naturalWidth*k; h = im.naturalHeight*k;
+    }
+
+    else if (crew) { // one scale per character so a crouch stays shorter than a stand
       const id = img(crew.idle[0]), k = (CREW_H[ltChar()] / (ready(id) ? id.naturalHeight : im.naturalHeight)) * s;
       w = im.naturalWidth * k; h = im.naturalHeight * k;
     }
     ctx.save(); ctx.translate(pl.x, pl.y + 3);
     if (pl.face < 0) ctx.scale(-1, 1);
-    { // squash on landing, stretch on take-off and while flying up or falling fast
+    if (!customPose) { // squash on landing, stretch on take-off and while flying up or falling fast
       let q = pl.sq || 0; if (!pl.ground && mode === "play") q += Math.max(-0.35, Math.min(0.2, pl.vy / -1800)) * -1;
       if (q) ctx.scale(1 + 0.2 * q, 1 - 0.2 * q);
     }
@@ -2145,7 +2171,7 @@
     if (TI >= 0) h += '<button class="ltbtn" id="ltTrain">TRAINING DRAWER' + (s.trained ? " ✓" : "") + "</button>";
     h += '<button class="ltbtn sub" id="ltHow">HOW TO PLAY</button><button class="ltbtn sub" id="ltQuit">BACK TO GARAGE</button>';
     if(window.PressArt){
-     h=h.replace(/<img class="ltlogoimg"[^>]*>/,'<button id="boxExit">‹ GARAGE</button><div class="boxMark"><strong>TOOLBOX</strong><em>ADVENTURE</em></div><button id="nextDrawer">PLAY DRAWER '+(cur+1)+' <span>➜</span></button>');
+     h=h.replace(/<img class="ltlogoimg"[^>]*>/,'<button id="boxExit">‹ GARAGE</button><img class="batchLogo" src="redline-art/lt-logo.webp" alt="Toolbox Adventure"><button id="nextDrawer">PLAY DRAWER '+(cur+1)+' <span>➜</span></button>');
     }
     show(h);
     if(window.PressArt){

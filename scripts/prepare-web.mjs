@@ -29,7 +29,7 @@ async function copyAssets(dir) {
     }
   }
 }
-for (const dir of ['lt', 'nextgen-sprites']) await copyAssets(dir);
+for (const dir of ['lt', 'redline-art', 'nextgen-sprites']) await copyAssets(dir);
 const manifest = JSON.parse(await readFile(join(dest,'nextgen-sprites','manifest.json'),'utf8'));
 let sprites = 0;
 for (const gender of ['male','female']) for (const paths of Object.values(manifest[gender])) for (const path of paths) {

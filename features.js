@@ -633,10 +633,10 @@
     slots.sort(() => Math.random() - 0.5);
     let next = 0;
     sizes.forEach((sz, i) => {
-      const [c, r] = slots[i], w = Math.min(cw, ch / 1.2) * 0.62; // all the same size: read the stamp, not the size
+      const [c, r] = slots[i], w = Math.min(cw, ch / (window.PressArt?1.87:1.2)) * 0.62; // all the same size: read the stamp, not the size
       const im = document.createElement("img");
       im.src = sz === 10 ? "socket-find-10.webp" : "socket-decoy-" + sz + ".webp";
-      im.style.cssText = "pointer-events:auto;left:" + (c * cw + (cw - w) / 2 + (Math.random() - 0.5) * cw * 0.2) + "px;top:" + (r * ch + (ch - w * 1.2) / 2 + (Math.random() - 0.5) * ch * 0.15) + "px;width:" + w + "px;transform:rotate(" + (Math.random() * 300 - 150) + "deg)";
+      im.style.cssText = "pointer-events:auto;left:" + (c * cw + (cw - w) / 2 + (Math.random() - 0.5) * cw * 0.2) + "px;top:" + (r * ch + (ch - w * (window.PressArt?1.87:1.2)) / 2 + (Math.random() - 0.5) * ch * 0.15) + "px;width:" + w + "px;transform:rotate(" + (Math.random() * 300 - 150) + "deg)";
       im.onpointerdown = (e) => {
         e.preventDefault(); if (api.over) return;
         const rr = dr.getBoundingClientRect(), x = e.clientX - rr.left, y = e.clientY - rr.top;
@@ -671,6 +671,15 @@
       ...shuffle([["14", 6, 0.19, "1/4"], ["38", 8, 0.173, "3/8"], ["12", 11, 0.137, "1/2"]]).slice(0, nRat).map(([k, len, ar, t]) => ({ id: "r" + k, src: "tool-ratchet-" + k + ".webp", ar, len, label: t + '" ratchet', kind: "rat" })),
     ];
     const parts = [...shuffle(socks), ...longs];
+    if(window.PressArt){
+      const ratios={e3:57/130,e6:54/220,e10:55/400,r14:55/180,r38:61/260,r12:77/380};
+      const shallow=[328,328,335,334,338,336,332],deep=[430/161,430/167,430/173,429/176,416/180,406/180,395/180];
+      for(const p of parts){
+        p.src=PressArt.asset(p.src);
+        const z=Number(p.id.slice(1))-8;
+        p.ar=p.sock==='d'?deep[z]:p.sock==='s'?shallow[z]/180:ratios[p.id];
+      }
+    }
     const W2 = dr.clientWidth, H2 = dr.clientHeight, pad = 8, oh = H2 * 0.56, IW = W2 - pad * 2;
     const foam = document.createElement("div");
     foam.style.cssText = "position:absolute;left:4px;top:4px;width:" + (W2 - 8) + "px;height:" + (oh - 8) + "px;border-radius:10px;background:#20262d;box-shadow:inset 0 3px 10px #000;pointer-events:none";
@@ -690,7 +699,7 @@
       p.sx = pad + L.used; L.used += p.w + 14; L.items.push(p);
     });
     const laneTop = pad + rowH + 8, laneH = (oh - laneTop - 10) / Math.max(1, lanes.length);
-    lanes.forEach((L, k) => L.items.forEach((p) => { const extra = (IW - L.used + 14) / 2; p.sx += extra; p.sy = laneTop + k * laneH + (laneH - 14 - p.h) / 2; p.lx = p.sx; p.lw = p.w; p.ly = p.sy + p.h + 1; }));
+    lanes.forEach((L, k) => L.items.forEach((p) => { if(window.PressArt && p.h>laneH-14){const old=p.w;p.h=Math.max(8,laneH-14);p.w=p.h/p.ar;p.sx+=(old-p.w)/2} const extra = (IW - L.used + 14) / 2; p.sx += extra; p.sy = laneTop + k * laneH + (laneH - 14 - p.h) / 2; p.lx = p.sx; p.lw = p.w; p.ly = p.sy + p.h + 1; }));
     const lbls = [];
     let placed = 0;
     const loose = shuffle(parts.map((_, k) => k)), lc = 3, lrows = Math.ceil(parts.length / lc), lh = (H2 - oh - 10) / lrows;
@@ -703,10 +712,12 @@
       lb.style.cssText = "position:absolute;left:" + p.lx + "px;width:" + p.lw + "px;top:" + p.ly + "px;text-align:center;font:900 " + (p.sock ? 11 : 10) + "px system-ui;color:#ffce49;pointer-events:none;white-space:nowrap";
       dr.append(lb); lbls.push(lb);
       const { w, h } = p, cell = loose.indexOf(i), cx0 = (cell % lc) * (W2 / lc), cy0 = oh + 6 + Math.floor(cell / lc) * lh;
-      const x0 = Math.max(4, Math.min(W2 - w - 4, cx0 + (W2 / lc - w) / 2 + (Math.random() - 0.5) * 30)), y0 = Math.max(oh + 4, Math.min(H2 - h - 6, cy0 + (lh - h) / 2 + (Math.random() - 0.5) * lh * 0.3));
-      const rot = p.sock ? Math.random() * 300 - 150 : Math.random() * 40 - 20;
+      let x0 = Math.max(4, Math.min(W2 - w - 4, cx0 + (W2 / lc - w) / 2 + (Math.random() - 0.5) * 30)), y0 = Math.max(oh + 4, Math.min(H2 - h - 6, cy0 + (lh - h) / 2 + (Math.random() - 0.5) * lh * 0.3));
+      let rot = p.sock ? Math.random() * 300 - 150 : Math.random() * 40 - 20;
       const im = document.createElement("img"); im.src = p.src; im.draggable = false;
       im.style.cssText = "position:absolute;pointer-events:auto;touch-action:none;left:" + x0 + "px;top:" + y0 + "px;width:" + w + "px;transform:rotate(" + rot + "deg);filter:drop-shadow(2px 4px 3px #000c);z-index:" + (p.sock ? 30 + i : 10 + i); // sockets sit on top of the long tools so nothing hides completely
+      if(window.PressArt){x0=cx0+(W2/lc-w)/2;y0=cy0+(lh-h)/2;rot=(Math.random()-.5)*12;im.style.left=x0+"px";im.style.top=y0+"px";im.style.transform="rotate("+rot+"deg) scale("+Math.min(1,(W2/lc-9)/(w+h*.11),(lh-7)/(h+w*.11))+")"}
+      const restingTransform=im.style.transform;
       let drag = null, z = 50;
       const at = (e) => { const rr = dr.getBoundingClientRect(); return [e.clientX - rr.left, e.clientY - rr.top]; };
       im.onpointerdown = (e) => {
@@ -732,6 +743,7 @@
           const msg = p.sock && q.sock ? (p.sock !== q.sock ? (p.sock === "d" ? "That's a deep one!" : "That's a shallow one!") : "Wrong size!") : p.kind && p.kind === q.kind ? "Wrong size!" : "Doesn't fit!";
           api.penalty(1000, cx, cy); api.pop(cx, cy + 34, msg); im.style.left = x0 + "px"; im.style.top = y0 + "px";
         }
+        if(window.PressArt){im.style.left=x0+"px";im.style.top=y0+"px";im.style.transform=restingTransform}
         im.style.transform = "rotate(" + rot / 3 + "deg)";
       };
       im.onpointerup = drop; im.onpointercancel = drop; im.addEventListener("lostpointercapture", drop);

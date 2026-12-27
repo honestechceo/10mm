@@ -1689,7 +1689,7 @@
         fitImg(hmDive || crewDive ? "drawer1" : k, e.x, e.y, 112);
         if (hmDive) { const q = Math.max(0, 1 - (drawerT - 0.5) / 0.6); if (q > 0.05) hmBlit("40,2", e.x, e.y - 34 + (1 - q) * 10, pl.face, q * 0.75, 0, 0, false); }
         if (crewDive) {
-          const q = Math.max(0, 1 - (drawerT - 0.5) / 0.6), ci = img(ltChar() + "-jump");
+          const q = Math.max(0, 1 - (drawerT - 0.5) / 0.6), ci = img(ltChar() + "-j8_top");
           if (q > 0.05 && ready(ci)) {
             const hh = CREW_H[ltChar()] * 0.8 * q, ww = (hh * ci.naturalWidth) / ci.naturalHeight;
             ctx.save(); ctx.translate(e.x + 4, e.y - 26 + (1 - q) * 12); if (pl.face < 0) ctx.scale(-1, 1); ctx.rotate(0.35 * (1 - q));

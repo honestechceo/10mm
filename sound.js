@@ -86,6 +86,17 @@
   R.shot = () => { nz(.055,.17,"bandpass",2600,2); tone(780,210,.095,"triangle",.07); ring(1050,.18,.035,.02); };
   R.power = () => { tone(220,880,.22,"triangle",.065); [880,1175,1760].forEach((f,i)=>tone(f,f,.19,"sine",.035,.004,.07+i*.065)); ring(660,.28,.025,.15); };
   R.win = () => { [523.25,783.99,659.25,1046.5].forEach((f,i)=>{tone(f,f,.21,"triangle",.06,.008,i*.1);tone(f*2,f*2,.15,"sine",.018,.005,i*.1);}); [523.25,659.25,783.99,1046.5].forEach(f=>tone(f,f,.48,"sine",.025,.012,.4)); };
+  R.labmenu = () => { nz(.022,.045,"bandpass",3500,5); tone(660,880,.055,"sine",.025); };
+  // Short, distinct menu cues; capture before navigation removes the selected button.
+  R.labback = () => { nz(.018,.035,"bandpass",2700,4); tone(740,440,.075,"sine",.035); };
+  R.labselect = () => { nz(.025,.045,"bandpass",3200,5); tone(550,880,.075,"triangle",.035); };
+  document.addEventListener("click", e => {
+    const b=e.target.closest?.("#labHQ button,#missionDeck button,#trophy .tm,#trophy .tback,#home .labUtility button");
+    if(!b || b.disabled || b.getAttribute("aria-disabled")==="true") return;
+    const back=b.matches(".missionBack,.tback");
+    window.sfx(back?"labback":b.matches(".missionCard")?"labselect":"labmenu");
+    if(typeof buzz==="function") buzz("light");
+  },true);
   // 1212-A: layered mechanical transients, softer musical rewards.
   R.jump=()=>{tone(190,620,.15,"triangle",.085);nz(.12,.065,"bandpass",850,1.4,0,3300);ring(740,.13,.025);};
   R.flap=()=>{nz(.13,.075,"bandpass",1400,1,0,5200);tone(330,850,.12,"sine",.055);};
@@ -95,7 +106,7 @@
   R.ratchet=()=>{for(let i=0;i<7;i++){let t=i*.042;nz(.015,.12,"bandpass",3600+Math.random()*900,5,t);ring(1250,.045,.025,t);}};
   R.click=()=>{nz(.024,.19,"bandpass",3400,4);ring(1150,.13,.055);tone(180,90,.08,"sine",.1);};
   const labLast = Object.create(null);
-  const labGap = {coin:45,hit:55,punch:55,bosshit:65,shot:45};
+  const labGap = {coin:45,hit:55,punch:55,bosshit:65,shot:45,labmenu:75,labback:75,labselect:75};
   window.sfx = function (type) {
     if (!soundOn || document.hidden) return;
     try { audioReady(); if (!ctx()) return;
@@ -180,6 +191,35 @@
     baseStart(which);
     try { if (musicGain && audioCtx) { musicGain.gain.cancelScheduledValues(audioCtx.currentTime); musicGain.gain.setValueAtTime(Math.max(0.0001, 0.6 * vol("musicVol", 0.8) / 0.8), audioCtx.currentTime); } } catch (e) {}
   };
+  window.playWorkshopSound=function(key){if(!soundOn||document.hidden)return;try{audioReady();if(ctx())(R[key]||R.ok)();}catch(e){}};
+  window.valleyEnemySound=function(kind,event){
+    if(!soundOn||document.hidden)return;
+    try{audioReady();if(!ctx())return;
+      const dead=event==="defeat",attack=event==="attack";
+      if(kind===0||kind===5){ring(dead?180:480,dead?.55:.2,.09);nz(.12,.12,"bandpass",1700,2);}
+      else if(kind===1){nz(dead?.45:.18,.13,"bandpass",3500,2,0,dead?500:6500);tone(90,dead?35:180,.18,"sawtooth",.05);}
+      else if(kind===2||kind===3){nz(dead?.5:.22,.13,"lowpass",kind===2?1800:600,2,0,250);for(let i=0;i<4;i++)tone(180+i*45,70,.12,"sine",.045,.004,i*.045);}
+      else {tone(attack?880:660,dead?90:440,.22,"square",.045);tone(440,dead?45:220,.18,"triangle",.06,.004,.12);}
+    }catch(e){}
+  };
+  // LAB 1213-A: quiet chamber ambience, crossfaded through the SFX bus.
+  let ambience=null;
+  function stopAmbience(){if(!ambience)return;const a=ambience;ambience=null;try{const t=a.c.currentTime;a.g.gain.cancelScheduledValues(t);a.g.gain.setTargetAtTime(0,t,.12);for(const n of a.nodes)n.stop(t+.7);}catch(e){}}
+  window.valleyAmbience=function(chamber){
+    if(chamber==null||!soundOn||document.hidden||!audioCtx||audioCtx.state!=="running"){stopAmbience();return;}
+    if(ambience&&ambience.chamber===chamber&&ambience.c===audioCtx)return;
+    stopAmbience();
+    try{const c=ctx();if(!c)return;const t=c.currentTime,g=c.createGain(),f=c.createBiquadFilter(),n=c.createBufferSource(),o=c.createOscillator(),og=c.createGain(),l=c.createOscillator(),lg=c.createGain();
+      const profiles=[[180,48,.025,.3],[2400,60,.018,7],[950,110,.025,2.1],[230,39,.028,.6],[720,155,.018,3],[130,33,.035,.45]];
+      const [hz,pitch,volume,rate]=profiles[chamber]||profiles[0];
+      n.buffer=nbuf;n.loop=true;f.type="lowpass";f.frequency.value=hz;f.Q.value=.7;n.connect(f).connect(g);
+      o.type=chamber===1?"triangle":"sine";o.frequency.value=pitch;og.gain.value=.16;o.connect(og).connect(g);
+      l.frequency.value=rate;lg.gain.value=hz*.23;l.connect(lg).connect(f.frequency);
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(volume,t+.65);g.connect(bus);
+      n.start();o.start();l.start();ambience={c,g,nodes:[n,o,l],chamber};
+    }catch(e){}
+  };
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)stopAmbience();});
   window.applyVolumes = function () {
     try { if (bus) bus.gain.value = 1.1 * vol("sfxVol", 1); if (musicGain && audioCtx && musicTimer) musicGain.gain.setValueAtTime(Math.max(0.0001, 0.6 * vol("musicVol", 0.8) / 0.8), audioCtx.currentTime); } catch (e) {}
   };

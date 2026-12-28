@@ -1,0 +1,154 @@
+{
+  "female": {
+    "hit": [
+      "sprites/female/hit/01.webp",
+      "sprites/female/hit/02.webp",
+      "sprites/female/hit/03.webp",
+      "sprites/female/hit/04.webp"
+    ],
+    "recover": [
+      "sprites/female/recover/01.webp",
+      "sprites/female/recover/02.webp"
+    ],
+    "air": [
+      "sprites/female/air/01.webp",
+      "sprites/female/air/02.webp",
+      "sprites/female/air/03.webp",
+      "sprites/female/air/04.webp"
+    ],
+    "boost": [
+      "sprites/female/boost/01.webp",
+      "sprites/female/boost/02.webp",
+      "sprites/female/boost/03.webp",
+      "sprites/female/boost/04.webp"
+    ],
+    "takeoff": [
+      "sprites/female/takeoff/01.webp",
+      "sprites/female/takeoff/02.webp",
+      "sprites/female/takeoff/03.webp",
+      "sprites/female/takeoff/04.webp"
+    ],
+    "fall": [
+      "sprites/female/fall/01.webp",
+      "sprites/female/fall/02.webp",
+      "sprites/female/fall/03.webp",
+      "sprites/female/fall/04.webp"
+    ],
+    "land": [
+      "sprites/female/land/01.webp",
+      "sprites/female/land/02.webp",
+      "sprites/female/land/03.webp",
+      "sprites/female/land/04.webp"
+    ],
+    "roll": [
+      "sprites/female/roll/01.webp",
+      "sprites/female/roll/02.webp",
+      "sprites/female/roll/03.webp",
+      "sprites/female/roll/04.webp",
+      "sprites/female/roll/05.webp",
+      "sprites/female/roll/06.webp"
+    ],
+    "run": [
+      "sprites/female/run/01.webp",
+      "sprites/female/run/02.webp",
+      "sprites/female/run/03.webp",
+      "sprites/female/run/04.webp",
+      "sprites/female/run/05.webp",
+      "sprites/female/run/06.webp",
+      "sprites/female/run/07.webp",
+      "sprites/female/run/08.webp"
+    ],
+    "defeat": [
+      "sprites/female/defeat/01.webp",
+      "sprites/female/defeat/02.webp",
+      "sprites/female/defeat/03.webp",
+      "sprites/female/defeat/04.webp"
+    ],
+    "victory": [
+      "sprites/female/victory/01.webp",
+      "sprites/female/victory/02.webp",
+      "sprites/female/victory/03.webp",
+      "sprites/female/victory/04.webp"
+    ],
+    "idle": [
+      "sprites/female/idle/01.webp"
+    ]
+  },
+  "male": {
+    "hit": [
+      "sprites/male/hit/01.webp",
+      "sprites/male/hit/02.webp",
+      "sprites/male/hit/03.webp",
+      "sprites/male/hit/04.webp"
+    ],
+    "recover": [
+      "sprites/male/recover/01.webp",
+      "sprites/male/recover/02.webp",
+      "sprites/male/recover/03.webp",
+      "sprites/male/recover/04.webp"
+    ],
+    "air": [
+      "sprites/male/air/01.webp",
+      "sprites/male/air/02.webp",
+      "sprites/male/air/03.webp",
+      "sprites/male/air/04.webp"
+    ],
+    "boost": [
+      "sprites/male/boost/01.webp",
+      "sprites/male/boost/02.webp",
+      "sprites/male/boost/03.webp",
+      "sprites/male/boost/04.webp"
+    ],
+    "takeoff": [
+      "sprites/male/takeoff/01.webp",
+      "sprites/male/takeoff/02.webp",
+      "sprites/male/takeoff/03.webp"
+    ],
+    "fall": [
+      "sprites/male/fall/01.webp",
+      "sprites/male/fall/02.webp",
+      "sprites/male/fall/03.webp",
+      "sprites/male/fall/04.webp"
+    ],
+    "land": [
+      "sprites/male/land/01.webp",
+      "sprites/male/land/02.webp",
+      "sprites/male/land/03.webp",
+      "sprites/male/land/04.webp"
+    ],
+    "roll": [
+      "sprites/male/roll/01.webp",
+      "sprites/male/roll/02.webp",
+      "sprites/male/roll/03.webp",
+      "sprites/male/roll/04.webp"
+    ],
+    "run": [
+      "sprites/male/run/01.webp",
+      "sprites/male/run/02.webp",
+      "sprites/male/run/03.webp",
+      "sprites/male/run/04.webp",
+      "sprites/male/run/05.webp",
+      "sprites/male/run/06.webp",
+      "sprites/male/run/07.webp",
+      "sprites/male/run/08.webp"
+    ],
+    "defeat": [
+      "sprites/male/defeat/01.webp",
+      "sprites/male/defeat/02.webp",
+      "sprites/male/defeat/03.webp",
+      "sprites/male/defeat/04.webp"
+    ],
+    "victory": [
+      "sprites/male/victory/01.webp",
+      "sprites/male/victory/02.webp",
+      "sprites/male/victory/03.webp",
+      "sprites/male/victory/04.webp"
+    ],
+    "idle": [
+      "sprites/male/idle/01.webp",
+      "sprites/male/idle/02.webp",
+      "sprites/male/idle/03.webp",
+      "sprites/male/idle/04.webp"
+    ]
+  }
+}

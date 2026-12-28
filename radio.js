@@ -7,7 +7,7 @@
   const native = !!(C && C.isNativePlatform && C.isNativePlatform() && C.registerPlugin);
   const P = native ? C.registerPlugin("Radio") : null;
   const APPS = [
-    { id: "spotify", name: "Spotify", app: "spotify:", web: "https://open.spotify.com", color: "#1db954", icon: "♫" },
+    { id: "spotify", name: "Spotify", app: "spotify:", web: "https://open.spotify.com", color: "#1db954", icon: "SP" },
     { id: "apple", name: "Apple Music", app: "music://", web: "https://music.apple.com", color: "#fa2d48", icon: "♪" },
     { id: "youtube", name: "YouTube Music", app: "youtubemusic://", web: "https://music.youtube.com", color: "#ff0033", icon: "▶" },
     { id: "other", name: "Other App", color: "#8b5cf6", icon: "▦" },

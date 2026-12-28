@@ -44,21 +44,33 @@
     weights: { name: "Wheel weights", img: "svc-weights.webp", kind: "part" },
   };
   const JOBS = {
-    // quick maintenance jobs (from the lab): short, one part each
-    air: { name: "ENGINE AIR FILTER", short: "Air filter", needs: ["gloves", "airFilter"], secs: 20, base: 40 },
-    cabin: { name: "CABIN AIR FILTER", short: "Cabin filter", needs: ["gloves", "cabinFilter"], secs: 25, base: 50 },
-    wipers: { name: "WIPER REPLACEMENT", short: "Wiper blades", needs: ["gloves", "wiperBlades"], secs: 20, base: 40 },
+    air: {name:"ENGINE AIR FILTER",short:"Air filter",needs:["airFilter"],secs:20,base:40,level:1},
+    cabin: {name:"CABIN AIR FILTER",short:"Cabin filter",needs:["cabinFilter"],secs:25,base:50,level:5},
+    wipers: {name:"WIPER REPLACEMENT",short:"Wiper blades",needs:["wiperBlades"],secs:20,base:40,level:5},
     oil: { name: "OIL CHANGE", short: "Oil change", needs: ["gloves", "pan", "wrenches", "filter", "ratchet", "funnel", "oil", "ragblue", "ragred"], secs: 60 },
     brake: { name: "FRONT BRAKE JOB", short: "Brake job", needs: ["chock", "impact", "jack", "ratchet", "prybar", "compressor", "mallet", "wirebrush", "cleaner", "grease", "padlube", "torque", "rotor", "pads", "clips"], secs: 95 },
     tire: { name: "TIRE REPLACEMENT", short: "Tire job", needs: ["valvetool", "beadbreaker", "tirebar", "wirebrush", "lube", "airhose", "weighthammer", "newtire", "weights"], secs: 85 },
   };
   const tester = () => localStorage.getItem("tenmm-tester") === "1";
-  const JOB_IDS = () => ["air", "oil", "cabin", "wipers", "brake", "tire"];
+  const JOB_IDS = () => ["air","cabin","wipers","oil","brake","tire"].filter(j=>tester()||!JOBS[j].level||ngCatalogLevel(ngInventory())>=JOBS[j].level);
 
   const load = () => { try { return JSON.parse(localStorage.getItem("tenmm-garage")) || {}; } catch (e) { return {}; } };
   const G = Object.assign({ bag: [], cart: {}, done: {} }, load());
   const save = () => { try { localStorage.setItem("tenmm-garage", JSON.stringify(G)); } catch (e) {} };
-  const has = (id) => (ITEMS[id].kind === "tool" ? G.bag.includes(id) : (G.cart[id] || 0) > 0);
+  const shopTools={ratchet:"ratchet",jack:"floorJack",impact:"impact",torque:"torqueWrench"};
+  const shopParts={filter:"oilFilter",oil:"oil",pads:"brakePads",airFilter:"airFilter",cabinFilter:"cabinFilter",wiperBlades:"wiperBlades"};
+  const shopQty=(id)=>{try{const v=ngInventory();return Number(v.tools[shopTools[id]]||v.parts[shopParts[id]]||0)}catch(e){return 0}};
+  const has = (id) => (ITEMS[id].kind === "tool" ? G.bag.includes(id)||shopQty(id)>0 : (G.cart[id] || 0)+shopQty(id)>0);
+  function consumePart(id){
+    if((G.cart[id]||0)>0){G.cart[id]--;save();return "legacy";}
+    const v=ngInventory(),key=shopParts[id];
+    if(!key||!(v.parts[key]>0))throw Error("Part unavailable");
+    v.parts[key]--;localStorage.setItem("tenmm-nextgen-inventory",JSON.stringify(v));return "shop";
+  }
+  function refundPart(id,source){
+    if(source==="shop"){const v=ngInventory(),key=shopParts[id];v.parts[key]=(v.parts[key]||0)+1;localStorage.setItem("tenmm-nextgen-inventory",JSON.stringify(v));}
+    else {G.cart[id]=(G.cart[id]||0)+1;save();}
+  }
   const missing = (job) => JOBS[job].needs.filter((id) => !has(id));
   const ready = (job) => missing(job).length === 0;
   function nextNeeded() {
@@ -145,7 +157,7 @@
     if (tester()) { for (const j of JOB_IDS()) for (const id of JOBS[j].needs) if (!has(id)) addItem(id); }
     for (const j of JOB_IDS()) {
       const job = JOBS[j], card = document.createElement("div");
-      card.className = "gjob";
+      card.className = "gjob";card.dataset.job=j;
       card.innerHTML = "<b>" + job.name + "</b><span>" + (G.done[j] ? "Done " + G.done[j] + "× • " : "") + job.secs + " seconds on the clock</span><div class='gitems'>" +
         job.needs.map((id) => '<i class="' + (has(id) ? "got" : "") + '"><img src="' + ITEMS[id].img + '" alt=""><em>' + ITEMS[id].name + "</em></i>").join("") + "</div>";
       const b = document.createElement("button");
@@ -225,43 +237,112 @@
     { say: "Stick on the inner weight", use: "weights", consume: "weights", scene: TS.bal, sayFn: (s) => "Stick on the " + s.bal.i + " oz weight (inner)", after: (s) => s.label("Stick-on weight pressed in place.") },
     { say: "Spin it again to recheck", act: "RECHECK BALANCE", scene: TS.bal, after: (s) => { s.screen(""); s.wait("Rechecking…", 1300); setTimeout(() => s.screen("OUT 0.00 oz\nIN 0.00 oz\nBALANCED ✓"), 1300); } },
   ];
-  const QUICK_STEPS = {
-    air: [
-      { say: "Put on your gloves", use: "gloves", scene: "airbox-closed.webp" },
-      { say: "Release the air box clips", act: "OPEN AIR BOX", scene: "airbox-closed.webp", next: "airbox-dirty.webp" },
-      { say: "Pull out the dirty filter", act: "REMOVE OLD FILTER", scene: "airbox-dirty.webp", next: "airbox-empty.webp" },
-      { say: "Seat the new filter in the housing", use: "airFilter", consume: "airFilter", scene: "airbox-empty.webp", next: "airbox-clean.webp" },
-      { say: "Snap the housing clips shut", act: "CLOSE AIR BOX", scene: "airbox-clean.webp", next: "airbox-closed.webp" },
-    ],
-    cabin: [
-      { say: "Put on your gloves", use: "gloves", scene: "cabin-glovebox.webp" },
-      { say: "Open the glove box and release its stops", act: "LOWER GLOVE BOX", scene: "cabin-glovebox.webp", next: "cabin-cover.webp" },
-      { say: "Unclip the filter cover", act: "OPEN FILTER COVER", scene: "cabin-cover.webp", next: "cabin-dirty.webp" },
-      { say: "Slide in the new filter, airflow arrow down", use: "cabinFilter", consume: "cabinFilter", scene: "cabin-dirty.webp", next: "cabin-clean.webp" },
-      { say: "Put the cover and glove box back", act: "REASSEMBLE", scene: "cabin-clean.webp", next: "cabin-glovebox.webp" },
-    ],
-    wipers: [
-      { say: "Put on your gloves", use: "gloves", scene: "wiper-parked.webp" },
-      { say: "Lift the wiper arms carefully", act: "LIFT ARMS", scene: "wiper-parked.webp", next: "wiper-remove.webp" },
-      { say: "Slide off the old blades", act: "REMOVE OLD BLADES", scene: "wiper-remove.webp", next: "wiper-install.webp" },
-      { say: "Click the new blades on until they lock", use: "wiperBlades", consume: "wiperBlades", scene: "wiper-install.webp" },
-      { say: "Lower the arms and test with washer fluid", act: "TEST WIPERS", scene: "wiper-install.webp", next: "wiper-finished.webp" },
-    ],
-  };
   let S = null;
+  const maintenanceSteps={
+    air:[{say:"Release the air box clips",act:"OPEN AIR BOX",scene:"airbox-closed.webp",next:"airbox-dirty.webp"},{say:"Remove the dirty filter",act:"REMOVE OLD FILTER",scene:"airbox-dirty.webp",next:"airbox-empty.webp"},{say:"Seat the new filter in the housing",use:"airFilter",consume:"airFilter",scene:"airbox-empty.webp",next:"airbox-clean.webp"},{say:"Secure the housing clips",act:"CLOSE AIR BOX",scene:"airbox-clean.webp",next:"airbox-closed.webp"}],
+    cabin:[{say:"Open the glove box and release its stops",act:"LOWER GLOVE BOX",scene:"cabin-glovebox.webp",next:"cabin-cover.webp"},{say:"Release the filter cover",act:"OPEN FILTER COVER",scene:"cabin-cover.webp",next:"cabin-dirty.webp"},{say:"Remove the dirty filter",act:"REMOVE OLD FILTER",scene:"cabin-dirty.webp"},{say:"Install the new filter following the airflow arrow",use:"cabinFilter",consume:"cabinFilter",scene:"cabin-dirty.webp",next:"cabin-clean.webp"},{say:"Refit the cover and glove box",act:"REASSEMBLE",scene:"cabin-clean.webp",next:"cabin-glovebox.webp"}],
+    wipers:[{say:"Lift the wiper arms carefully",act:"LIFT ARMS",scene:"wiper-parked.webp",next:"wiper-remove.webp"},{say:"Release the old blades",act:"REMOVE OLD BLADES",scene:"wiper-remove.webp"},{say:"Fit the new blades until locked",use:"wiperBlades",consume:"wiperBlades",scene:"wiper-install.webp"},{say:"Lower the arms and test with washer fluid",act:"TEST WIPERS",scene:"wiper-install.webp",next:"wiper-finished.webp"}]
+  };
+  const panels=new Map();
+  function registerPanels(name,files,cols,rows){
+    const sheet=new Image();
+    sheet.src=name==='brake'?'brake-bay.webp':'service-'+name+'.webp';
+    files.forEach((file,i)=>panels.set(file,{sheet,i,cols,rows,name}));
+  }
+  if(window.PressArt){
+    registerPanels('tire',Object.values(TS),3,3);
+    registerPanels('brake',Array.from({length:11},(_,i)=>BP(i+1)),3,4);
+    registerPanels('routine','airbox-closed airbox-dirty airbox-empty airbox-clean cabin-glovebox cabin-cover cabin-dirty cabin-clean'.split(' ').map(s=>s+'.webp'),3,4);
+  }
+  function windshield(el,src){
+    const stage=src.slice(6,-5),parked=['parked','finished'].includes(stage),free=stage==='install',host=el.parentElement;
+    host.dataset.wiper=stage;el.src='windshield.webp';el.classList.add('printed');
+    let layer=host.querySelector('.wiperArt');
+    if(!layer){layer=document.createElementNS('http://www.w3.org/2000/svg','svg');layer.setAttribute('viewBox','0 0 540 360');layer.classList.add('wiperArt');el.after(layer)}
+    const blade=(x,y,k=1)=>`<g transform="translate(${x} ${y}) rotate(-10) scale(${k})" stroke="#030f18" stroke-linejoin="round" stroke-width="5">
+    <path d="M-202 18 Q0 -20 202 18 L202 34 Q0 5 -202 34Z" fill="#04151e"/>
+    <path d="M-202 12 Q0 -24 202 12 L202 23 Q0 -9 -202 23Z" fill="#587580"/>
+    <path d="M-192 14 Q0 -18 192 14" fill="none" stroke="#fff1c0" stroke-width="3"/>
+    <path d="M-38 12L-32 -17H28L38 12Z" fill="#12252d"/>
+    <rect x="-23" y="-13" width="47" height="19" rx="4" fill="#a3b6af"/>
+    <rect x="-9" y="-9" width="18" height="11" fill="#ef4229" stroke-width="2"/></g>`;
+    const arm=(x,y,a,k=1)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${k})" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M0 0H277Q301 0 301 15Q301 30 277 30H262" stroke="#04151c" stroke-width="22" fill="none"/>
+    <path d="M0 0H280Q301 0 301 15Q301 30 277 30H262" stroke="#82979b" stroke-width="12" fill="none"/>
+    <path d="M4 -4H281Q297 -4 300 9" stroke="#ffedc4" stroke-width="4" fill="none"/>
+    <path d="M0 -19L118 -11V11L0 19Z" fill="#25404c" stroke="#07141b" stroke-width="6"/>
+    <path d="M5 -13L109 -7" stroke="#ffeaba" stroke-width="5"/>
+    <circle r="24" fill="#152734" stroke="#020e14" stroke-width="6"/><circle r="15" fill="#718b8f" stroke="#fbe9b7" stroke-width="3"/><circle r="8" fill="#071321"/></g>`;
+    const marker=(x,y)=>`<path transform="translate(${x} ${y})" d="M-8 0H8V27H22L0 52L-22 27H-8Z" stroke="#08191c" stroke-width="4" fill="#ffc936"/>`;
+    layer.innerHTML=parked?[46,294].map(x=>blade(x+126,263,.51)+arm(x,288,-14,.43)).join(''):blade(free?249:293,free?72:155)+arm(43,318,-36)+(free?marker(254,102):stage==='remove'?marker(290,71):'');
+  }
+  const runnerArt=new Image();if(window.PressArt)runnerArt.src='sprint.webp';
+  const hubViews={1:[[244,150,47,44]],2:[[273,150,48,44]],3:[[272,150,48,44]],4:[[280,149,62,56,'behind'],[157,178,40,42,'loose']],6:[[267,155,68,60]],7:[[235,161,49,51,'new']],8:[[226,161,46,50,'new']],9:[[234,161,41,47,'new']]};
+  function drawBoltCircle(g,[cx,cy,rx,ry,state]){
+    g.save();g.scale(540/364,360/242);g.translate(cx-3,cy-3);
+    if(state==='behind'){g.beginPath();g.rect(-100,-100,200,200);g.moveTo(-31,29);g.arc(-111,29,80,0,Math.PI*2);g.clip('evenodd')}
+    g.scale(rx/50,ry/50);
+    function metal(colors){const f=g.createLinearGradient(-30,-40,28,40);colors.forEach((v,k)=>f.addColorStop(k/(colors.length-1),v));return f}
+    function disc(x,y,r,color,line=1.8){g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();if(line){g.lineWidth=line;g.strokeStyle='#080f16';g.stroke()}}
+    const silver=['#15303d','#ffefc7','#78858a','#ffedb7','#253840'];
+    disc(0,0,50,metal(state==='new'||state==='loose'?silver:['#692e19','#ffbf52','#ac4b1f','#ef9938','#53221b']),2.5);
+    g.strokeStyle='#fff1be';g.lineWidth=1.4;g.beginPath();g.arc(0,0,47,3.2,5.9);g.stroke();
+    g.fillStyle='#10151855';for(let y=-45;y<=45;y+=3)for(let x=-45;x<=45;x+=3)if(x*x+y*y<2100)g.fillRect(x+(y%2),y,1,1);
+    disc(0,0,22,metal(silver));disc(0,0,18,metal(['#020811','#091722','#432713']));
+    for(let lug=0;lug<5;lug++){
+      const a=lug*2*Math.PI/5-Math.PI/2,x=35*Math.cos(a),y=35*Math.sin(a);
+      disc(x+1,y+2,8,'#071019',0);if(state==='loose'){disc(x,y,7.4,'#02080c');continue}
+      disc(x,y,8,'#344047');const cap=g.createLinearGradient(x-3,y-8,x+3,y+5);
+      ['#fff9dd','#fff3ca','#5a7176','#12202c'].forEach((v,j)=>cap.addColorStop(j/3,v));disc(x-1,y-2,7,cap,1.3);disc(x-3,y-5,1.8,'#fffce1',0)
+    }
+    g.restore()
+  }
+  function servicePanel(el,src){
+    const panel=panels.get(src);
+    el.dataset.scene=src;
+    if(!panel){el.src=src;return}
+    const {sheet,i,cols,rows,name}=panel;
+    const draw=()=>{
+      if(el.dataset.scene!==src||!sheet.naturalWidth)return;
+      const w=sheet.naturalWidth/cols,h=sheet.naturalHeight/rows;
+      const cv=document.createElement('canvas');cv.width=540;cv.height=360;
+      cv.getContext('2d').drawImage(sheet,(i%cols)*w+6,Math.floor(i/cols)*h+6,w-12,h-12,0,0,540,360);
+      if(name==="brake"){
+        const g=cv.getContext("2d");
+        for(const hub of hubViews[i]||[])drawBoltCircle(g,hub);
+        if(!runnerArt.naturalWidth){runnerArt.addEventListener("load",draw,{once:true});return}
+        const frame=[1,0,0,0,0,3,0,1,0,0,2][i],side=[202,164,160,156,148,144,168,166,175,160,207][i],feet=[461,459,444,375][frame];
+        g.drawImage(runnerArt,frame%3*512,Math.floor(frame/3)*512,512,512,-5,332-side*feet/512,side,side)
+      }
+      el.src=cv.toDataURL('image/webp',.94);el.classList.add('printed')
+    };
+    if(sheet.naturalWidth)draw();else{el.src=src;sheet.addEventListener('load',draw,{once:true})}
+  }
   function runJob(j) {
+    const consumed=[];
     for (const id of JOBS[j].needs) if (!has(id)) return showGarage();
     hidePanels(); $("overlay").classList.add("hidden"); stopMusic(); state = "bonus"; startMusic("service");
     let el = $("svc");
     if (!el) { el = document.createElement("div"); el.id = "svc"; document.body.append(el); }
-    const steps = QUICK_STEPS[j] || (j === "oil" ? OIL_STEPS : j === "tire" ? TIRE_STEPS : BRAKE_STEPS), secs = JOBS[j].secs;
+    const steps = maintenanceSteps[j] || (j === "oil" ? OIL_STEPS : j === "tire" ? TIRE_STEPS : BRAKE_STEPS), secs = JOBS[j].secs;
     const tools = JOBS[j].needs.slice().sort(() => Math.random() - 0.5);
     el.className = "";
     el.innerHTML = '<div class="sh"><div><b>' + JOBS[j].name + '</b><small id="sStep"></small></div><div id="sTime"></div></div><div class="bbar"><i id="sBar"></i></div>' +
       '<div class="sscene" id="sScene"><img id="sImg" alt=""><div id="sBrk"><i class="hub"></i><img class="rotor" src="brk-rotor.webp" alt=""><img class="bracket" src="brk-bracket.webp" alt=""><img class="clips" src="brk-clips.webp" alt=""><img class="pads" src="brk-pads.webp" alt=""><img class="caliper" src="brk-caliper.webp" alt=""><img class="wheel" src="brk-wheel.webp" alt=""></div><img id="sCar" class="scar" alt=""><img id="sJack" class="sjack" src="tool-floorjack.webp" alt=""><img id="sPan" class="span" src="svc-pan.webp" alt=""><img id="sFunnel" class="sfunnel" src="svc-funnel.webp" alt=""><img id="sDip" class="sdip" alt=""><div id="sTap" class="stap"></div><div id="sLabel" class="slabel"></div><div id="sMeter" class="smeter"><i></i><span>MAX</span><span>MIN</span></div><button id="sAct" class="sact"></button><div id="sWait" class="swait"><span></span><i></i></div><div id="sScreen" class="sscreen"></div><div id="sPsi" class="spsi"><b>0</b><small>PSI</small></div><div id="sHold" class="swait"><span></span><i></i></div></div>' +
       '<div class="stray"><div class="sl">TOOL BAG</div><div class="srow" id="sBag"></div><div class="sl">TOOL CART</div><div class="srow" id="sCartRow"></div></div>';
+    if(j==="oil"){
+      const cap=document.createElement("img");
+      if(window.PressArt){
+        $("sScene").classList.add("redOil");
+        $("sPan").src="oil-drain.svg";
+        $("sPan").insertAdjacentHTML("afterend",'<div id="oilFlow"></div>');
+        const motor=new Image();motor.src="motor.webp";
+      }
+      cap.src=window.PressArt?"oil-lid.svg":"scene-engine-closed.webp";cap.id="oilCapLayer";cap.alt="";
+      $("sImg").after(cap);
+    }
     // the brake job zooms in on a blue sedan with its wheel off, so start with that same sedan
-    const carSrc = j === "oil" ? "car-" + (1 + (level % 7)) + ".webp" : "car-7.webp";
+    const carSrc = j === "oil" ? "car-" + (1 + (level % 7)) + ".webp" : window.PressArt ? "car-4.webp" : "car-7.webp";
     $("sCar").src = carSrc;
     $("sScene").classList.toggle("floor", j === "tire");
     for (const id of tools) {
@@ -291,13 +372,24 @@
         const k = Math.min(box.width / nw, box.height / nh), iw = nw * k, ih = nh * k, ox = (box.width - iw) / 2, oy = (box.height - ih) / 2;
         // the balancer's monitor sits at these fractions of the picture
         Object.assign(sc.style, { left: ox + iw * 0.195 + "px", top: oy + ih * 0.25 + "px", width: iw * 0.24 + "px", height: ih * 0.18 + "px" });
+        if(window.PressArt)Object.assign(sc.style,{left:'12%',top:'19%',width:'34%',height:'26%',fontSize:'clamp(8px,2.25vw,13px)'});
         sc.textContent = t; sc.classList.toggle("on", !!t); sc.classList.toggle("ok", t.includes("✓")); },
       wait: (t, ms) => { busy = true; const w = $("sWait"); w.querySelector("span").textContent = t; w.classList.add("on"); w.querySelector("i").style.transition = "none"; w.querySelector("i").style.transform = "scaleX(0)"; void w.offsetWidth; w.querySelector("i").style.transition = "transform " + ms + "ms linear"; w.querySelector("i").style.transform = "scaleX(1)"; setTimeout(() => { w.classList.remove("on"); busy = false; }, ms); },
     };
     function setScene(src) {
       const isCar = src === "car", isBrk = src === "brk";
       $("sScene").classList.toggle("carview", isCar); $("sScene").classList.toggle("brkview", isBrk);
-      if (!isCar && !isBrk) $("sImg").src = src;
+      if(j==="oil"){
+        const closed=src==="scene-engine-closed.webp";
+        $("sScene").classList.toggle("capped",closed);
+        if(closed)src="scene-engine-open.webp";
+        const draining=src==="scene-draining.webp";
+        if(window.PressArt){
+          $("sScene").classList.toggle("draining",draining);
+          src=src==="scene-engine-open.webp"?"motor.webp":"sump.webp";
+        }else if(draining)S.showPan(false);
+      }
+      if (!isCar && !isBrk) servicePanel($("sImg"),window.PressArt&&j==='wipers'&&i===3&&src==='wiper-install.webp'?'wiper-locked.webp':src);
     }
     function nextStep() {
       i++;
@@ -311,14 +403,14 @@
       if (st.scene !== TS.bal) S.screen("");
       const tap = $("sTap"), act = $("sAct"), meter = $("sMeter");
       tap.className = "stap"; act.className = "sact"; meter.classList.toggle("on", !!st.pour);
-      if (st.tap) { const [x, y, w, h] = st.tap; Object.assign(tap.style, { left: x * 100 + "%", top: y * 100 + "%", width: w * 100 + "%", height: h * 100 + "%" }); tap.className = "stap on"; }
+      if (st.tap) { const [x, y, w, h] = window.PressArt && j==="oil"?[.60,.365,.18,.26]:st.tap; Object.assign(tap.style, { left: x * 100 + "%", top: y * 100 + "%", width: w * 100 + "%", height: h * 100 + "%" }); tap.className = "stap on"; }
       if (st.check) { act.textContent = "CHECK DIPSTICK"; act.className = "sact on"; }
       if (st.pump) { pumps = 0; act.textContent = "PUMP BRAKE PEDAL"; act.className = "sact on"; }
       if (st.act) { act.textContent = st.act; act.className = "sact on"; }
       $("sDip").classList.toggle("on", !!st.check);
     }
     function done(st) {
-      if (st.consume) { G.cart[st.consume] = Math.max(0, (G.cart[st.consume] || 0) - 1); save(); const b = el.querySelector('.stool[data-id="' + st.consume + '"]'); if (b) b.classList.add("used"); }
+      if (st.consume && !consumed.some(item=>item.id===st.consume)) { consumed.push({id:st.consume,source:consumePart(st.consume)}); const b = el.querySelector('.stool[data-id="' + st.consume + '"]'); if (b) b.classList.add("used"); }
       sfx((window.TOOL_SFX && TOOL_SFX[st.use]) || (st.pump ? "pedal" : "ok")); if (st.use && window.TOOL_SFX && TOOL_SFX[st.use]) setTimeout(() => sfx("ok"), 380); buzz("light"); pop("✓", true);
       if (st.next) setScene(st.next);
       if (st.after) st.after(S);
@@ -389,14 +481,14 @@
         let desc;
         if (won) {
           G.done[j] = (G.done[j] || 0) + 1; save();
-          const coinsWon = (JOBS[j].base || (j === "oil" ? 120 : j === "tire" ? 150 : 100)) + t * (QUICK_STEPS[j] ? 1 : 3) - mistakes * 5, pts = 2000 + t * 100;
+          const coinsWon = (JOBS[j].base || (j === "oil" ? 120 : j === "tire" ? 150 : 100)) + t * (maintenanceSteps[j]?1:3) - mistakes * 5, pts = 2000 + t * 100;
           totalCoins += Math.max(40, coinsWon); totalScore += pts;
           localStorage.setItem("tenmm-coins", totalCoins); localStorage.setItem("tenmm-score", totalScore);
           desc = JOBS[j].short + " done with " + t + "s left" + (mistakes ? " (" + mistakes + " wrong tool" + (mistakes > 1 ? "s" : "") + ")" : ", no mistakes!") + " +" + Math.max(40, coinsWon) + " coins • +" + pts + " points. " +
             "Your tools stay in the bag. Grab more " + JOBS[j].needs.filter((id) => ITEMS[id].kind === "part").map((id) => ITEMS[id].name.toLowerCase()).join(" and ") + " in the levels to do it again.";
         } else {
           desc = "Time's up! The customer is still waiting. Your parts were " + (i > 3 ? "partly used, so grab new ones in the levels." : "saved, so try again from the Service Bay.");
-          if (i <= 3) for (const st of steps.slice(0, i + 1)) if (st.consume) { G.cart[st.consume] = (G.cart[st.consume] || 0) + 1; save(); }
+          if (i <= 3) for (const p of consumed) refundPart(p.id,p.source);
         }
         popup(won ? "JOB DONE!" : "TIME'S UP!", desc, "SERVICE BAY", showGarage, won ? "win" : "toolbox");
         $("eyebrow").textContent = JOBS[j].name;

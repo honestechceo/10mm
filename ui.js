@@ -310,9 +310,10 @@ function showHome(intro) {
   const h = $("home");
   homeTimers.forEach(clearTimeout);
   homeTimers = [];
-  const skin = skinSrc();
+  const starter = typeof ngStarter === "function" && ngStarter();
+  const skin = starter ? ngPortrait(equippedSkin()) : skinSrc();
   h.querySelectorAll(".hposter img,.hfly,.hhero").forEach(
-    (im) => (im.src = skin),
+    (im) => { if (starter) ngImageFallback(im,equippedSkin()); im.src = skin; },
   );
   let bw = 0;
   try {
@@ -343,7 +344,7 @@ function showHome(intro) {
     let ls = {}; try { ls = JSON.parse(localStorage.getItem("tenmm-lt") || "{}"); } catch (e) {}
     const d = (ls.done || []).length;
     $("hLostSub").textContent = ls.golden ? "Golden 10MM earned! Replay any drawer" : d ? d + " of " + ((window.LT_LEVELS || []).filter((l) => !l.hidden && !l.custom && !l.train).length || 50) + " drawers cleared" : "NEW! 50 drawers, a bad-guy crew and hidden hideouts";
-    { const ev = window.Feature && Feature.event && Feature.event(); if (ev) $("hLostSub").textContent = "★ " + ev.name + " is on!"; }
+    { const ev = window.Feature && Feature.event && Feature.event(); if (ev) $("hLostSub").textContent = ev.name + " is on!"; }
     lb.onclick = () => { audioReady(); stopMusic(); window.LostBox.open(); };
   }
   $("hShop").onclick = run(() => showShop("shop"));
@@ -369,7 +370,7 @@ function showHome(intro) {
     h.onpointerdown = null;
     h.className = "home";
     startMusic("title");
-    if (window.Feature) Feature.giftCheck();
+    if (window.Feature) { Feature.giftCheck(); if(!window.classicEdition)$("gift").classList.add("hidden"); }
   };
   if (!intro) {
     toHome();

@@ -9,7 +9,8 @@
   const PAN_TOP = 146;
   // retro look: the board is drawn on a low-res canvas and blown up with hard pixels.
   // PX = logical units per pixel (1.25 = finer 32-bit console style).
-  const PX = window.__drainPX || 1.25;
+  const red=!!window.PressArt;
+  const PX = red ? .625 : window.__drainPX || 1.25;
   // tiny 5x7 bitmap font so text looks like an old console game (each glyph = 35 bits, row by row)
   const FONT = {"A":15621670449,"B":32801506878,"C":16660316687,"D":32801080894,"E":33840644639,"F":33840644624,"G":16660547119,"H":18842895921,"I":33424543903,"J":7585466956,"K":18879369809,"L":17734058527,"M":19182306865,"N":19115132465,"O":15621211694,"P":32801505808,"Q":15621215821,"R":32801509969,"S":16660235326,"T":33424543876,"U":18842437166,"V":18842436932,"W":18842572458,"X":18834663985,"Y":18834657412,"Z":33321787935,"0":15692654126,"1":4701950094,"2":15603929375,"3":32247317566,"4":2359917634,"5":33854359086,"6":15587034670,"7":33321787656,"8":15621113390,"9":15621129262,"!":4433514500,"?":15604060164,".":4,"%":27718197619,"+":139432064,"-":1015808,"'":4437573632};
   const FLOOR = BY + ROWS * T;
@@ -21,7 +22,7 @@
     { img: "tool-bolt.webp", a: "#5ee07a", b: "#1d8f3c" },
   ];
   const STEEL = "steel", ROCKET = "rocket", BLAST = "blast";
-  const load = (s) => { const i = new Image(); i.src = s; return i; };
+  const load = (s) => { const i = new Image(); i.src = red && /^(tool-|svc-|power-)/.test(s) ? "redline-art/bonus/"+s : s; return i; };
   const imgs = TYPES.map((t) => load(t.img));
   const rocketImg = load("power-rocket.webp"), blastImg = load("power-oil.webp");
   const ready = (im) => im && im.complete && im.naturalWidth;
@@ -66,11 +67,14 @@
       paint(fill, 0, 0, 0);
     }
     function present() {
-      out.setTransform(1, 0, 0, 1, 0, 0); out.imageSmoothingEnabled = false;
+      out.setTransform(1, 0, 0, 1, 0, 0); out.imageSmoothingEnabled = red;
       out.clearRect(0, 0, can.width, can.height);
       out.drawImage(lowCan, 0, 0, can.width, can.height);
       const k = can.width / LW; out.setTransform(k, 0, 0, k, 0, 0);
-      for (const [t, x, y, u, fill, align, stroke] of texts) bitText(t.toUpperCase(), x, y, u, fill, align, stroke);
+      for (const [t, x, y, u, fill, align, stroke] of texts) {
+        if(!red){bitText(t.toUpperCase(), x, y, u, fill, align, stroke);continue}
+        out.save();out.font=(u*11)+"px Pit,sans-serif";out.textAlign=align;out.textBaseline="middle";out.fillStyle=fill==="#fff"?"#ffebbf":fill;out.fillText(t.toUpperCase(),x,y-4);out.restore()
+      }
       out.globalAlpha = 1; texts = [];
     }
     fit();
@@ -233,7 +237,7 @@
     const shades = (hex, f) => { const n = parseInt(hex.slice(1), 16), r = n >> 16, g2 = (n >> 8) & 255, b = n & 255, m = (v) => Math.max(0, Math.min(255, Math.round(v * f))); return "rgb(" + m(r) + "," + m(g2) + "," + m(b) + ")"; };
     // 32-bit style: smooth banded shading (few colors per ramp), bevels, specular glint, crisp black outline
     const ramp = (x, w, h, cols, vertical = true) => { const n = cols.length; for (let k = 0; k < n; k++) { x.fillStyle = cols[k]; if (vertical) x.fillRect(0, Math.floor((k * h) / n), w, Math.ceil(h / n) + 1); else x.fillRect(Math.floor((k * w) / n), 0, Math.ceil(w / n) + 1, h); } };
-    const blockTex = TYPES.map((tp) => makeTex(TB, TB, (x, w) => {
+    const blockTex = red ? null : TYPES.map((tp) => makeTex(TB, TB, (x, w) => {
       ramp(x, w, w, [shades(tp.a, 1.12), tp.a, shades(tp.a, 0.92), tp.b, shades(tp.b, 0.85)]);
       x.fillStyle = shades(tp.a, 1.3); x.fillRect(1, 1, w - 2, 2); x.fillRect(1, 1, 2, w - 2);       // top-left bevel
       x.fillStyle = shades(tp.b, 0.6); x.fillRect(1, w - 3, w - 2, 2); x.fillRect(w - 3, 1, 2, w - 2); // bottom-right bevel
@@ -242,7 +246,7 @@
       x.strokeStyle = "#000"; x.lineWidth = 1; x.strokeRect(0.5, 0.5, w - 1, w - 1);
     }));
     // steel plate (can only be blasted): brushed metal with corner bolts
-    const brickTex = makeTex(TB, TB, (x, w) => {
+    const brickTex = red ? null : makeTex(TB, TB, (x, w) => {
       ramp(x, w, w, ["#e6ebf0", "#c9d0d7", "#aeb7c0", "#949ea8", "#7c8690"]);
       for (let j = 3; j < w - 3; j += 3) { x.fillStyle = "#ffffff22"; x.fillRect(3, j, w - 6, 1); }
       x.fillStyle = "#fff"; x.fillRect(1, 1, w - 2, 1); x.fillStyle = "#4b545e"; x.fillRect(1, w - 2, w - 2, 1); x.fillRect(w - 2, 1, 1, w - 2);
@@ -275,6 +279,7 @@
     const blockEng = makeTex(TB, TB, (x, w) => { ramp(x, w, w, ["#3e444c", "#383d45", "#32373e", "#2c3037"]); x.fillStyle = "#4a515a"; x.fillRect(0, 0, w, 1); x.fillStyle = "#1f2227"; x.fillRect(0, w - 1, w, 1); });
     let plug = null; // drain plug falls out once the parts land
     function drawBack() {
+      if(red)return smoothBack();
       // engine block above (dark cast iron with a crossmember)
       tile(blockEng, 0, 0, LW, 58);
       g.fillStyle = "#1c1f24"; g.fillRect(0, 22, LW, 10); g.fillStyle = "#4d545d"; g.fillRect(0, 22, LW, 2.5);
@@ -324,6 +329,7 @@
     }
     // the catch pan on the floor: black plastic drain pan with a red rim, fills as oil lands
     function drawCatchPan(f) {
+      if(red)return smoothTray(f);
       const x0 = 30, x1 = LW - 30, top = LH - 44, bot = LH - 8;
       for (let y = top; y < bot; y += 2.5) { const k = (y - top) / (bot - top), inset = Math.round((k * 16) / PX) * PX; g.fillStyle = y < top + 5 ? "#c0392b" : "#1c1e22"; g.fillRect(x0 + inset, y, x1 - x0 - inset * 2, 2.5); }
       g.fillStyle = "#000"; g.fillRect(x0 - 2.5, top - 2.5, x1 - x0 + 5, 2.5); g.fillRect(x0 + 15, bot, x1 - x0 - 30, 2.5);
@@ -335,7 +341,150 @@
       g.fillStyle = "#000"; g.fillRect(LW / 2 - 25, bot - 15, 50, 10); txt("OIL", LW / 2, bot - 6.5, 1.25, "#ffd23f", "center", null);
     }
     function drawLights() {}
+    // Redline uses the same oil cells and drain opening as Classic.
+    const ink="#07191b",ivory="#ffebbe";
+    function band(x,y,u,v,...colors){
+      const grad=g.createLinearGradient(x,y,u,v);
+      colors.forEach((color,i)=>grad.addColorStop(i/(colors.length-1),color));return grad;
+    }
+    function shape(path,fill,line=ink,width=2){
+      const p=typeof path==="string"?new Path2D(path):path;
+      if(fill){g.fillStyle=fill;g.fill(p)}
+      if(line){g.strokeStyle=line;g.lineWidth=width;g.stroke(p)}
+    }
+    function bar(x,y,w,h,r,fill,line=ink,width=2){
+      const p=new Path2D();p.roundRect(x,y,w,h,r);shape(p,fill,line,width)
+    }
+    function metal(x,w){
+      return band(x,0,x+w,0,"#30575c","#a4c4b9",ivory,"#708e8d","#23494d");
+    }
+    const tank="M11 64H339L309 133Q304 145 290 145H60Q46 145 41 133Z";
+    const tray="M38 601H312L303 623Q301 628 292 628H58Q49 628 47 623Z";
+    function smoothBack(){
+      g.save();g.lineJoin="round";g.lineCap="round";
+      g.fillStyle=band(0,0,0,157,"#18484a","#08191b");g.fillRect(0,0,LW,LH);
+      for(let i=0;i<12;i++)bar(8+i*29,30,14,28,5,"#113333","#315c58",1);
+      bar(7,5,121,24,5,"#092425","#46877e",1.5);
+      txt("ENGINE OIL PAN",16,21,1.35,ivory,"left");
+      shape("M2 60H348L316 137Q310 153 290 153H60Q40 153 34 137Z",metal(0,350),ink,3);
+      shape(tank,band(0,63,0,142,"#061315","#214b4b"),ink,3);
+      bar(1,53,348,13,5,band(0,53,0,66,ivory,"#719c98","#214449"));
+      for(let i=13;i<345;i+=27){
+        const p=new Path2D();
+        for(let a=0;a<6;a++)p.lineTo(i+4.3*Math.cos(a*Math.PI/3),59.5+4.3*Math.sin(a*Math.PI/3));
+        p.closePath();shape(p,ivory,ink,1.6);
+      }
+      bar(152,141,46,13,4,metal(152,46));bar(159,142,32,13,2,ink,null);
+      g.fillStyle="#0b2428";g.fillRect(0,154,LW,FLOOR-154);
+      for(const y of [154,FLOOR])bar(0,y,LW,8,3,band(0,y,0,y+8,"#ffad61","#e84427","#822519"));
+      g.fillStyle=band(0,570,0,640,"#0c262a","#37615f");g.fillRect(0,570,LW,70);
+      shape("M0 577H350 M0 633H350",null,"#547574",1);
+      g.restore();
+    }
+    function amber(y,b){
+      return band(0,y,0,Math.max(y+1,b),"#ffc13f","#d37312","#924007","#572309","#30160e");
+    }
+    function pool(path,y,b,t){
+      g.save();g.clip(new Path2D(path));
+      const wave=new Path2D();
+      wave.moveTo(0,y);
+      for(let x=0;x<LW;x+=35)wave.bezierCurveTo(x+10,y+Math.sin(t+x)*2,x+22,y+Math.cos(t+x)*2,x+35,y);
+      const fill=new Path2D(wave);fill.lineTo(LW,b+2);fill.lineTo(0,b+2);fill.closePath();
+      shape(fill,amber(y,b),null);shape(wave,null,"#ffdb75",2.5);
+      g.clip(fill);
+      for(const [x,len] of [[28,56],[100,19],[218,52],[274,26]]){
+        const i=x+Math.sin(t+x)*4;
+        bar(i,y+2,len,1.6,.8,"#fff3b7",null);
+      }
+      if(b-y>15){
+        shape("M38 "+(y+8)+"l22 0 22 46H60Z M68 "+(y+8)+"h6l22 46H90Z","#ffdb761c",null);
+        for(let n=0;n<9;n++){
+          const x=55+n*30,h=y+5+((t*4+n*13)%(b-y-5));
+          g.beginPath();g.arc(x,b-h+y,1+n%3*.45,0,Math.PI*2);g.strokeStyle="#ffca5c75";g.lineWidth=.9;g.stroke()
+        }
+      }
+      g.restore();
+    }
+    // Reconstruct the upper oil level from the actual volume above the outlet.
+    function flowingOil(){
+      const t=performance.now()*.002;
+      let volume=0;
+      for(let i=PT*GW;i<PB*GW;i++)volume+=cell[i]===1;
+      if(volume){
+        let depth=0;
+        for(let j=PB-1;j>=PT&&volume>0;j--){
+          const span=panR(j)-panL(j)+1;depth+=C*Math.min(1,volume/span);volume-=span;
+        }
+        pool(tank,PB*C-depth,PB*C,t);
+      }
+      // Join nearby rows into continuous ribbons, keeping separate paths around solid tiles.
+      let above=[];
+      const ribbons=[];
+      for(let y=PB;y<=PAN_Y;y++){
+        const row=[];
+        for(let x=0;x<GW;){
+          if(cell[idx(x,y)]!==1){x++;continue}
+          const left=x;let count=1,last=x;
+          for(x++;x<GW&&!solid[idx(x,y)]&&x-last<=7;x++){
+            if(cell[idx(x,y)]===1){last=x;count++}
+          }
+          const right=last+1;
+          const prev=above.find(r=>!r.used&&r.right>=left-1&&r.left<=right+1);
+          const path=prev?prev.path:[];if(prev)prev.used=true;else ribbons.push(path);
+          path.push({x:(left+right)*C/2,y:y*C+C/2,w:Math.max(2,count*C*.5)});
+          row.push({left,right,path});
+        }
+        above=row;
+      }
+      g.save();g.lineJoin="round";g.lineCap="round";
+      for(const path of ribbons){
+        const n=path.length;
+        if(n<3){
+          const a=path[0];g.beginPath();g.ellipse(a.x,a.y+(n-1)*2,a.w,2.6*n,0,0,2*Math.PI);
+          g.fillStyle="#c76b10";g.fill();g.fillStyle="#ffdb71";g.beginPath();g.arc(a.x-a.w*.4,a.y-1,1,0,7);g.fill();continue
+        }
+        const points=path.map((p,i)=>{
+          let x=0,w=0,k=0;
+          for(let j=Math.max(0,i-3);j<=Math.min(n-1,i+3);j++){
+            const weight=4-Math.abs(i-j);x+=path[j].x*weight;w+=path[j].w*weight;k+=weight;
+          }
+          return {x:x/k,w:w/k,y:p.y};
+        });
+        const first=points[0],end=points[n-1];
+        if(first.y===PB*C+C/2)first.y-=4;
+        const side=(p,f,reverse=false)=>{
+          for(let j=1;j<n;j++){
+            const a=points[reverse?n-j:j-1],b=points[reverse?n-j-1:j];
+            p.quadraticCurveTo(a.x+a.w*f,a.y,(a.x+b.x+(a.w+b.w)*f)/2,(a.y+b.y)/2);
+          }
+          const point=reverse?first:end;p.lineTo(point.x+point.w*f,point.y);
+        };
+        const body=new Path2D();body.moveTo(first.x-first.w,first.y);side(body,-1);
+        body.quadraticCurveTo(end.x,end.y+6,end.x+end.w,end.y);side(body,1,true);
+        body.quadraticCurveTo(first.x,first.y-5,first.x-first.w,first.y);
+        shape(body,band(0,first.y,0,end.y,"#853807","#d88215","#9a4106"),"#532309",1.3);
+        for(const f of [-.77,-.52,.84]){
+          const p=new Path2D();p.moveTo(first.x+first.w*f,first.y);side(p,f);
+          shape(p,null,f===-.77?"#ffd673":f<0?"#ffa924":"#652a06",f===-.52?2:1.25);
+        }
+      }
+      g.restore();
+    }
+    function smoothTray(f){
+      const t=performance.now()*.002;
+      g.save();g.lineJoin="round";
+      g.fillStyle="#041617aa";g.beginPath();g.ellipse(175,631,153,6,0,0,Math.PI*2);g.fill();
+      shape("M29 600H321L311 624Q308 634 293 634H57Q42 634 39 624Z",metal(30,290),ink,3);
+      shape(tray,"#091f22");if(f>0)pool(tray,627-24*f,628,t);
+      for(const x of [13,309])bar(x,594,28,12,5,"#ab3120");
+      bar(26,592,298,10,5,band(0,592,0,602,"#ffb775","#f74721","#ac2416"),ink,2.5);
+      bar(35,594,93,1.5,.75,"#ffeea9",null);
+      bar(151,615,48,15,4,ink,"#d6b981",1);
+      txt("OIL",175,626,1.25,ivory,"center",null);
+      g.restore();
+    }
     function drawOil() {
+      if(red)return flowingOil();
       const px = oilImg.data, t = performance.now() * 0.002;
       for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
         const k = idx(x, y), o = k * 4;
@@ -350,9 +499,46 @@
       g.drawImage(oilCan, 0, 0, LW, LH);
       g.imageSmoothingEnabled = true;
     }
+    // Print the five parts, riveted steel and two power tiles once at high resolution.
+    const prints=new Map();
+    function printTile(type){
+      if(prints.has(type))return prints.get(type);
+      const steel=type===STEEL, power=type===ROCKET||type===BLAST;
+      const icon=steel?null:type===ROCKET?rocketImg:type===BLAST?blastImg:imgs[type];
+      const tile=makeTex(128,128,(c,w)=>{
+        const ink="#081c20",paper="#ffebbf";
+        c.fillStyle=ink;c.fillRect(0,0,w,w);
+        c.fillStyle=steel?"#607c7c":power?paper:["#53afc7","#ffd05b","#f88b48","#f35a49","#5ed1a1"][type];
+        c.fillRect(4,4,120,116);
+        c.fillStyle="#09181736";
+        for(let y=8;y<119;y+=8)for(let x=8+(y%16?4:0);x<120;x+=8)if(x+y>113)c.fillRect(x,y,3,3);
+        c.fillStyle=paper;c.fillRect(5,5,118,3);
+        if(steel){
+          c.lineWidth=6;c.strokeStyle=ink;
+          for(let p=0;p<2;p++){c.beginPath();c.moveTo(18,18+88*p);c.lineTo(110,106-88*p);c.stroke()}
+          for(const x of [18,110])for(const y of [18,106]){
+            c.fillStyle=paper;c.beginPath();c.arc(x,y,10,0,Math.PI*2);c.fill();c.stroke()
+          }
+        }else if(ready(icon)){
+          if(power){c.fillStyle="#ef3820";for(let i=0;i<12;i++){
+            c.save();c.translate(64,62);c.rotate(i*Math.PI/6);c.beginPath();c.moveTo(-10,30);c.lineTo(0,58);c.lineTo(10,30);c.fill();c.restore()
+          }}
+          c.drawImage(icon,10,8,108,108)
+        }
+      });
+      if(steel||ready(icon))prints.set(type,tile);
+      return tile;
+    }
     function drawTile(tl, x, y, glow) {
       const s = 1 - Math.max(0, tl.pop) * 0.015, w = Math.round((T * s) / PX) * PX, x0 = Math.round((x + (T - w) / 2) / PX) * PX, y0 = Math.round((y + (T - w) / 2) / PX) * PX;
       g.imageSmoothingEnabled = false;
+      if(red){
+        g.imageSmoothingEnabled=true;g.drawImage(printTile(tl.t),x0,y0,w,w);
+        if(glow||((tl.t===ROCKET||tl.t===BLAST)&&Math.floor(performance.now()/180)%2)){
+          g.save();g.strokeStyle="#fff7d2";g.lineWidth=3;g.strokeRect(x0+2,y0+2,w-4,w-4);g.restore()
+        }
+        return;
+      }
       if (tl.t === STEEL) { g.drawImage(brickTex, x0, y0, w, w); return; }
       if (typeof tl.t === "number") {
         g.drawImage(blockTex[tl.t], x0, y0, w, w);
@@ -390,7 +576,8 @@
       const hero = heroImg();
       if (ready(hero)) {
         const bob = Math.sin(performance.now() / 260) * 2, w = 74, hx = LW - w - 4, hy = 8 + bob;
-        g.drawImage(hero, hx, hy, w, (w * hero.naturalHeight) / hero.naturalWidth);
+        if(red && typeof ngStarter==="function" && ngStarter())PressArt.cell(g,["sprint",0],hx+14,1,52,52);
+        else g.drawImage(hero, hx, hy, w, (w * hero.naturalHeight) / hero.naturalWidth);
         const say = f >= 1 ? "YES!!" : f > 0.6 ? "ALMOST!" : moves <= 3 && moves > 0 ? "HURRY!" : "DRAIN IT!";
         const tw = textW(say, 1.25) + 12, bx = hx - tw - 6, by = hy + 6;
         g.fillStyle = "#000"; g.fillRect(bx - 2, by - 2, tw + 4, 22); g.fillStyle = "#fff"; g.fillRect(bx, by, tw, 18); g.fillRect(bx + tw, by + 6, 6, 6);

@@ -2,6 +2,8 @@
 // In a browser (not the iPhone app) only levels 1-10 are playable; everything else points to the App Store.
 "use strict";
 (() => {
+  // Full browser playtesting on the isolated premium-lab branch.
+  if (location.hostname === "10mm-premium-lab.pages.dev" || location.hostname.endsWith(".10mm-premium-lab.pages.dev")) return;
   const C = window.Capacitor;
   if (C && C.isNativePlatform && C.isNativePlatform()) return;
   const URL = "https://apps.apple.com/app/wheres-my-10mm/id6834943980", MAX = 10;

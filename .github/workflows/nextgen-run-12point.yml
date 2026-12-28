@@ -1,0 +1,53 @@
+name: Import 12-point running preview
+on:
+  push:
+    branches: [nextgen-lab]
+    paths: ['.github/workflows/nextgen-run-12point.yml','nextgen-running-12point.zip']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    if: github.ref == 'refs/heads/nextgen-lab'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pillow
+      - name: Validate and extract
+        run: |
+          python - <<'PY'
+          import zipfile, pathlib, io
+          from PIL import Image
+          with zipfile.ZipFile('nextgen-running-12point.zip') as z:
+              assert z.testzip() is None
+              expected={f'{g}/run/{i:02}.webp' for g in ('male','female') for i in range(1,9)}
+              members={}
+              for n in z.namelist():
+                  parts=n.split('/')
+                  key='/'.join(parts[-3:])
+                  if key in expected:
+                      assert key not in members, 'Duplicate '+key
+                      members[key]=n
+              assert set(members)==expected, str(z.namelist())
+              for n in sorted(expected):
+                  b=z.read(members[n])
+                  im=Image.open(io.BytesIO(b))
+                  assert im.format=='WEBP' and im.size==(256,256)
+                  im.load()
+                  p=pathlib.Path('nextgen-sprites/12point')/n
+                  p.parent.mkdir(parents=True,exist_ok=True)
+                  p.write_bytes(b)
+          PY
+      - name: Commit preview
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add nextgen-sprites/12point
+          git diff --cached --quiet || git commit -m "Import 24 12-point running preview frames"
+          for attempt in 1 2 3 4 5; do
+            git fetch origin nextgen-lab
+            git rebase origin/nextgen-lab || { git rebase --abort; exit 1; }
+            if git push origin HEAD:nextgen-lab; then exit 0; fi
+            sleep 3
+          done
+          exit 1

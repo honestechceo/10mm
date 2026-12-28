@@ -184,3 +184,14 @@ html.red #ngDept #ngDeptGrid.ngDispatchCompact .ngRoadsidePreview .ngMissionEmbl
 .red #overlay #shop .skin>div,.red #overlay #shop .skin small,.red #overlay #shop .skin .lslot{color:#f3e9d2!important;text-shadow:none!important}
 .red #overlay #shop .lvhead{background:#f3e9d2!important;color:#102526!important;text-shadow:none!important;padding:6px 3px;box-sizing:border-box}
 .red #overlay #shop .lvhead.legendhead{background:#102526!important;color:#ffcd51!important;border-bottom:3px solid #ffc438;letter-spacing:1px}
+.red :is(#hid,#drn){background:#062829;color:#ffebbf;font-family:Pit,sans-serif}
+.red :is(#hid,#drn) .bhead{font:25px Race,sans-serif;color:#ffebbf;text-shadow:2px 2px #061617}
+.red :is(#hid,#drn) .bhead small{font:14px Pit,sans-serif;color:#83e1c9}
+.red :is(#hid .hview,#drn .dwrap){border:3px solid #081919;border-radius:0;background:#091817}
+.red #hid .hlist div{background:#123d3c;border:2px solid #387e77;border-radius:0;gap:4px}
+.red #hid .hlist em{font:13px/1 Pit,sans-serif;color:#ffebbf;overflow-wrap:anywhere}
+.red #hid .hlist div.ten{border-color:#ffcb51}
+.red #hid .hlist div.got{background:#0d6256;border-color:#62e4b9}
+.red #hid #hHint,.red #drn .dmoves{border:2px solid #ffebbf;background:#da331e;color:white;border-radius:0;font-family:Pit,sans-serif}
+.red #hid .hzoom{border-radius:0;background:#062829;color:#ffebbf}
+.red #drn .dmeter{font-family:Pit,sans-serif;color:#ffebbf}

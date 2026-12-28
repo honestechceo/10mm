@@ -21,6 +21,12 @@
     wrenches: "Wrench set", brakes: "Brake rotor", lugwrench: "Lug wrench", piston: "Piston tool", pan: "Spill pan", oilcan: "Penetrating oil", torque: "Torque rocket", shield: "Shield", stopwatch: "Stopwatch",
     spring: "Spring", magnet: "Magnet", coin: "Coin",
   };
+  const red=!!window.PressArt;
+  if(red){
+    Object.assign(NAMES,{jack:"Jack stand",ball:"Ball",oilcan:"Oil drop"});
+    for(const k of Object.keys(ART))ART[k]=/^d\d+$/.test(k)?PressArt.asset(ART[k]):"redline-art/bonus/"+ART[k];
+  }
+  const ten=red?PressArt.asset("socket-find-10.webp"):"socket-find-10.webp";
   const SIZE = { tire: 1.25, floorjack: 1.5, cone: 1.1, wetsign: 1.15, brakes: 1.3, oiljug: 1.05, pan: 1.3, drainpan: 1.3, nut: 0.6, bolt: 0.7, screw: 0.7, coin: 0.55, wrenches: 1.1 };
   const findable = Object.keys(NAMES);
   // coin payout is 30% of the shared bonus formula: a perfect 90 s find pays about 55 coins (it was about 190)
@@ -48,17 +54,26 @@
     const list = $("hList"), slotsByKey = {};
     want.forEach((k) => {
       const d = document.createElement("div");
-      d.innerHTML = '<img src="' + (k === "ten" ? "socket-find-10.webp" : ART[k]) + '" alt=""><em>' + (k === "ten" ? "10MM SOCKET" : NAMES[k]) + "</em>";
+      d.innerHTML = '<img src="' + (k === "ten" ? ten : ART[k]) + '" alt=""><em>' + (k === "ten" ? "10MM SOCKET" : NAMES[k]) + "</em>";
       if (k === "ten") d.className = "ten";
       slotsByKey[k] = d; list.append(d);
     });
     const hb = document.createElement("button"); hb.id = "hHint"; hb.innerHTML = "HINT<small>-" + HINT_CUT * 100 + "% coins</small>"; list.append(hb);
     const key = themeOf(level).key, n = Math.round(level / 10);
-    const bgSrc = "ho-" + ({ junkyard: "junkyard", salvage: "junkyard", partsstore: "partsstore", autoparts: "partsstore", pitlane: "pitlane" }[key] || ["garage", "garage2", "garage3"][n % 3]) + ".jpg";
+    const bgSrc = red ? "redline-art/bonus/garage.webp" : "ho-" + ({ junkyard: "junkyard", salvage: "junkyard", partsstore: "partsstore", autoparts: "partsstore", pitlane: "pitlane" }[key] || ["garage", "garage2", "garage3"][n % 3]) + ".jpg";
     const VH = view.clientHeight, VW = view.clientWidth;
     // the scene is the location art, full height of the view and wider than the screen
     const H0 = VH, W0 = VW, oldW0 = Math.max(VW * 1.4, H0 * 1.5); // scene now fits the screen: no long panning, zoom in to look closer
     world.style.cssText = "width:" + W0 + "px;height:" + H0 + "px;background:url(" + bgSrc + ") center/cover";
+    if(red){
+      const zone=({junkyard:3,salvage:13,partsstore:4,autoparts:10,pitlane:6})[key];
+      if(zone!==undefined){
+        const cv=document.createElement("canvas");cv.width=W0*2;cv.height=H0*2;
+        if(PressArt.background(cv.getContext("2d"),zone,0,0,cv.width,cv.height,cv.height*.84,0)){
+          cv.style.cssText="position:absolute;inset:0;width:100%;height:100%;pointer-events:none";world.append(cv);
+        }
+      }
+    }
     const base = H0 * 0.072;
 
     // what to find
@@ -70,17 +85,18 @@
     slots.sort(() => Math.random() - 0.5);
     const add = (key, src, mul) => {
       const s = slots.length ? slots.pop() : [rnd(0, W0), rnd(0, H0)];
-      const w = base * mul * (SIZE[key] || 1) * rnd(0.85, 1.15);
+      const w = red ? Math.min(cw*1.22,ch*1.22,base*(key==="ten"||/^d[0-9]+$/.test(key) ? .68 : mul)*(SIZE[key]||1)*rnd(.92,1.12)) : base * mul * (SIZE[key] || 1) * rnd(0.85, 1.15);
       const x = Math.max(4, Math.min(W0 - w - 4, s[0] - w / 2 + rnd(-0.35, 0.35) * cw)), y = Math.max(4, Math.min(H0 - w - 4, s[1] - w / 2 + rnd(-0.35, 0.35) * ch));
       const im = document.createElement("img");
       im.src = src; im.alt = ""; im.draggable = false;
       const rot = rnd(-40, 40) * (["tire", "cone", "wetsign", "floorjack", "oiljug"].includes(key) ? 0.3 : 1);
       im.style.cssText = "left:" + x + "px;top:" + y + "px;width:" + w + "px;transform:rotate(" + rot + "deg);filter:drop-shadow(1px 2px 2px #000a) brightness(" + rnd(0.82, 1).toFixed(2) + ")";
+      if(red){im.style.height=w+"px";im.style.objectFit="contain";im.classList.add("printed")}
       const it = { key, im, x, y, w, h: w, z: 0 };
-      im.onload = () => { it.h = (w * im.naturalHeight) / im.naturalWidth; };
+      if(!red)im.onload = () => { it.h = (w * im.naturalHeight) / im.naturalWidth; };
       items.push(it); return it;
     };
-    const targets = want.map((k) => add(k, k === "ten" ? "socket-find-10.webp" : ART[k], k === "ten" ? 0.5 : 0.75));
+    const targets = want.map((k) => add(k, k === "ten" ? ten : ART[k], k === "ten" ? 0.5 : 0.75));
     targets.forEach((t) => (t.find = true));
     for (let i = 0; i < clutter; i++) { const k = pick(clutterKinds); add(k, ART[k], k.startsWith("d") ? 0.5 : 0.75); }
     items.sort(() => Math.random() - 0.5).forEach((it, i) => (it.z = i + 1));

@@ -1,0 +1,1 @@
+Preview assets only. Female idle is a single standing pose; male idle has four extracted poses. Existing frames consolidated without visual corrections. Menu idle should be independent of gameplay state. All sprites 256x256. Test transparency and alignment before release.

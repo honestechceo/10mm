@@ -1,0 +1,197 @@
+.red #midnight #cover .topline #swapMode{font:17px Race;letter-spacing:.8px;color:#ffecbd;border-bottom:3px solid #fa3924;padding:5px 0}
+.classic #midnight .gauges #swapMode{font:800 11px system-ui;color:#fff;border:2px solid #ffead4;background:#b12119;padding:0 7px;letter-spacing:0;order:-1}
+.classic #midnight .gauges{gap:4px}
+.classic #midnight .gauges b,.classic #midnight .gauges button{padding:0 8px;font-size:13px}
+.red #ltbox #ltCard{background:radial-gradient(#163638 1.3px,transparent 1.4px) 0 0/7px 7px,#071d20!important;color:var(--paper)!important;font:17px Pit!important;border:3px solid var(--ink)!important;scroll-behavior:auto}
+.red #ltCard #boxExit{display:block;padding:7px 15px;border:0;border-radius:0;box-shadow:none;color:var(--ink);font:18px Race;background:var(--mint)}
+.boxMark{margin:1vh auto 2vh;position:relative;text-align:left;padding:8px 0;transform:rotate(-4deg);width:95%;isolation:isolate}
+.boxMark:after{position:absolute;content:'';right:-1%;height:120%;aspect-ratio:1;top:-9%;background:var(--cabinet) center/contain no-repeat;z-index:-1;transform:rotate(8deg)}
+.boxMark strong,.boxMark em{font:clamp(40px,13vw,68px)/.95 Race;display:block;letter-spacing:2px;color:var(--paper);paint-order:stroke fill;-webkit-text-stroke:6px var(--ink);text-shadow:3px 5px var(--ink)}
+.boxMark em{color:#ff4027;font-size:clamp(32px,10vw,56px)}
+.red #ltbox #ltCard #nextDrawer,.red #ltbox #ltCard #ltGo{margin:10px auto;background:#fa3924!important;color:var(--paper)!important;text-shadow:2px 2px var(--ink)!important;width:95%;padding:9px;border:3px solid var(--ink);box-shadow:4px 4px var(--paper)!important;border-radius:0;transform:skew(-5deg);font:28px Race!important;letter-spacing:1px}
+.red #ltCard #nextDrawer span{float:right}
+.red #ltbox #ltCard .ltchar,.red #ltbox #ltCard .ltevt,.red #ltbox #ltCard :is(.ltbld,.lthide,.ltmis,.ltta,.labBriefHero,.labRewardGrid>div){background:#103e40!important;border:2px solid var(--mint)!important;border-radius:0!important;box-shadow:4px 4px var(--ink)!important;color:var(--paper)!important}
+.red #ltbox #ltCard :is(.ltchar,.ltevt,.lthide,.ltbld,.ltmis)>b{font:21px Race;color:var(--paper)}
+.red #ltbox #ltCard .ltchar button{border-radius:0!important;text-shadow:none!important;background:var(--ink)!important;color:var(--paper)!important;border:2px solid var(--ink)!important;font:17px Pit}
+.red #ltbox #ltCard .ltchar button.on{background:#ad2615!important;border-color:var(--paper)!important}
+.red #ltbox #ltCard .ltmap{display:grid!important;grid-template-columns:1fr 1fr;gap:9px;aspect-ratio:auto!important;width:100%!important;height:auto!important;background:none!important;padding:4px 4px 20px;box-sizing:border-box}
+.red #ltbox #ltCard .ltmap .ltmpart{position:static!important;transform:none!important;grid-column:1/-1;color:var(--paper);margin-top:10px;background:var(--ink);font:19px Race;white-space:normal;width:auto}
+.red #ltbox #ltCard .ltmap .ltnode{display:flex!important;flex-direction:column;align-items:center;justify-content:center;position:relative!important;inset:auto!important;transform:none!important;animation:none!important;box-sizing:border-box;width:100%!important;height:auto!important;padding:6px!important;background:var(--paper)!important;opacity:1!important;box-shadow:3px 3px var(--ink)!important;border:3px solid var(--ink)!important;border-radius:0!important;text-shadow:none!important;filter:none!important}
+.red #ltbox #ltCard .ltmap .ltnode.cur{background:var(--mint)!important;border-color:var(--flame)!important}
+.red #ltbox #ltCard .ltmap .ltnode.lock{background:#8ebeb2!important}
+.red #ltbox #ltCard .ltmap .ltnode.lock:after{content:'LOCKED';position:static;display:block;background:none;width:auto;height:auto;color:#234545;font:14px Pit}
+.red #ltbox #ltCard .ltmap .ltnode :is(.nm,.bd,i,.st){display:block;position:static!important;transform:none!important;background:none!important;color:var(--ink)!important;text-shadow:none!important;font:16px Pit!important;max-width:100%;width:auto;height:auto;white-space:normal;overflow:visible;line-height:1.05!important;padding:2px;box-shadow:none!important;border:none!important}
+.red #ltbox #ltCard .ltmap .ltnode i{font:22px Race!important;position:absolute!important;left:4px;top:4px}
+.red #ltbox #ltCard .ltmap .ltmhero,.red #ltCard .ltmap:before,.red #ltCard .ltmap:after,.red #ltCard .ltnode:before{display:none!important}
+.routeIcon{width:58%;aspect-ratio:1;background-size:400% 400%;margin:0 auto 3px}
+.red #ltbox .ltpad button,.red #ltbox #ltPause{border:3px solid var(--ink)!important;border-radius:3px!important;background:var(--mint)!important;box-shadow:3px 3px var(--ink)!important;text-shadow:none!important;color:var(--ink)!important;opacity:.96}
+.red #ltbox .ltpad button[data-k=J]{background:var(--flame)!important;color:var(--paper)!important;font:24px Race}
+.red #ltbox .lthud{border-bottom:3px solid var(--flame)!important}
+.red #ltbox #ltName{font:18px Race;letter-spacing:.5px;color:var(--paper)}
+.red #ngDept #ngDeptGrid .partIcon:has(.inkItem){background:none!important;clip-path:none!important;mask:none!important;aspect-ratio:1;height:clamp(86px,14vh,135px);width:auto}
+.inkItem{width:100%;height:100%}
+.red #ngDept #ngDeptGrid .ngMissionEmblem{background:none!important;border:none!important;overflow:visible!important}
+.red #ngDept #ngDeptGrid .ngMissionArt.printed{position:static!important;inset:auto!important;width:100%!important;height:100%!important;object-fit:contain!important;transform:none!important}
+.red #ngDept #ngDeptGrid .ngRoadsidePreview{background:linear-gradient(155deg,#123c3c 68%,#082427 68%)!important}
+.red #ngDept #ngDeptGrid .ngRoadsidePreview[data-locked=false]{border-color:var(--flame)!important}
+.red #ltCard .ltbtn,.red #ngDept button,.red #shop button,.red #opts button{font-family:Pit!important}
+.red #midnight .paper button{position:relative}
+.red #midnight .paper button:not(:first-child) i{font:22px Race}
+.red #ltbox #ltCard .ltmap .ltnode .bd img{max-height:19px}
+.red #ltbox .ltpad .ltl,.red #ltbox .ltpad .ltr{font-size:0!important}
+.red #ltbox .ltpad :is(.ltl,.ltr):after{content:"➜";font:900 38px sans-serif;display:block;color:#091918}
+.red #ltbox .ltpad .ltl:after{transform:scaleX(-1)}
+.red #ltbox #ltCard .ltmap .ltnode i{left:3px!important;top:3px!important;right:auto!important;bottom:auto!important}
+.red #ltbox #ltCard .ltmap .ltnode .routeIcon{width:54%}
+.red #ltCard #nextDrawer{cursor:pointer}
+.red #ltCard .ltmap>.ltmpart:first-child{margin-top:0}
+.red #ltbox #ltCard .ltmap .ltmpart{border:none!important;color:var(--mint)!important;letter-spacing:1px!important}
+.red #ltbox #ltCard .ltmap .ltnode.done{background:#ffc558!important}
+.red #ltbox #ltCard .ltmap .ltnode .bd img{display:inline}
+.red #ltbox #ltCard .ltmap .ltnode .nm{line-height:1.1!important}
+.red #ltbox #ltCard .ltchar button.crew>img{height:72px!important;width:72px!important;object-fit:contain}
+.red #ltCard .ltlogoimg{object-position:100vw;max-height:115px;background:var(--cabinet) center/contain no-repeat}
+.red :is(#menuArt,#ltCard,#shop,#ngDeptGrid) img:not(.printed){filter:contrast(1.22) saturate(.85)}
+.red #ltbox #ltCard #boxExit{margin:0}
+.red #ltbox #ltCard .ltchar .crp img{height:21px!important;width:21px!important}
+.red #ltbox #ltCard .ltchar .crew .crp{font:16px Pit;color:var(--paper)}
+.red #ltbox .lthud #ltName{font-size:clamp(13px,3.5vw,18px)!important;line-height:1.05;white-space:normal;overflow:visible}
+.red #ltbox #ltCard #boxExit{font-size:18px!important;min-height:38px}
+.red #ltbox #ltCard button:active{transform:translateY(2px)}
+.red #ltbox .ltpad button[data-k=J]{font-size:clamp(24px,8vw,44px)!important}
+.red #ltbox .ltpad button{background-image:repeating-linear-gradient(115deg,#0000 0 9px,#00000008 9px 11px)!important}
+.red #ltCard .ltlogoimg{display:none}
+.red #ngDept #ngDeptGrid .ngMissionEmblem img{filter:none!important}
+.red #ngDept #ngDeptGrid .ngRoadsidePreview[data-locked=true] .ngMissionArt{opacity:.78}
+.red #ltbox .ltpad :is(.ltl,.ltr):after{font-family:Arial,sans-serif;font-size:40px}
+.red #overlay #menuArt img.printed{max-height:130px!important;object-fit:contain}
+.red #midnight #cover .topline:has(#giftBtn[hidden]){justify-content:space-between}
+.red :is(#sScene,.sscene,#ltCard,#overlay,#bonus,#shop,#ngDept,#trophy) img:not(.printed):not(.labRegionArt){filter:url(#pressTones)!important}
+.red #ltbox #ltCard .ltchar .crew>img.printed{filter:none!important}
+.red #overlay :is(.svc,.sscene,.scard,.sjob,.garage,.garageHero,.sjobcard,.shopcard,.item,.skin,.card,.reward,.look,.pack),.red #trophy .tm{border:2px solid #359d92!important;border-radius:0!important;background:#0c3435!important;box-shadow:3px 3px #051515!important}
+.red #ltCard .ltlogoimg{display:block!important;width:110px!important;height:110px!important;margin:auto}
+.red .ltpad .ltl,.red .ltpad .ltr{font-family:Arial,sans-serif!important}
+.red #ngDept #ngDeptGrid .ngMissionEmblem img.printed{object-fit:contain!important;object-position:center!important;max-height:100%!important}
+.red #ngDept #ngDeptGrid .ngMissionEmblem{display:flex!important;align-items:center;justify-content:center}
+.red #midnight .paper .routeBadge{display:block;flex:0 0 auto;height:clamp(42px,7vh,76px);aspect-ratio:1;background:url(buttons.webp) 0 0/400% 400%}
+.red #midnight .paper button{padding:6px 12px;gap:12px}
+.red #midnight .paper button span{line-height:1}
+.red #midnight .paper small{line-height:1.1;margin-top:5px}
+.red #overlay #menuArt.inkPanel[data-scene]{background-image:url(story.webp)!important;aspect-ratio:1!important;width:auto!important;height:clamp(155px,31vh,310px)!important;flex:none;margin:10px auto!important;background-size:200% 200%!important}
+.red #overlay #menuArt.inkPanel[data-scene="0"]{background-position:0 0!important}
+.red #overlay #menuArt.inkPanel[data-scene="1"]{background-position:100% 0!important}
+.red #overlay #menuArt.inkPanel[data-scene="2"]{background-position:0 100%!important}
+.red #overlay #menuArt.inkPanel[data-scene="3"]{background-position:100% 100%!important}
+.red #overlay #menuArt[data-kind=gear],.red #overlay #menuArt[data-kind=map]{background:url(buttons.webp) 66.667% 66.667%/400% 400%!important;height:85px!important;width:85px!important;min-height:0!important;margin:auto}
+.red #overlay #menuArt[data-kind=map]{background-position:33.333% 0!important}
+.red #overlay #menuArt:is([data-kind=gear],[data-kind=map])>*{display:none}
+.red #overlay:has(#shop.on .garageShowroom) #menuArt{background:linear-gradient(transparent,#021c22a0),url(bay.webp) center 68%/cover!important;border:3px solid var(--ink)!important;border-radius:0!important}
+.red #overlay:has(#shop.on .garageShowroom) #menuArt:before,.red #overlay:has(#shop.on .garageShowroom) #menuArt:after{display:none!important}
+.red #overlay:has(#shop.on .garageShowroom) #menuArt img{height:100%!important;max-height:100%!important;object-fit:contain}
+.red #overlay:has(#shop.on .upg) #menuArt{background:url(stations.webp) 0 100%/200% 200%!important;height:clamp(84px,15vh,155px)!important;border:3px solid var(--ink)!important;border-radius:0!important}
+.red #overlay #shop .upg,.red #overlay #shop .gjob{display:grid!important;grid-template-columns:26% 1fr;gap:5px 12px!important;text-align:left;background:#0c3435!important;border:2px solid var(--mint)!important;box-shadow:3px 3px var(--ink);padding:10px!important;border-radius:0!important;color:var(--paper)!important;align-items:center}
+.red #overlay #shop :is(.upg,.gjob):before{content:'';background:url(loot.webp) 0 33.333%/400% 400%;width:100%;aspect-ratio:1;grid-column:1;grid-row:1/4}
+.red #overlay #shop .upg[data-upgrade=power]:before{background-position:33.333% 0}
+.red #overlay #shop .upg[data-upgrade=lucky]:before{background-position:33.333% 100%}
+.red #overlay #shop .upg[data-upgrade=second]:before{background-position:0 66.667%}
+.red #overlay #shop :is(.upg,.gjob)>:is(b,span,em){grid-column:2;grid-row:auto!important;font:16px Pit!important;color:var(--paper)!important;text-shadow:none}
+.red #overlay #shop :is(.upg,.gjob)>b{font:21px Race!important;letter-spacing:.8px}
+.red #overlay #shop .upg>em{padding-bottom:6px;background:linear-gradient(90deg,var(--flame) var(--filled),#557575 var(--filled)) bottom left/100% 4px no-repeat}
+.red #overlay #shop :is(.upg,.gjob)>button{grid-column:1/-1!important;grid-row:auto!important;min-height:39px;width:100%;margin-top:6px}
+.red #overlay #shop .gjob:before{background-image:url(jobs.webp?v=2);background-size:300% 200%;background-position:0 0;grid-row:1/3}
+.red #overlay #shop .gjob[data-job=cabin]:before{background-position:50% 0}
+.red #overlay #shop .gjob[data-job=wipers]:before{background-position:100% 0}
+.red #overlay #shop .gjob[data-job=oil]:before{background-position:0 100%}
+.red #overlay #shop .gjob[data-job=brake]:before{background-position:50% 100%}
+.red #overlay #shop .gjob[data-job=tire]:before{background-position:100% 100%}
+.red #overlay #shop .gjob .gitems{grid-column:1/-1;grid-row:auto!important;display:flex;flex-wrap:wrap;gap:6px}
+.red #shop .gitems i{opacity:1!important;filter:none!important;background:#061c1d!important;border:1px solid #d8563a;border-radius:4px}
+.red #shop .gitems i.got{border-color:var(--mint)}
+.red #shop .gitems i img{opacity:1!important;filter:none!important}
+.red #shop .gitems i em{font:13px Pit!important;color:var(--paper)}
+.red #overlay #shop .gjob button:disabled{background:#143838!important;color:var(--paper)!important;opacity:1}
+.red #trophy .tch{background:linear-gradient(transparent 19%,#031718 90%),url(stations.webp) 100% 0/200% 200%!important;border-radius:0!important;border:2px solid var(--mint)!important}
+.red #trophy .tch b{font:32px Race!important;color:var(--paper)!important;text-shadow:3px 3px var(--ink)!important}
+.red #ngDept .ngJavArt{content:url(stations.webp);object-fit:cover;object-position:0 0}
+.red #ngDept .ngDispatchIntro:has(.ngJavArt){background:var(--ink)!important}
+.red #ngDept .ngDispatchIntro:has(.ngJavArt):before{content:"";grid-column:1;grid-row:1/4;align-self:stretch;background:url(stations.webp) 0 0/200% 200%;aspect-ratio:1;width:100%}
+.red #ngDept .ngDispatchIntro .ngJavArt{display:none!important}
+.red #overlay .panel:has(.jobBoard) #menuArt{display:none!important}
+.red #overlay .jobBoard{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));aspect-ratio:auto!important;background:#06262a!important;gap:5px;padding:6px!important;box-sizing:border-box;border-radius:0!important;border:3px solid var(--ink)!important;overflow:visible!important}
+.red #overlay .jobBoard>div,.red #overlay .jobBoard>p{grid-column:1/-1}
+.red #overlay .jobBoard .serviceStrip{display:flex;align-items:end;height:clamp(115px,23vh,195px);background:url(roadjobs.webp) 0 0/200% 300%;text-align:left}
+.serviceStrip b{background:#061820ed;padding:4px 9px;color:var(--paper);font:16px Pit}
+.red #overlay .jobBoard button{position:static!important;transform:none!important;min-height:44px!important;background:var(--mint)!important;color:var(--ink)!important;border-radius:0!important;border:2px solid var(--ink)!important;text-shadow:none!important;font:16px Pit!important;padding:4px!important}
+html.red #ngDept #ngDeptGrid.ngDispatchCompact .ngRoadsidePreview .ngMissionEmblem img.ngMissionArt,html.red #ngDept #ngDeptGrid.ngDispatchCompact .ngRoadsidePreview img.ngMissionEmblem{object-fit:contain!important;transform:none!important;width:100%!important;height:112px!important;max-height:112px!important;object-position:center!important}
+html.red #ngDept #ngDeptGrid.ngDispatchCompact .ngRoadsidePreview .ngMissionEmblem.ngIllustrated{background:url(roadjobs.webp) var(--jobpos,0 0)/200% 300%!important;aspect-ratio:1.65!important}
+html.red #ngDept #ngDeptGrid.ngDispatchCompact .ngRoadsidePreview .ngMissionEmblem img.ngMissionArt{display:none!important}
+.red .ngMissionEmblem:has(img[alt^='Jump' i]){--jobpos:100% 0}
+.red .ngMissionEmblem:has(img[alt^='Vehicle' i]){--jobpos:0 50%}
+.red .ngMissionEmblem:has(img[alt^='Flat' i]){--jobpos:100% 50%}
+.red .ngMissionEmblem:has(img[alt^='Battery' i]){--jobpos:0 100%}
+.red .ngMissionEmblem:has(img[alt^='Emergency' i]){--jobpos:100% 100%}
+.red #ltbox .ltpad>button[data-k]{border-radius:10px!important;box-shadow:inset 0 0 0 2px #ffebc0,inset 0 0 0 5px #071c1f,inset 0 9px 0 #ffffff38,inset 0 -10px 0 #041a2044,0 3px 0 #020d0f!important;background-image:linear-gradient(160deg,#ffffff30,transparent 43%,#001b1e12 44%),repeating-linear-gradient(115deg,transparent 0 7px,#041b1e09 7px 9px)!important}
+.red #ltbox .ltpad>button[data-k]:active{filter:brightness(1.2);transform:translateY(2px)}
+.red #ltbox .ltpad>button.ltj{text-shadow:2px 3px #071b20!important}
+.red #ltbox .ltpad :is(.ltl,.ltr):after{content:"";width:48%;max-width:74px;aspect-ratio:1.2;margin:auto;background:#092326;clip-path:polygon(0 33%,48% 33%,48% 0,100% 50%,48% 100%,48% 67%,0 67%)}
+#oilCapLayer{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;clip-path:ellipse(9% 13% at 69% 51%);pointer-events:none}
+.capped #oilCapLayer{display:block}
+.red #svc{background:linear-gradient(140deg,#10363a,#04171b 70%);color:#ffedc7}
+.red #svc .stool{background:#123739!important;border:2px solid #498784!important;border-radius:5px!important;box-shadow:inset 0 2px #ffffff25,0 3px #041214!important}
+.red #svc .stool em{font:clamp(11px,3.2vw,15px)/1.08 Pit;color:#ffeec9;text-transform:uppercase}
+.red #svc .stool[data-id=ragblue]{border-color:#44baff!important;background:#103456!important}
+.red #svc .stool[data-id=ragred]{border-color:#ff5b45!important;background:#512520!important}
+.red #svc .stool.pouring{border-color:#ffd34a!important}
+.red #svc .sscene{border:3px solid #ffebc2;border-radius:5px;background:#061d1f}
+.red #svc .sl{font:16px Race;color:#65e5c8}
+.red #svc .stray{overflow-y:auto;touch-action:pan-y}
+.red #svc .redOil{flex:none}
+.red #svc .redOil img{filter:none!important}
+.redOil #oilCapLayer{inset:auto;left:61.8%;top:38.4%;width:14.6%;height:auto;clip-path:none}
+.redOil #sFunnel{width:18%;top:23%;left:60%}
+.redOil #sPan{width:38%;left:31%;bottom:0}
+#oilFlow{display:none;position:absolute;top:47.4%;left:50%;width:4%;height:34%;transform:translateX(-50%);background:linear-gradient(90deg,#160e09,#b8550c 23%,#ffe3a2 33%,#914109 45%,#2b1305 75%);pointer-events:none}
+#oilFlow:before,#oilFlow:after{content:"";position:absolute;border-radius:50%;background:radial-gradient(ellipse,#21140a 42%,#b96f20 52%,#090e10 60%);left:50%;top:0;width:305%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:-1}
+#oilFlow:after{top:100%;width:540%;aspect-ratio:5;z-index:0}
+.draining #oilFlow{display:block}
+.red #svc .sh b{font:24px Race;color:#ffdf96}
+.red #svc #sAct{background:#ffe1a4!important;color:#071f23!important;font:19px Race;border:3px solid #081f24!important;border-radius:5px!important;box-shadow:2px 3px #02181c!important}
+.red #svc #sImg.printed{object-fit:cover;filter:none!important}
+.red #svc #sScene:has(#sImg.printed):not(.carview) #sAct{top:auto;bottom:4%;min-height:43px;max-width:95%;width:max-content!important;line-height:1.05}
+.red #svc .sscene.floor:has(.printed):after{display:none}
+.red #svc #sScreen.on{color:#ffebc0;background:#04232c;border:2px solid #77ecd9;white-space:pre-line;line-height:1.13;z-index:2}
+.red #trophy .tm{background:repeating-linear-gradient(115deg,#ffffff04 0 2px,transparent 2px 7px),#092c30!important;border-radius:4px!important}
+.red #trophy .tm.sel{border-color:#ffdb79!important;box-shadow:inset 0 0 0 2px #08191e,0 3px #e43b26!important}
+.red #trophy .tm .md.art img{filter:url(#pressTones) drop-shadow(2px 3px #041518)!important}
+.red #trophy .tm span,.red #gift button{font-family:Pit!important}
+.red #gift:not(.hidden)>div{background:linear-gradient(145deg,#12393a,#071f23)!important;border:3px solid #ffe6ac!important;border-radius:5px!important}
+.red #gift #giftClaim{background:#f33820!important;border:2px solid #ffedc5!important;border-radius:3px!important;color:#fff2cf!important;font:24px Race!important}
+.red #svc .stray .sl:has(+.srow:empty),.red #svc .stray .srow:empty{display:none}
+.red #svc #sScene.carview{background:linear-gradient(#00151baa,#00151b80),url(bay.webp) center 70%/cover}
+.red #svc #sScene.carview #sCar{filter:drop-shadow(0 3px 2px #001b1f)!important}
+.red #svc .sh small{line-height:1.16}
+.red #ltbox #ltCard .batchLogo{display:block;width:clamp(150px,23vh,240px);margin:-9px auto 9px}
+.red #ltbox #ltCard .ltlogoimg{object-position:center!important;object-fit:contain!important;background:none!important}
+.red #ltbox #ltCard .ltmap .ltnode .bd img[alt=boss]{width:32px!important;height:33px!important;max-height:33px!important;object-fit:contain}
+.red .wiperArt{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(2px 4px 1px #001c2166)}
+.red #svc #sScene[data-wiper=parked]:has(#sImg.printed) #sAct{top:8%;bottom:auto}
+.red #svc #sScene[data-wiper] #sImg{object-fit:fill}
+.red #svc #sScene:has(#sImg[data-scene^=brkp]) #sAct{top:3%;bottom:auto}
+.red #svc #sScene:is([data-wiper=remove],[data-wiper=install],[data-wiper=locked]) #sImg{transform:scale(1.91);transform-origin:98% 70%}
+.red img.skinSticker{filter:none!important;object-fit:contain!important;mix-blend-mode:normal!important;opacity:1!important}
+.red #overlay #shop .skin{border:2px solid #091919!important;border-top:5px solid var(--rc,#359d92)!important;background:#103436!important;box-shadow:3px 3px #071a1b!important;color:#f3e9d2!important}
+.red #overlay #shop .skin.eq{outline:2px solid #ffd24d;outline-offset:-3px}
+.red #overlay #shop .skin>div,.red #overlay #shop .skin small,.red #overlay #shop .skin .lslot{color:#f3e9d2!important;text-shadow:none!important}
+.red #overlay #shop .lvhead{background:#f3e9d2!important;color:#102526!important;text-shadow:none!important;padding:6px 3px;box-sizing:border-box}
+.red #overlay #shop .lvhead.legendhead{background:#102526!important;color:#ffcd51!important;border-bottom:3px solid #ffc438;letter-spacing:1px}
+.red :is(#hid,#drn){background:#062829;color:#ffebbf;font-family:Pit,sans-serif}
+.red :is(#hid,#drn) .bhead{font:25px Race,sans-serif;color:#ffebbf;text-shadow:2px 2px #061617}
+.red :is(#hid,#drn) .bhead small{font:14px Pit,sans-serif;color:#83e1c9}
+.red :is(#hid .hview,#drn .dwrap){border:3px solid #081919;border-radius:0;background:#091817}
+.red #hid .hlist div{background:#123d3c;border:2px solid #387e77;border-radius:0;gap:4px}
+.red #hid .hlist em{font:13px/1 Pit,sans-serif;color:#ffebbf;overflow-wrap:anywhere}
+.red #hid .hlist div.ten{border-color:#ffcb51}
+.red #hid .hlist div.got{background:#0d6256;border-color:#62e4b9}
+.red #hid #hHint,.red #drn .dmoves{border:2px solid #ffebbf;background:#da331e;color:white;border-radius:0;font-family:Pit,sans-serif}
+.red #hid .hzoom{border-radius:0;background:#062829;color:#ffebbf}
+.red #drn .dmeter{font-family:Pit,sans-serif;color:#ffebbf}

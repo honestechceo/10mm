@@ -1,0 +1,95 @@
+@font-face{font-family:Race;src:url(title.woff2)}
+@font-face{font-family:Pit;src:url(body.woff2)}
+:root{--paper:#ffebbc;--ink:#091918;--flame:#fa3924;--mint:#4fd5bd}
+body,body main{background:var(--ink)!important}
+#home.home #midnight{background:var(--ink)!important;padding:0!important;display:block!important;overflow:hidden}
+#midnight .pit,#midnight .station{display:none!important}
+#cover,.paper{position:absolute;inset:0;margin:auto;max-width:650px;box-sizing:border-box;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);background:var(--paper);color:var(--ink);font:18px Pit}
+#cover{display:flex;flex-direction:column}
+#midnight :is(#cover,.paper) button{background:none;color:inherit;border:0;border-radius:0;box-shadow:none;text-shadow:none;font:inherit;letter-spacing:.5px}
+#cover .topline{background:var(--ink);color:var(--paper);display:flex;gap:3vw;justify-content:space-between;align-items:center;padding:0 4%;font:clamp(12px,3.4vw,17px) Pit;min-height:45px}
+.topline b{font:clamp(17px,4.5vw,25px) Race;letter-spacing:1px}
+#midnight #cover #giftBtn{color:var(--mint);padding:5px 0}
+#midnight #cover .topline button:last-child{font-size:23px}
+.print{flex:1;min-height:0;position:relative;background:url(cover.webp) center 46%/cover;border-bottom:5px solid var(--ink)}
+.mast{position:absolute;top:5%;left:5%;transform:rotate(-9deg);font:clamp(30px,min(11vw,5.6vh),74px)/.96 Race;text-align:left;color:var(--paper);paint-order:stroke fill;-webkit-text-stroke:.14em var(--ink);text-shadow:0 .09em var(--ink);letter-spacing:.03em}
+.mast strong{font:1.62em/.95 Race;color:#fff1bc}
+.print i{position:absolute;bottom:4%;right:4%;transform:rotate(-8deg);background:var(--ink);color:var(--paper);font:clamp(20px,6vw,36px) Race;letter-spacing:3px;padding:3px 15px;box-shadow:-6px 5px var(--flame)}
+.launch{background:var(--paper);padding:13px 5% 16px;background-image:radial-gradient(#0c18152b 1px,transparent 1.5px);background-size:5px 5px}
+#midnight #cover .launch button{display:grid;grid-template-columns:1fr auto;text-align:left;width:100%;padding:7px 7%;transform:skew(-6deg);background:var(--flame);border:4px solid var(--ink);box-shadow:5px 5px var(--ink);color:var(--paper);align-items:center}
+.launch span{font:clamp(13px,3.6vw,21px) Pit;color:var(--ink);letter-spacing:1.6px}
+.launch b{font:clamp(29px,4.8vh,55px)/1 Race;letter-spacing:2px;text-shadow:2px 2px var(--ink)}
+.launch em{font:bold 40px sans-serif;grid-column:2;grid-row:1/3}
+.rail{display:grid;grid-template-columns:repeat(4,1fr);border-block:4px solid var(--ink);background:var(--mint)}
+#midnight #cover .rail button{font:clamp(15px,4.6vw,25px) Race;height:clamp(48px,7vh,76px);border-right:3px solid var(--ink)}
+#midnight #cover .rail button:last-child{border:none}
+#midnight #cover button:active{filter:brightness(.8)}
+.paper{z-index:2;overflow:auto;text-align:left;padding:calc(env(safe-area-inset-top) + 15px) 6% calc(env(safe-area-inset-bottom) + 22px);background:linear-gradient(155deg,transparent 77%,#09a699 77%),var(--paper)}
+#midnight .paper h2{font:clamp(42px,12vw,75px) Race;color:var(--ink);transform:rotate(-3deg);margin:2vh 0 4vh;text-shadow:3px 3px var(--mint)}
+#midnight .paper button{display:flex;width:100%;padding:10px;gap:14px;align-items:center;background:var(--paper);border:3px solid var(--ink);box-shadow:4px 4px var(--ink);margin-bottom:13px;text-align:left;font:clamp(23px,3.6vh,34px) Race}
+#midnight .paper button:first-child{width:auto;background:var(--ink);color:var(--paper);font:17px Pit;box-shadow:none}
+.paper i{color:var(--flame)}.paper b{margin-left:auto}.paper small{display:block;font:15px Pit;letter-spacing:0}
+body main header{background:var(--ink)!important;color:var(--paper);padding-inline:8px}
+body main header h1{font:24px Race!important;color:var(--paper)!important;text-shadow:none!important}
+main header small{display:none}
+#chain{font:20px Race;color:var(--mint);letter-spacing:1px}#chain.hot{background:var(--flame);color:var(--paper);padding:0 7px;transform:rotate(-3deg)}
+body main .dash,body main .stage,body main .buttons button,body #overlay .panel,body #ready .rc,body #gift .gcard{border-radius:0!important;box-shadow:none!important;border:3px solid var(--ink)!important;background:var(--paper)!important;color:var(--ink)!important}
+body main .dash :is(.stats,.stats div,.loot-hud span,.speed-meter,.speed-meter span){background:none!important;color:var(--ink)!important;border:none!important;text-shadow:none!important;font-family:Pit!important}
+body main .dash :is(strong,b){color:var(--ink)!important;text-shadow:none!important;font:21px Race!important}
+body main #speedFill{background:var(--flame)!important}
+body main .stage{background:#05242a!important}
+body main #tip{font:15px Pit!important;color:var(--paper)!important}
+body main .buttons button,body #overlay :is(#go,#menuExtra,#menuSettings,#menuLevels,#menuShop),body #giftClaim,body #rMenu{font:21px Race!important;letter-spacing:1px!important;text-shadow:none!important;color:var(--ink)!important;background:var(--mint)!important;border-radius:0!important;border:3px solid var(--ink)!important;box-shadow:none!important}
+body main .buttons :is(#jump,#jumpLeft),body #overlay #go,body #giftClaim{background:var(--flame)!important;color:var(--paper)!important;font-size:26px!important}
+body #overlay,body #ready{background:repeating-linear-gradient(-40deg,#001819d9 0 8px,#012224dd 8px 15px)!important}
+body #overlay .panel,body #ready .rc,body #gift .gcard{box-shadow:6px 6px var(--flame)!important}
+body #overlay :is(#message,#eyebrow,#details),body #ready :is(.rn,.rl,.rg,.rt),body #gift :is(.gl,.ga,.gd){color:var(--ink)!important;text-shadow:none!important;font:19px Pit!important;line-height:1.15!important}
+body #overlay #message,body #ready .rn,body #gift .ga{font:clamp(29px,8vw,48px) Race!important;letter-spacing:1px!important}
+body #overlay #eyebrow,body #ready .rl{color:#aa2015!important}
+body #overlay #menuArt.inkPanel{display:block!important;width:100%!important;height:clamp(90px,19vh,185px)!important;background:url(cover.webp) center 49%/cover!important;border:3px solid var(--ink);box-sizing:border-box;transform:rotate(-2deg)}
+#menuArt.inkPanel>*{display:none!important}
+body #overlay #menuArt.inkPanel[data-frame="1"]{background-position:center 4%!important}
+body #overlay #menuArt.inkPanel[data-frame="3"]{background-image:url(bay.webp)!important}
+body #overlay #menuArt.inkPanel[data-frame="4"]{background-position:bottom!important}
+#overlay .shop,#overlay .levels,#overlay .opts{color:var(--paper)}
+#overlay .panel:has(.shop:not(:empty)),#overlay .panel:has(.levels:not(:empty)),#overlay .panel:has(.opts:not(:empty)){background:#06272a!important}
+#overlay .panel:has(:is(.shop,.levels,.opts):not(:empty)) :is(#message,#details,#eyebrow){color:var(--paper)!important}
+@media(min-aspect-ratio:4/5){.print{background-size:contain;background-repeat:no-repeat;background-color:var(--flame)}}
+html body main .dash .stats :is(#level,#best,#distance),html body main .dash #speedLabel{color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;font:clamp(17px,4.9vw,26px) Race!important;text-shadow:none!important;background:none!important;box-shadow:none!important;letter-spacing:0!important}
+html body main .dash .stats>div{box-shadow:none!important;border-bottom:2px solid var(--ink)!important;border-radius:0!important}
+html body main header h1,html body main .stage #tip{-webkit-text-fill-color:var(--paper)!important;text-shadow:none!important;background:none!important}
+html body main .stage #scene,html body main .buttons,html body main .stage{border:none!important;border-radius:0!important;box-shadow:none!important}
+html body main .buttons{background:var(--paper)!important;padding:5px!important}
+html body main .buttons :is(#jump,#jumpLeft,#pause,#restart){background:var(--mint)!important;color:var(--ink)!important;border:3px solid var(--ink)!important;border-radius:0!important;box-shadow:2px 2px var(--ink)!important;font:clamp(15px,4.5vw,22px) Race!important}
+html body main .buttons :is(#jump,#jumpLeft){background:var(--flame)!important;color:var(--paper)!important;font:clamp(21px,6vw,30px) Race!important}
+#ready.redStarter .labHero{display:none!important}
+#ready.redStarter #rLevel:after{content:'';display:block;width:clamp(120px,21vh,210px);aspect-ratio:1;margin:auto;background:url(sprint.webp) 100% 0/300% 200%}
+#ready .rc #rTheme{font:24px Race!important}
+#overlay .panel #details .stars{color:#bf261b;text-shadow:none}
+#overlay .panel #labResultStats div{border-radius:0;border:2px solid var(--ink);background:var(--mint)}
+#overlay .panel #labResultStats :is(strong,small){color:var(--ink);font-family:Pit}
+#overlay .panel #labResultStats strong{font:25px Race}
+html body #overlay #levels .labRegion{background:var(--paper)!important;border:3px solid var(--ink)!important;border-radius:0!important}
+#levels .labRegion .labRegionHead b{background:var(--ink);color:var(--paper);padding:3px 9px;font:28px Race;transform:rotate(-3deg);align-self:flex-start}
+#levels .labRegion .labRoute button,html body #overlay :is(#opts,#shop) button,#ltbox #ltCard .ltbtn{background:var(--mint)!important;color:var(--ink)!important;font:18px Pit!important;border:2px solid var(--ink)!important;border-radius:0!important;text-shadow:none!important;box-shadow:none!important}
+html body #overlay #levels .labRoute button:disabled{background:#143634!important;color:var(--paper)!important;opacity:.7}
+html body #overlay #levels .labRoute button.cur,html body #overlay #shop button.on{background:var(--flame)!important;color:var(--paper)!important}
+#ltbox #ltCard,#ltbox .lthud,html body #ngDept{background:#06272a!important;color:var(--paper)!important;font-family:Pit!important;border-radius:0!important}
+#ltbox #ltCard .ltlogo,#ngDept #ngDeptTitle{font:clamp(24px,7vw,39px) Race!important;color:var(--paper)!important;letter-spacing:1px}
+#ngDept#ngDept header{background:var(--ink)!important;box-shadow:none!important;border:0!important}
+#ngDept#ngDept #ngDeptBack,#ngDept#ngDept #ngDeptGrid button{background:var(--flame)!important;color:var(--paper)!important;border:2px solid var(--ink)!important;box-shadow:2px 2px var(--ink)!important;border-radius:0!important;text-shadow:none!important;font:18px Pit!important}
+#ngDept#ngDept #ngDeptGrid button:disabled{background:#143634!important;opacity:1}
+#ngDept#ngDept #ngDeptGrid article{background:#103a3b!important;color:var(--paper)!important;border:2px solid #4fd5bd!important;border-radius:0!important;box-shadow:4px 4px var(--ink)!important}
+#ngDept #ngDeptGrid article strong{font:21px Race!important;color:var(--paper)!important;letter-spacing:.5px}
+#ngDept #ngDeptGrid small{color:var(--mint)!important;font:15px Pit!important}
+#ngDept #ngDeptGrid .ngMissionEmblem{object-fit:contain!important}
+#ngDeptGrid .partIcon:not(:has(>*)){mask-image:linear-gradient(transparent,black 16%,black 79%,transparent),linear-gradient(to right,transparent,black 10%,black 90%,transparent);mask-composite:intersect}
+#cover .topline{padding-top:env(safe-area-inset-top);background:var(--ink)}
+#cover{padding-top:0}
+@media(max-width:350px){.topline b{display:none}.rail button{font-size:14px!important}}
+#levels .labRegion:first-child .labRegionHead{background:linear-gradient(transparent,#001914b0),url(bay.webp) center/cover!important}
+#ngDept #ngDeptGrid [data-product] .partIcon:not(:has(>*)){clip-path:inset(14% 0 0 0)}
+#ngDept #ngDeptGrid .ngRoadsidePreview .ngMissionEmblem{object-position:50% 42%!important}
+#overlay[data-lab-result] .panel #details .stars{color:#ed4829}
+#cover .print{isolation:isolate}
+@media(max-height:600px){.launch{padding:7px 5% 10px}.print i{font-size:16px}.mast{font-size:26px}}

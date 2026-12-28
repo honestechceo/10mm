@@ -13,10 +13,10 @@ function showFinale(){
  home.append(deck);
  const groups={
    garage:[["My garage","hGarage","socket-chrome"],["Socket shop","hShop","socket-diamondqueen"],["Upgrades","hUpg","power-rocket"],["Trophies","hTrophy","medal-01"]],
-   service:[["Service bay","hService","svc-cart"],["Tool shop","tools","svc-impact"],["Parts department","parts","svc-rotor"],["Dispatch","dispatch","jav-desk"]],
+   service:[["Service bay","hService","svc-cart"],...(window.labOn?[["Tool shop","tools","svc-impact"],["Parts department","parts","svc-rotor"],["Dispatch","dispatch","jav-desk"]]:[])],
    more:[["Settings","hSettings","ng-settings"],["How to play","hHow","ng-help"],["Radio","hRadio","ng-radio"],["Share","hShare","ng-share"]]
  };
- const cards=[["Levels","hLevels","levels-modern.webp",""],["Daily","hDaily","power-slow",""],["Toolbox","hLost","toolbox-open",""],["Dispatch","dispatch","jav-desk",""],["Garage","garage","socket-gold",""],["Service","service","svc-impact",""]];
+ const cards=[["Levels","hLevels","levels-modern.webp",""],["Daily","hDaily","power-slow",""],["Toolbox","hLost","toolbox-open",""],(window.labOn?["Dispatch","dispatch","jav-desk",""]:["Shop","hShop","socket-diamondqueen",""]),["Garage","garage","socket-gold",""],["Service","service","svc-impact",""]];
  const button=([label,key,img,sub])=>'<button data-run="'+key+'"><img alt="" src="'+(img.endsWith('.webp')?img:img+'.webp'+(img==='toolbox-open'?'?v=2':''))+'"><span>'+label+(sub?'<small>'+sub+'</small>':'')+'</span></button>';
  deck.innerHTML='<div class="pit"><div class="gauges"><b id="cash"></b><b id="stars"></b><button data-run="more" aria-label="Options">•••</button></div><img class="brand" src="title.webp" alt="Where’s My 10MM?!"><div class="hero"><img alt="" id="runnerIcon"></div><button class="race" data-run="hPlay"><span id="route"></span><strong id="raceLabel"></strong><i id="stageLine"></i></button></div><div class="station"><div class="stationName">HONESTECH <em>HQ</em></div><div class="tiles">'+cards.map(button).join("")+'</div><button class="endless" data-run="hEndless"></button></div><div id="pitSheet" hidden></div>';
  const sheet=$("pitSheet");
@@ -41,6 +41,7 @@ function showFinale(){
   const k=e.target.closest("[data-run]")?.dataset.run;
   if(!k)return;
   audioReady();
+  if(groups[k]&&groups[k].length===1&&k!=="more"){sheet.hidden=true;$(groups[k][0][1]).click();return}
   if(groups[k]){
    sfx("labselect");
    let items=groups[k].slice();

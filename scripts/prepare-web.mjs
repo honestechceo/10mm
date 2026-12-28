@@ -19,10 +19,13 @@ for (const entry of await readdir(root, { withFileTypes: true })) {
   count++;
 }
 // Recursively bundle game asset folders, preserving sprite paths.
+// Source and concept art that the game never loads stays out of the app bundle.
+const skipAssets = new Set(['lt/technicians', 'lt/valley-art', 'lt/approved-concept.png', 'lt/hud-concept.png', 'lt/asset-sheet.png']);
 async function copyAssets(dir) {
   await mkdir(join(dest, dir), { recursive: true });
   for (const entry of await readdir(join(root, dir), { withFileTypes: true })) {
     const rel = join(dir, entry.name);
+    if (skipAssets.has(rel)) continue;
     if (entry.isDirectory()) await copyAssets(rel);
     else if (entry.isFile() && extensions.has(extname(entry.name).toLowerCase())) {
       await copyFile(join(root, rel), join(dest, rel)); count++;

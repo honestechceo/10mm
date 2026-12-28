@@ -1,3 +1,4 @@
+window.labOn=localStorage.getItem('tenmm-tester')==='1'; // unfinished lab features (Dispatch, tool shop, parts) stay tester-only
 (()=>{
  const classic=window.classicEdition=localStorage.getItem('tenmm-presentation')!=='redline';
  document.documentElement.classList.add(classic?'classic':'red');

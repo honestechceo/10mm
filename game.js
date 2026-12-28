@@ -1,6 +1,7 @@
 
 // NextGen equipment rewards: independent, versioned inventory; no existing save keys replaced.
 function ngEquipmentReward(completedLevel) {
+  if (!window.labOn) return "";
   const key = "tenmm-nextgen-inventory";
   try {
     const inv = JSON.parse(localStorage.getItem(key) || '{"version":1,"materials":{},"tools":{},"parts":{},"milestones":[],"highestCompleted":0}');
